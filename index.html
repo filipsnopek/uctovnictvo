@@ -620,17 +620,6 @@ html{overscroll-behavior-y:contain}
 button.done,button.done:disabled{background:var(--inc)!important;opacity:1!important}
 .ck{width:26px;height:26px;stroke-width:2.6;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .32s .02s ease-out forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
-.wkbars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:6px}
-.wk{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink-2);font-weight:600;font-size:12px;border-radius:14px}
-.wk:hover .wb{background:var(--line)}
-.wk .wv{height:15px;font-size:11.5px;color:var(--ink-3);font-weight:700}
-.wk .wb{display:flex;align-items:flex-end;width:100%;max-width:34px;height:84px;background:var(--paper-2);border-radius:12px;overflow:hidden;transition:background .15s}
-.wk .wb i{display:block;width:100%;border-radius:12px;background:color-mix(in srgb,var(--exp) 55%,var(--surface))}
-.wk.today .wb i{background:var(--exp)}
-.wk.today .wl{color:var(--pine);font-weight:800}
-.wk.z .wb i{background:var(--line-2)}
-.fresh .wk .wb i{transform-origin:bottom;animation:growy .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*55ms + 120ms)}
-@keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 .modal .tbl{box-shadow:none;border-radius:0;background:none}
 
 /* poznámka sa ukazuje raz: pri názve len keď sa nezobrazuje pod ním */
@@ -643,6 +632,23 @@ button.done,button.done:disabled{background:var(--inc)!important;opacity:1!impor
 .tx .tx-s .sc{color:var(--ink-3)}
 .tx .tx-s .sn+.sc{margin-top:3px}
 .tx .tx-s .sn{line-height:1.35}
+
+/* Kam išli peniaze: rovnaké ikony a písmo ako ostatné sekcie, menšia je len výška (4 riadky, užšie medzery) */
+.topc .brow{padding:8px 10px}
+.topc .brow .track{margin-top:6px}
+.topc .btn.more{margin-top:10px}
+
+/* Kam išli peniaze: posúvaný rad kariet */
+.hscroll{display:flex;gap:10px;overflow-x:auto;margin:2px -16px 0;padding:2px 16px 6px;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hscroll::-webkit-scrollbar{display:none}
+.hcard{flex:none;width:146px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:3px;border:0;background:var(--paper);border-radius:20px;padding:12px;text-align:left}
+.hcard .tile{margin-bottom:6px}
+.hc-n{font-weight:600;font-size:14px;line-height:1.3;max-width:100%;min-height:2.6em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.hc-v{font-weight:800;font-size:16px;letter-spacing:-.02em}
+.hcard .track{width:100%;height:5px;border-radius:5px;background:var(--line);margin-top:4px}
+.hcard .track i{display:block;height:100%;border-radius:5px}
+.hmore{align-items:center;justify-content:center;color:var(--pine);background:var(--pine-soft);width:96px}
+.hmore .ic{width:24px;height:24px}
 </style>
 </head>
 <body>

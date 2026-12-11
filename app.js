@@ -236,15 +236,18 @@ function periodBar(){
 }
 
 function topCats(){
-  var g=groups('Výdavok','cat'),arr=g.arr.slice(0,6);
+  var g=groups('Výdavok','cat');
   var head='<div class="sec-h"><h2>Kam išli peniaze</h2></div>';
-  if(!arr.length)return head+emptyState({sm:1,title:'Zatiaľ bez výdavkov',text:'Keď pridáš výdavok, uvidíš tu, na čo sa míňa najviac.'});
-  var max=arr[0].v;
-  return head+arr.map(function(o,ix){
+  if(!g.arr.length)return head+emptyState({sm:1,title:'Zatiaľ bez výdavkov',text:'Keď pridáš výdavok, uvidíš tu, na čo sa míňa najviac.'});
+  return head+topCatsB(g);
+}
+/* vodorovne posúvaný rad kariet */
+function topCatsB(g){
+  var max=g.arr[0].v;
+  var cards=g.arr.slice(0,15).map(function(o){
     var m=catMeta('Výdavok',o.name);
-    return '<button class="brow" style="--i:'+ix+'" data-a="fcat" data-v="'+esc(o.name)+'" data-t="Výdavok">'+tileH(m.icon)+'<span class="bm"><span class="bt"><span class="nm">'+esc(o.name)+'</span><span class="n">'+eur(o.v)+'</span></span>'+
-     '<span class="track"><i style="width:'+Math.max(1,Math.round(o.v/max*100))+'%;background:var(--exp)"></i></span></span></button>'}).join('')+
-   (g.arr.length>6?'<button class="btn ghost more" data-a="tab" data-v="stats"><span>Všetky kategórie v grafoch</span>'+ic('chev')+'</button>':'');
+    return '<button class="hcard" data-a="fcat" data-v="'+esc(o.name)+'" data-t="Výdavok">'+tileH(m.icon)+'<span class="hc-n">'+esc(o.name)+'</span><span class="hc-v n">'+eur(o.v)+'</span><span class="track"><i style="width:'+Math.max(4,Math.round(o.v/max*100))+'%;background:var(--exp)"></i></span></button>'}).join('');
+  return '<div class="hscroll">'+cards+(g.arr.length>3?'<button class="hcard hmore" data-a="tab" data-v="stats">'+ic('chev')+'<span class="hc-n">Všetky</span></button>':'')+'</div>';
 }
 function renderStats(){
   var big=sortRecs(S.recs).filter(function(r){return r.type==='Výdavok'&&inPeriod(r)&&visible(r)}).sort(function(a,b){return b.amt-a.amt}).slice(0,5);
@@ -504,9 +507,8 @@ function renderDash(){
    '<div><div class="t">Odložené</div><div class="v n">'+(rate==null?'–':rate+' %')+'</div><div class="d">'+(rate==null?'bez príjmov':'z príjmov')+'</div></div></div></div>'+
    sparkHtml(cur)+
    (any?'':'<div class="flow-leg"><span>Zatiaľ bez záznamov v tomto období</span></div>')+'</section>'+
-   weekSec()+
-   '<section class="sec">'+topCats()+'</section>'+
-   recentSec();
+   recentSec()+
+   '<section class="sec topc">'+topCats()+'</section>';
   if(S.anim&&any)animNum($('#hnum'),function(v){return (bal<0?'−':'+')+eur(v)},bal);
 }
 function sparkHtml(cur){
@@ -521,17 +523,6 @@ function sparkHtml(cur){
   S.sp={pts:pts,day:day,last:last,W:W,H:H,px:px,py:py};
   return '<div class="spark" data-sp="1"><i class="smk" hidden></i><i class="sdot" hidden></i><div class="stip" hidden></div><svg aria-hidden="true" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><path class="ar" d="'+area+'"/><path class="ln" d="'+line+'" pathLength="1"/></svg>'+
    '<i class="dot" style="left:'+(px(lp[0])/W*100).toFixed(1)+'%;top:'+(py(lp[1])/H*100).toFixed(1)+'%"></i><span class="cap">Výdavky 1. – '+last+'. '+MONTHS_G[S.m-1]+'</span></div>';
-}
-function weekSec(){
-  if(!(S.mode==='month'&&S.y===+S.today.slice(0,4)&&S.m===+S.today.slice(5,7)))return '';
-  var days=[],sum={},i,tot=0;
-  for(i=6;i>=0;i--){var dd=addDays(S.today,-i);days.push(dd);sum[dd]=0}
-  S.recs.forEach(function(r){if(r.type==='Výdavok'&&sum[r.date]!=null&&visible(r))sum[r.date]+=r.amt});
-  var mx=1;days.forEach(function(d){tot+=sum[d];if(sum[d]>mx)mx=sum[d]});
-  var bars=days.map(function(d,k){
-    var p=d.split('-'),w=new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getUTCDay(),h=sum[d]>0?Math.max(8,sum[d]/mx*100):3;
-    return '<button class="wk'+(d===S.today?' today':'')+(sum[d]>0?'':' z')+'" data-a="wday" data-v="'+d+'" style="--i:'+k+'" aria-label="'+esc(dayLabel(d))+': '+eur(sum[d])+'"><span class="wv n">'+(sum[d]>0?Math.round(sum[d]):'')+'</span><span class="wb"><i style="height:'+h.toFixed(0)+'%"></i></span><span class="wl">'+WD[w].slice(0,2)+'</span></button>'}).join('');
-  return '<section class="sec wkc"><div class="sec-h"><h2>Posledných 7 dní</h2><span class="muted n">Spolu '+eur(tot)+'</span></div><div class="wkbars">'+bars+'</div></section>';
 }
 function animNum(el,fmt,val){
   if(!el||!window.requestAnimationFrame||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches))return;
@@ -890,15 +881,6 @@ function recatLocal(type,from,to){
 
 /* ====================== akcie (delegované udalosti) ====================== */
 var ACT={
-  wday:function(el){
-    var d=el.getAttribute('data-v');
-    openModal(dayLabel(d),function(root){
-      var a=sortRecs(S.recs.filter(function(r){return r.date===d&&visible(r)}));
-      if(!a.length){root.innerHTML=emptyState({icon:'inbox',title:'V tento deň nič',text:'Nemáš tu žiadny záznam.',sm:true});return}
-      var t=a.reduce(function(m,r){return m+(r.type==='Príjem'?r.amt:-r.amt)},0);
-      root.innerHTML='<div class="dh"><span>'+a.length+' '+(a.length===1?'záznam':a.length<5?'záznamy':'záznamov')+'</span><span class="n">'+(t<0?'−':'+')+eur(t)+'</span></div><div class="tbl">'+a.map(txRow).join('')+'</div>';
-    });
-  },
   add:function(){openAdd()},
   tab:function(el){S.anim=true;S.tab=el.getAttribute('data-v');if(S.tab==='dash'&&S.mode!=='month')S.mode='month';S.limit=100;render();window.scrollTo(0,0)},
   pmode:function(el){S.anim=true;S.mode=el.getAttribute('data-v');S.limit=100;render()},
