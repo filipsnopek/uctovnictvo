@@ -504,9 +504,9 @@ function renderDash(){
    '<div><div class="t">Odložené</div><div class="v n">'+(rate==null?'–':rate+' %')+'</div><div class="d">'+(rate==null?'bez príjmov':'z príjmov')+'</div></div></div></div>'+
    sparkHtml(cur)+
    (any?'':'<div class="flow-leg"><span>Zatiaľ bez záznamov v tomto období</span></div>')+'</section>'+
-   weekSec()+
    '<section class="sec topc">'+topCats()+'</section>'+
-   recentSec();
+   recentSec()+
+   weekSec();
   if(S.anim&&any)animNum($('#hnum'),function(v){return (bal<0?'−':'+')+eur(v)},bal);
 }
 function sparkHtml(cur){
