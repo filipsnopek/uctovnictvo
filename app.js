@@ -130,12 +130,15 @@ var CI={
  back:{e:['↩️','↩'],g:'money',d:'<path d="M9 14L4 9l5-5M4 9h9.5a6 6 0 0 1 0 12H10"/>'},
  tag:{e:['🏷️','🏷'],g:'other',d:'<path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4zM7.5 7.5h.01"/>'},
  grad:{e:['🎓'],g:'fun',d:'<path d="M2 9l10-5 10 5-10 5zM6 11.2V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.8M22 9v6"/>'},
+ users:{e:['👨\u200d👩\u200d👧','👪'],g:'health',d:'<circle cx="9" cy="8" r="3.2"/><path d="M2.8 20v-1.2a5 5 0 0 1 5-5h2.4a5 5 0 0 1 5 5V20M16 4.9a3.2 3.2 0 0 1 0 6.2M18.5 14.2a5 5 0 0 1 2.7 4.6V20"/>'},
+ repeat:{e:['🔁','🔄'],g:'money',d:'<path d="M17 3l3.5 3.5L17 10M3.5 11V9.5A3 3 0 0 1 6.5 6.5h14M7 21l-3.5-3.5L7 14M20.5 13v1.5a3 3 0 0 1-3 3h-14"/>'},
+ trenddown:{e:['📉'],g:'money',d:'<path d="M3 7l6 6 4-4 8 8M15 17h6v-6"/>'},
  pin:{e:['📌'],g:'other',d:'<path d="M12 16.5V22M8.5 3h7l-1 6.2 3 3.3v1.5h-11v-1.5l3-3.3z"/>'}
 };
 
 var E2K={};Object.keys(CI).forEach(function(k){CI[k].e.forEach(function(e){E2K[e]=k})});
 function iconKey(v){return CI[v]?v:(E2K[v]||E2K[String(v||'').replace(/\uFE0F/g,'')]||null)}
-function catIc(v){var k=iconKey(v);return k?'<svg class="ci" viewBox="0 0 24 24" aria-hidden="true">'+CI[k].d+'</svg>':'<span class="ge" aria-hidden="true">'+esc(v||'📌')+'</span>'}
+function catIc(v){var k=iconKey(v);return k?'<svg class="ci" viewBox="0 0 24 24" aria-hidden="true">'+CI[k].d+'</svg>':'<svg class="ci" viewBox="0 0 24 24" aria-hidden="true">'+CI.pin.d+'</svg>'}
 function tileH(v){var k=iconKey(v);return '<span class="tile hue-'+(k?CI[k].g:'other')+'">'+catIc(v)+'</span>'}
 function iconTxt(v){var k=iconKey(v);return k?CI[k].e[0]:(v||'📌')}
 
@@ -165,7 +168,7 @@ function cselOpen(btn){
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cs]');if(b){e.preventDefault();cselOpen(b)}});
 function catMeta(type,name){
   for(var i=0;i<S.cats.length;i++){var c=S.cats[i];if(c.type===type&&c.name===name)return c}
-  return {type:type,name:name,icon:'📌',big:false};
+  return {type:type,name:name,icon:'pin',big:false};
 }
 function fallbackCat(t){return t==='Príjem'?'Ostatné príjmy':'Ostatné'}
 function catsOf(type){
@@ -365,7 +368,7 @@ function mountForm(root,opt){
   q('ncn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();newCat()}});
   function newCat(){
     var name=q('ncn').value.trim();if(!name){q('ncn').focus();return}
-    var icon=q('nci').value.trim()||'📌';
+    var icon=q('nci').value.trim()||'pin';
     run('addCategory',{type:f.type,name:name,icon:icon}).then(function(c){
       S.cats.push(c);f.cat=c.name;f.manual=true;f.open=false;f.newc=false;q('ncn').value='';drawCats()}).catch(function(er){toast(errMsg(er),{err:1})});
   }
