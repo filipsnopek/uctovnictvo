@@ -503,11 +503,11 @@ function sparkHtml(cur){
   for(var i=0;i<=dim;i++)day.push(0);
   S.recs.forEach(function(r){if(r.type!=='Výdavok'||!inPeriod(r)||!visible(r))return;day[+r.date.slice(8,10)]+=r.amt});
   var acc=0,pts=[];for(var d=1;d<=last;d++){acc+=day[d];pts.push([d,acc])}
-  var W=300,H=46,mx=acc||1,px=function(d){return (d-1)/Math.max(1,dim-1)*W},py=function(v){return H-4-v/mx*(H-10)};
+  var W=300,H=46,mx=acc||1,px=function(d){return (d-1)/Math.max(1,last-1)*W},py=function(v){return H-4-v/mx*(H-10)};
   var line=pts.map(function(p,i){return (i?'L':'M')+px(p[0]).toFixed(1)+','+py(p[1]).toFixed(1)}).join('');
   var lp=pts[pts.length-1],area=line+'L'+px(lp[0]).toFixed(1)+','+H+'L0,'+H+'Z';
   return '<div class="spark" aria-hidden="true"><svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><path class="ar" d="'+area+'"/><path class="ln" d="'+line+'" pathLength="1"/></svg>'+
-   '<i class="dot" style="left:'+(px(lp[0])/W*100).toFixed(1)+'%;top:'+(py(lp[1])/H*100).toFixed(1)+'%"></i><span class="cap">Výdavky počas mesiaca</span></div>';
+   '<i class="dot" style="left:'+(px(lp[0])/W*100).toFixed(1)+'%;top:'+(py(lp[1])/H*100).toFixed(1)+'%"></i><span class="cap">Výdavky 1. – '+last+'. '+MONTHS_G[S.m-1]+'</span></div>';
 }
 function animNum(el,fmt,val){
   if(!el||!window.requestAnimationFrame||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches))return;
