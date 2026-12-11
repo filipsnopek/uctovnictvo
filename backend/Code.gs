@@ -12,6 +12,8 @@ const DATA_HEAD = ['ID', 'Dátum', 'Typ', 'Kategória', 'Popis', 'Suma', 'Pozná
 const CAT_HEAD = ['Typ', 'Kategória', 'Ikona', 'Rozpočet', 'Mimo bežných'];
 const APP_TITLE = 'Domáce účtovníctvo';
 const SHEET_REC = 'Pravidelné';
+const SHEET_QUICK = 'Rýchly výber';
+const QUICK_HEAD = ['Typ', 'Názov', 'Kategória', 'Suma'];
 const REC_HEAD = ['ID', 'Popis', 'Typ', 'Kategória', 'Suma', 'Deň', 'Aktívne', 'Posledné vytvorenie'];
 
 // Predvolené kategórie (použijú sa, len ak hárok "Kategórie" ešte neexistuje)
@@ -194,7 +196,7 @@ function getInitialData() {
       };
     }) : [];
   return { records: records, categories: categories, today: Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd'), title: APP_TITLE,
-    rules: readRules_(sh, tz), createdCount: created.length };
+    rules: readRules_(sh, tz), quick: readQuick_(sh), createdCount: created.length };
 }
 
 function addRecord(r) {
@@ -413,43 +415,52 @@ function clean_(r, tz) {
 }
 
 
-/* ---------- jednorazová úprava existujúcich dát ---------- */
+/* ---------- vlastný rýchly výber ---------- */
 
-// Spusti raz v editore (Run > kapitalizujZaznamy). Zmení prvé písmeno popisu na veľké
-// len pre záznamy od 1. 1. 2026 a pre pravidelné platby. Staršie roky nechá nedotknuté.
-function kapitalizujZaznamy() {
+// Zoznam rýchlych položiek: { 'Výdavok': [{name, cat, amt}], 'Príjem': [...] }. Prázdny typ = automatický výber z histórie.
+function readQuick_(sh) {
+  const out = { 'Výdavok': [], 'Príjem': [] };
+  const q = sh.ss.getSheetByName(SHEET_QUICK);
+  if (!q || q.getLastRow() < 2) return out;
+  q.getRange(2, 1, q.getLastRow() - 1, 4).getValues().forEach(function (r) {
+    const name = String(r[1] || '').trim();
+    if (!name) return;
+    const t = String(r[0]) === 'Príjem' ? 'Príjem' : 'Výdavok';
+    out[t].push({ name: name, cat: String(r[2] || '').trim(), amt: r[3] === '' ? null : toNum_(r[3]) });
+  });
+  return out;
+}
+
+// Uloží celý zoznam rýchlych položiek naraz. c = { items: [{type, name, cat, amt}] }
+function saveQuick(c) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
     const sh = ensureSheets_();
-    const tz = sh.ss.getSpreadsheetTimeZone();
-    let changed = 0;
-    const last = sh.data.getLastRow();
-    if (last >= 2) {
-      const range = sh.data.getRange(2, 1, last - 1, 6);
-      const vals = range.getValues();
-      const out = vals.map(function (r) {
-        const date = parseDate_(r[1], tz);
-        if (!date || date < '2026-01-01') return [r[4]];
-        const fixed = cap_(r[4]);
-        if (fixed !== String(r[4])) changed++;
-        return [r[4] === '' ? r[4] : fixed];
-      });
-      sh.data.getRange(2, 5, out.length, 1).setValues(out);
+    const items = (c && c.items) || [];
+    const out = [], count = { 'Výdavok': 0, 'Príjem': 0 };
+    items.forEach(function (it) {
+      const name = cap_(it.name).slice(0, 40);
+      if (!name) return;
+      const type = it.type === 'Príjem' ? 'Príjem' : 'Výdavok';
+      if (count[type] >= 30) return;
+      count[type]++;
+      let amt = '';
+      if (it.amt !== null && it.amt !== undefined && String(it.amt).trim() !== '') {
+        const n = Math.round(toNum_(it.amt) * 100) / 100;
+        if (n > 0) amt = n;
+      }
+      out.push([type, name, String(it.cat || '').trim(), amt]);
+    });
+    let q = sh.ss.getSheetByName(SHEET_QUICK);
+    if (!q) {
+      q = sh.ss.insertSheet(SHEET_QUICK);
+      q.getRange(1, 1, 1, QUICK_HEAD.length).setValues([QUICK_HEAD]).setFontWeight('bold');
+      q.setFrozenRows(1);
     }
-    const lr = sh.rec.getLastRow();
-    if (lr >= 2) {
-      const rr = sh.rec.getRange(2, 2, lr - 1, 1);
-      const out = rr.getValues().map(function (r) {
-        const fixed = cap_(r[0]);
-        if (fixed !== String(r[0])) changed++;
-        return [r[0] === '' ? r[0] : fixed];
-      });
-      rr.setValues(out);
-    }
-    Logger.log('Upravených položiek: ' + changed);
-    return changed;
-  } finally {
-    lock.releaseLock();
-  }
+    const last = q.getLastRow();
+    if (last > 1) q.getRange(2, 1, last - 1, QUICK_HEAD.length).clearContent();
+    if (out.length) q.getRange(2, 1, out.length, QUICK_HEAD.length).setValues(out);
+    return readQuick_(sh);
+  } finally { lock.releaseLock(); }
 }
