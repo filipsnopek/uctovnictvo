@@ -91,7 +91,7 @@ var mql=window.matchMedia('(min-width:1000px)');var isDesk=function(){return mql
 var P={plus:'M12 5v14M5 12h14',chart:'M5 20v-8M12 20V5M19 20v-12',list:'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01',
  repeat:'M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3',edit:'M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4',
  trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.5-4.5',
- close:'M6 6l12 12M18 6L6 18',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',inbox:'M3 13l3-8h12l3 8M3 13v6h18v-6M3 13h5l1 3h6l1-3h5',wifi:'M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01'};
+ close:'M6 6l12 12M18 6L6 18',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',inbox:'M3 13l3-8h12l3 8M3 13v6h18v-6M3 13h5l1 3h6l1-3h5',tag:'M3 12V4h8l10 10-8 8L3 12zM7.5 8h.01',wifi:'M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01'};
 function ic(n){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="'+P[n]+'"/></svg>'}
 
 /* ====================== kategórie a história ====================== */
@@ -330,7 +330,7 @@ function txRow(r){
 }
 
 /* ====================== navigácia ====================== */
-var NAV=[['dash','chart','Prehľad'],['list','list','Záznamy'],['rec','repeat','Pravidelné']];
+var NAV=[['dash','chart','Prehľad'],['list','list','Záznamy'],['rec','repeat','Pravidelné'],['cat','tag','Kategórie']];
 function renderNav(){
   $('#snav').innerHTML=NAV.map(function(n){return '<button class="'+(S.tab===n[0]?'on':'')+'" data-a="tab" data-v="'+n[0]+'">'+ic(n[1])+n[2]+'</button>'}).join('');
   $('#tnav').innerHTML=NAV.map(function(n){return '<button class="'+(S.tab===n[0]?'on':'')+'" data-a="tab" data-v="'+n[0]+'">'+ic(n[1])+n[2]+'</button>'}).join('');
@@ -339,7 +339,7 @@ function renderNav(){
 function render(){
   if(!S.loaded)return;
   renderNav();
-  (S.tab==='list'?renderList:S.tab==='rec'?renderRec:renderDash)();
+  (S.tab==='list'?renderList:S.tab==='rec'?renderRec:S.tab==='cat'?renderCats:renderDash)();
   if(isDesk()&&!$('#qaf .qf'))mountPanel();
 }
 mql.addEventListener&&mql.addEventListener('change',function(){if(S.loaded){mountPanel();render()}});
@@ -528,6 +528,92 @@ function saveRule(d){
   });
 }
 
+/* ====================== kategórie ====================== */
+var EMOJIS=['🛒','🍽️','🚗','🏠','🔧','📦','👕','💊','💇','📱','🎟️','✈️','👶','🎁','🛡️','📈','🏷️','🐾','📚','⚽','💼','💰','↩️','📌'];
+function catUse(type,name){
+  var n=0,m=0;
+  S.recs.forEach(function(r){if(r.type===type&&r.cat===name)n++});
+  S.rules.forEach(function(r){if(r.type===type&&r.cat===name)m++});
+  return {recs:n,rules:m};
+}
+function isFallbackCat(type,name){return name===fallbackCat(type)}
+function renderCats(){
+  function group(type,title){
+    var list=catsOf(type);
+    return '<h2 class="sech">'+title+'</h2>'+(list.length?'<div class="tbl">'+list.map(function(c){
+      var u=catUse(type,c.name),bits=[u.recs+' '+(u.recs===1?'záznam':u.recs>=2&&u.recs<=4?'záznamy':'záznamov')];
+      if(c.budget)bits.push('rozpočet '+eur(c.budget)+' mesačne');
+      if(c.big)bits.push('mimo bežných výdavkov');
+      return '<div class="rl" role="button" tabindex="0" data-a="cat" data-t="'+esc(type)+'" data-v="'+esc(c.name)+'" aria-label="Upraviť kategóriu: '+esc(c.name)+'">'+
+       '<span class="tile '+(type==='Príjem'?'inc':'exp')+'">'+esc(c.icon)+'</span><span class="rm">'+esc(c.name)+'</span><span class="rs">'+esc(bits.join(' · '))+'</span>'+
+       '<span class="ra">'+ic('edit')+'</span></div>'}).join('')+'</div>'
+     :'<div class="sub">Zatiaľ žiadne kategórie.</div>');
+  }
+  $('#app').innerHTML='<div class="head"><div><h1>Kategórie</h1><div class="sub">Pridaj, premenuj alebo zmaž kategórie. Premenovanie sa prepíše aj v histórii.</div></div><button class="btn primary" data-a="newcat">'+ic('plus')+'Pridať kategóriu</button></div>'+
+   group('Výdavok','Výdavky')+group('Príjem','Príjmy');
+}
+function openCat(type,name){
+  var cat=name?catMeta(type,name):null,f={type:cat?cat.type:(type||'Výdavok'),icon:cat?cat.icon:'📌'},fb=cat&&isFallbackCat(cat.type,cat.name);
+  openModal(cat?'Upraviť kategóriu':'Nová kategória',function(root,close){
+    root.innerHTML='<form class="qf" novalidate>'+
+     (cat?'':'<div class="seg" role="group" aria-label="Typ"><button type="button" data-v="Výdavok">Výdavok</button><button type="button" data-v="Príjem">Príjem</button></div>')+
+     '<div class="fld"><label>Názov</label><input class="inp" data-r="name" autocomplete="off" maxlength="40" placeholder="Napr. Zvieratá, Šport"'+(fb?' disabled':'')+'>'+(fb?'<div class="sub" style="margin-top:6px">Táto kategória sa používa ako predvolená, názov sa nedá zmeniť.</div>':'')+'</div>'+
+     '<div class="fld"><label>Ikona</label><div class="chips" data-r="emo"></div><input class="inp" data-r="icon" maxlength="4" style="width:64px;text-align:center;margin-top:10px" aria-label="Vlastná ikona"></div>'+
+     '<div data-r="exp"><div class="fld"><label>Mesačný rozpočet v eurách (nepovinné)</label><input class="inp" data-r="budget" inputmode="decimal" placeholder="Bez rozpočtu"></div>'+
+     '<div class="fld"><label class="switch"><input type="checkbox" data-r="big"> Mimo bežných výdavkov (investície, veľké nákupy)</label></div></div>'+
+     '<div class="err" data-r="err" role="alert"></div>'+
+     '<button class="btn primary lg" type="submit" data-r="save">'+(cat?'Uložiť zmeny':'Pridať kategóriu')+'</button>'+
+     (cat&&!fb?'<button type="button" class="btn danger" data-r="del">'+ic('trash')+'Zmazať kategóriu</button>':'')+'</form>';
+    var form=$('form',root),q=function(n){return $('[data-r="'+n+'"]',root)};
+    function drawEmo(){q('emo').innerHTML=EMOJIS.map(function(e){return '<button type="button" class="chip'+(e===f.icon?' on':'')+'" data-e="'+e+'" aria-label="Ikona '+e+'">'+e+'</button>'}).join('')}
+    function draw(){
+      form.className='qf '+(f.type==='Príjem'?'t-inc':'t-exp');
+      $$('.seg button',root).forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===f.type)});
+      q('exp').hidden=f.type==='Príjem';drawEmo();q('icon').value=f.icon;
+    }
+    if(cat){q('name').value=cat.name;q('budget').value=cat.budget?String(cat.budget).replace('.',','):'';q('big').checked=!!cat.big}
+    draw();
+    q('icon').addEventListener('input',function(){f.icon=q('icon').value.trim();drawEmo()});
+    root.addEventListener('click',function(e){
+      var b=e.target.closest('.seg [data-v]');if(b){f.type=b.getAttribute('data-v');draw();return}
+      var em=e.target.closest('[data-e]');if(em){f.icon=em.getAttribute('data-e');q('icon').value=f.icon;drawEmo();return}
+      if(e.target.closest('[data-r="del"]')){
+        var u=catUse(cat.type,cat.name),to=fallbackCat(cat.type),txt=(u.recs||u.rules)?
+          (u.recs?u.recs+' '+(u.recs===1?'záznam':u.recs<=4?'záznamy':'záznamov'):'')+(u.recs&&u.rules?' a ':'')+(u.rules?u.rules+' '+(u.rules===1?'pravidelná platba':u.rules<=4?'pravidelné platby':'pravidelných platieb'):'')+' sa presunie do kategórie „'+to+'“. Záznamy sa nemažú.':'Kategória nemá žiadne záznamy.';
+        confirmDlg({title:'Zmazať kategóriu „'+cat.name+'“?',text:txt,ok:'Zmazať',danger:true}).then(function(ok){
+          if(!ok)return;
+          run('deleteCategory',{type:cat.type,name:cat.name}).then(function(res){
+            S.cats=S.cats.filter(function(c){return !(c.type===cat.type&&c.name===cat.name)});
+            if(res.fallbackAdded)S.cats.push(res.fallbackAdded);
+            recatLocal(cat.type,cat.name,res.movedTo);
+            close();buildIdx();render();toast('Kategória zmazaná')}).catch(function(er){toast(errMsg(er),{err:1})})});
+      }
+    });
+    form.addEventListener('submit',function(e){
+      e.preventDefault();var nm=cap(q('name').value);
+      if(!nm){q('err').textContent='Zadaj názov kategórie.';q('name').focus();return}
+      var bt=q('budget').value.trim(),bud=bt?parseAmt(bt):null;
+      if(f.type==='Výdavok'&&bt&&!(bud>=0)){q('err').textContent='Rozpočet musí byť číslo.';q('budget').focus();return}
+      q('err').textContent='';
+      var d={type:f.type,name:nm,icon:f.icon||'📌',budget:f.type==='Výdavok'?bud:null,big:f.type==='Výdavok'&&q('big').checked};
+      if(cat)d.oldName=cat.name;
+      q('save').disabled=true;
+      run(cat?'updateCategory':'addCategory',d).then(function(res){
+        if(cat){
+          S.cats=S.cats.map(function(c){return c.type===cat.type&&c.name===cat.name?{type:res.type,name:res.name,icon:res.icon,budget:res.budget,big:res.big}:c});
+          if(res.name!==cat.name){recatLocal(cat.type,cat.name,res.name);buildIdx()}
+        }else S.cats.push({type:res.type,name:res.name,icon:res.icon,budget:res.budget,big:res.big});
+        close();render();toast(cat?'Kategória uložená':'Kategória pridaná');
+      }).catch(function(er){q('save').disabled=false;q('err').textContent=errMsg(er)});
+    });
+  });
+}
+function recatLocal(type,from,to){
+  S.recs.forEach(function(r){if(r.type===type&&r.cat===from)r.cat=to});
+  S.rules.forEach(function(r){if(r.type===type&&r.cat===from)r.cat=to});
+  if(S.flt.cat===from&&(!S.flt.type||S.flt.type===type))S.flt.cat=to;
+}
+
 /* ====================== akcie (delegované udalosti) ====================== */
 var ACT={
   add:function(){openAdd()},
@@ -545,6 +631,8 @@ var ACT={
   more:function(){S.limit+=150;drawList()},
   rule:function(el){openRule(el.getAttribute('data-v'))},
   newrule:function(){openRule(null)},
+  cat:function(el){openCat(el.getAttribute('data-t'),el.getAttribute('data-v'))},
+  newcat:function(){openCat(null,null)},
   none:function(){},
   retry:function(){load()},
   logout:function(){lock('')}
