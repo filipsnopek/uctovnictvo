@@ -213,12 +213,6 @@ table.t th{font-weight:500;color:var(--ink-2)}
 .chips .ipk.on{border-color:var(--pine);box-shadow:0 0 0 3px color-mix(in srgb,var(--pine) 18%,transparent)}
 
 /* ---------- Prehľad: priebeh výdavkov ---------- */
-.spark{position:relative;margin:16px 0 4px;height:62px}
-.spark svg{display:block;width:100%;height:46px;overflow:visible}
-.spark .ar{fill:color-mix(in srgb,var(--exp) 14%,transparent);stroke:none}
-.spark .ln{fill:none;stroke:var(--exp);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.spark .dot{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--exp);box-shadow:0 0 0 3px var(--surface),0 0 0 4px color-mix(in srgb,var(--exp) 35%,transparent)}
-.spark .cap{position:absolute;left:0;bottom:0;font-size:12px;color:var(--ink-3)}
 
 /* ---------- pohyb (jediný výrazný moment: príchod na Prehľad) ---------- */
 @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
@@ -232,9 +226,6 @@ table.t th{font-weight:500;color:var(--ink-2)}
 .fresh .trio>div{animation:rise .42s ease both}
 .fresh .trio>div:nth-child(2){animation-delay:.07s}
 .fresh .trio>div:nth-child(3){animation-delay:.14s}
-.fresh .spark svg{animation:reveal 1s .15s cubic-bezier(.3,.7,.2,1) both}
-.fresh .spark .ar{animation:rise .8s .5s ease both}
-.fresh .spark .dot{animation:dotin 1.1s ease both}
 .tx.flash{animation:flashrow 1.5s ease-out}
 .tabbar button.on svg,.side nav button.on svg{animation:pop .34s cubic-bezier(.2,.9,.3,1.2)}
 .btn:active,.chip:active,.fab:active,.seg button:active{transform:scale(.97)}
@@ -610,13 +601,6 @@ html{overscroll-behavior-y:contain}
 #ptr.rdy{color:var(--pine)}
 #ptr.spin .ic{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.spark{touch-action:pan-y;cursor:crosshair}
-.spark .smk{position:absolute;top:0;width:1.5px;height:46px;margin-left:-.75px;background:color-mix(in srgb,var(--ink) 35%,transparent);pointer-events:none}
-.spark .sdot{position:absolute;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--exp);box-shadow:0 0 0 3px var(--surface);pointer-events:none}
-.spark .stip{position:absolute;bottom:calc(100% + 2px);display:flex;flex-direction:column;gap:1px;background:var(--ink);color:var(--paper);border-radius:12px;padding:8px 11px;font-size:12px;line-height:1.35;white-space:nowrap;pointer-events:none;z-index:4;box-shadow:0 8px 22px -6px rgba(0,0,0,.4)}
-.spark .stip b{font-size:12.5px}
-.spark .stip span{opacity:.85}
-.spark .cap{pointer-events:none}
 button.done,button.done:disabled{background:var(--inc)!important;opacity:1!important}
 .ck{width:26px;height:26px;stroke-width:2.6;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .32s .02s ease-out forwards}
 @keyframes draw{to{stroke-dashoffset:0}}

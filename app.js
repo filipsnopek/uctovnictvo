@@ -520,19 +520,6 @@ function renderDash(){
    '<section class="sec topc">'+topCats()+'</section>';
   if(S.anim&&any)animNum($('#hnum'),function(v){return (bal<0?'−':'+')+eur(v)},bal);
 }
-function sparkHtml(cur){
-  if(S.mode!=='month'||!(cur.exp>0))return '';
-  var dim=new Date(S.y,S.m,0).getDate(),isCur=S.y===+S.today.slice(0,4)&&S.m===+S.today.slice(5,7),last=isCur?+S.today.slice(8,10):dim,day=[];
-  for(var i=0;i<=dim;i++)day.push(0);
-  S.recs.forEach(function(r){if(r.type!=='Výdavok'||!inPeriod(r)||!visible(r))return;day[+r.date.slice(8,10)]+=r.amt});
-  var acc=0,pts=[];for(var d=1;d<=last;d++){acc+=day[d];pts.push([d,acc])}
-  var W=300,H=46,mx=acc||1,px=function(d){return (d-1)/Math.max(1,last-1)*W},py=function(v){return H-4-v/mx*(H-10)};
-  var line=pts.map(function(p,i){return (i?'L':'M')+px(p[0]).toFixed(1)+','+py(p[1]).toFixed(1)}).join('');
-  var lp=pts[pts.length-1],area=line+'L'+px(lp[0]).toFixed(1)+','+H+'L0,'+H+'Z';
-  S.sp={pts:pts,day:day,last:last,W:W,H:H,px:px,py:py};
-  return '<div class="spark" data-sp="1"><i class="smk" hidden></i><i class="sdot" hidden></i><div class="stip" hidden></div><svg aria-hidden="true" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><path class="ar" d="'+area+'"/><path class="ln" d="'+line+'" pathLength="1"/></svg>'+
-   '<i class="dot" style="left:'+(px(lp[0])/W*100).toFixed(1)+'%;top:'+(py(lp[1])/H*100).toFixed(1)+'%"></i><span class="cap">Výdavky 1. – '+last+'. '+MONTHS_G[S.m-1]+'</span></div>';
-}
 function animNum(el,fmt,val){
   if(!el||!window.requestAnimationFrame||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches))return;
   var t0=performance.now(),D=700;
@@ -1050,29 +1037,6 @@ function load(){
     pull=0;
   },{passive:true});
   document.addEventListener('touchcancel',function(){y0=null;if(ptr&&!busy){ptr.style.opacity=0}},{passive:true});
-
-  /* ťahanie po grafe výdavkov */
-  var spOn=null,spT=null;
-  function spShow(el,cx){
-    var sp=S.sp;if(!sp)return;
-    var r=el.getBoundingClientRect(),k=Math.max(0,Math.min(1,(cx-r.left)/r.width));
-    var i=Math.round(k*(sp.pts.length-1)),p=sp.pts[i],d=p[0],val=sp.day[d]||0;
-    var xp=sp.px(d)/sp.W*100,yp=sp.py(p[1])/sp.H*100;
-    var mk=$('.smk',el),dot=$('.sdot',el),tip=$('.stip',el);
-    mk.hidden=dot.hidden=tip.hidden=false;
-    mk.style.left=dot.style.left=xp+'%';dot.style.top=yp+'%';
-    tip.innerHTML='<b>'+d+'. '+MONTHS_G[S.m-1]+'</b><span>Spolu '+eur(p[1])+'</span><span>Ten deň '+(val?'−'+eur(val):'0,00 €')+'</span>';
-    var w=tip.offsetWidth,left=Math.max(0,Math.min(r.width-w,xp/100*r.width-w/2));tip.style.left=left+'px';
-    if(spOn!==d){spOn=d;if(spOn!=null&&e_touchLike)buzz(4)}
-  }
-  var e_touchLike=false;
-  function spHide(el,delay){clearTimeout(spT);spT=setTimeout(function(){['.smk','.sdot','.stip'].forEach(function(q){var n=$(q,el);if(n)n.hidden=true});spOn=null},delay||0)}
-  var spDown=false;
-  document.addEventListener('pointerdown',function(e){var el=e.target.closest('.spark[data-sp]');if(!el)return;spDown=true;e_touchLike=e.pointerType==='touch';clearTimeout(spT);try{el.setPointerCapture(e.pointerId)}catch(_){}spShow(el,e.clientX)});
-  document.addEventListener('pointermove',function(e){var el=e.target.closest('.spark[data-sp]');if(!el)return;if(e.pointerType==='mouse'||spDown){e_touchLike=e.pointerType==='touch';clearTimeout(spT);spShow(el,e.clientX)}});
-  document.addEventListener('pointerup',function(e){var el=e.target.closest('.spark[data-sp]');spDown=false;if(el)spHide(el,e.pointerType==='touch'?1400:0)});
-  document.addEventListener('pointerleave',function(e){},true);
-  document.addEventListener('pointerout',function(e){var el=e.target.closest&&e.target.closest('.spark[data-sp]');if(el&&e.pointerType==='mouse'&&!el.contains(e.relatedTarget))spHide(el,0)});
 })();
 
 if(getSess())load();else showLogin();
