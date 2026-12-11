@@ -1,5 +1,5 @@
 /* Služba na pozadí: rýchly štart a vždy čerstvá verzia stránky. Údaje z tabuľky sa sem neukladajú. */
-var CACHE='uctovnictvo-shell-v1';
+var CACHE='uctovnictvo-shell-v2';
 var SHELL=['./','index.html','app.js','config.js','manifest.webmanifest','icon-192.png'];
 self.addEventListener('install',function(e){
   self.skipWaiting();
@@ -14,7 +14,7 @@ self.addEventListener('fetch',function(e){
   e.respondWith((async function(){
     var cache=await caches.open(CACHE);
     var net=fetch(req,{cache:'no-cache'}).then(function(res){if(res&&res.ok)cache.put(req,res.clone());return res});
-    var hit=await cache.match(req)||(req.mode==='navigate'?await cache.match('index.html'):undefined);
+    var hit=await cache.match(req,{ignoreSearch:true})||(req.mode==='navigate'?await cache.match('index.html'):undefined);
     if(!hit)return net;
     // pomalá sieť (viac ako 3 s) alebo žiadna: použije sa uložená kópia
     var slow=new Promise(function(r){setTimeout(function(){r(hit)},3000)});
