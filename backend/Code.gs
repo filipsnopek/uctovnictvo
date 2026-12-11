@@ -8,7 +8,7 @@
 const SPREADSHEET_ID = ''; // nechaj prázdne, ak je skript vytvorený cez Extensions > Apps Script priamo v tabuľke
 const SHEET_DATA = 'Záznamy';
 const SHEET_CATS = 'Kategórie';
-const DATA_HEAD = ['ID', 'Dátum', 'Typ', 'Kategória', 'Popis', 'Suma'];
+const DATA_HEAD = ['ID', 'Dátum', 'Typ', 'Kategória', 'Popis', 'Suma', 'Poznámka'];
 const CAT_HEAD = ['Typ', 'Kategória', 'Ikona', 'Rozpočet', 'Mimo bežných'];
 const APP_TITLE = 'Domáce účtovníctvo';
 const SHEET_REC = 'Pravidelné';
@@ -132,8 +132,8 @@ function processRecurring_(sh, tz) {
 function appendRows_(sh, tz, recs) {
   if (!recs.length) return;
   const row = sh.data.getLastRow() + 1;
-  sh.data.getRange(row, 1, recs.length, 6).setValues(recs.map(function (r) {
-    return [r.id, Utilities.parseDate(r.date, tz, 'yyyy-MM-dd'), r.type, r.cat, r.desc, r.amt];
+  sh.data.getRange(row, 1, recs.length, 7).setValues(recs.map(function (r) {
+    return [r.id, Utilities.parseDate(r.date, tz, 'yyyy-MM-dd'), r.type, r.cat, r.desc, r.amt, r.note || ''];
   }));
   sh.data.getRange(row, 2, recs.length, 1).setNumberFormat('yyyy-mm-dd');
   sh.data.getRange(row, 6, recs.length, 1).setNumberFormat('#,##0.00');
@@ -159,6 +159,7 @@ function toNum_(v) {
 
 function getInitialData() {
   const sh = ensureSheets_();
+  if (sh.data.getRange(1, 7).getValue() === '') sh.data.getRange(1, 7).setValue('Poznámka').setFontWeight('bold'); // starší zošit bez stĺpca Poznámka
   const tz = sh.ss.getSpreadsheetTimeZone();
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -167,7 +168,7 @@ function getInitialData() {
   const last = sh.data.getLastRow();
   const records = [];
   if (last > 1) {
-    const range = sh.data.getRange(2, 1, last - 1, 6);
+    const range = sh.data.getRange(2, 1, last - 1, 7);
     const vals = range.getValues();
     let fixed = false;
     vals.forEach(function (r, i) {
@@ -178,7 +179,7 @@ function getInitialData() {
       records.push({
         id: String(r[0]), date: date,
         type: String(r[2]) === 'Príjem' ? 'Príjem' : 'Výdavok',
-        cat: String(r[3] || ''), desc: String(r[4] || '').trim(), amt: toNum_(r[5]), n: i
+        cat: String(r[3] || ''), desc: String(r[4] || '').trim(), amt: toNum_(r[5]), note: String(r[6] || '').trim(), n: i
       });
     });
     if (fixed) sh.data.getRange(2, 1, vals.length, 1).setValues(vals.map(function (r) { return [r[0]]; }));
@@ -205,7 +206,7 @@ function addRecord(r) {
     const rec = clean_(r, tz);
     rec.id = r.id || 'r' + Utilities.getUuid().slice(0, 11);
     const row = sh.data.getLastRow() + 1;
-    sh.data.getRange(row, 1, 1, 6).setValues([[rec.id, Utilities.parseDate(rec.date, tz, 'yyyy-MM-dd'), rec.type, rec.cat, rec.desc, rec.amt]]);
+    sh.data.getRange(row, 1, 1, 7).setValues([[rec.id, Utilities.parseDate(rec.date, tz, 'yyyy-MM-dd'), rec.type, rec.cat, rec.desc, rec.amt, rec.note]]);
     sh.data.getRange(row, 2).setNumberFormat('yyyy-mm-dd');
     sh.data.getRange(row, 6).setNumberFormat('#,##0.00');
     return rec;
@@ -221,7 +222,7 @@ function updateRecord(r) {
     const rec = clean_(r, tz);
     const row = findRow_(sh.data, r.id);
     if (!row) throw new Error('Záznam sa nenašiel (možno bol zmazaný).');
-    sh.data.getRange(row, 2, 1, 5).setValues([[Utilities.parseDate(rec.date, tz, 'yyyy-MM-dd'), rec.type, rec.cat, rec.desc, rec.amt]]);
+    sh.data.getRange(row, 2, 1, 6).setValues([[Utilities.parseDate(rec.date, tz, 'yyyy-MM-dd'), rec.type, rec.cat, rec.desc, rec.amt, rec.note]]);
     sh.data.getRange(row, 2).setNumberFormat('yyyy-mm-dd');
     rec.id = r.id;
     return rec;
@@ -407,7 +408,7 @@ function clean_(r, tz) {
   if (!date) throw new Error('Neplatný dátum.');
   return {
     date: date, type: r.type === 'Príjem' ? 'Príjem' : 'Výdavok',
-    cat: String(r.cat || '').trim(), desc: cap_(r.desc), amt: amt
+    cat: String(r.cat || '').trim(), desc: cap_(r.desc), amt: amt, note: cap_(String(r.note || '').slice(0, 500))
   };
 }
 

@@ -206,12 +206,14 @@ function mountForm(root,opt){
    (rec?'':'<div class="fld"><div class="lbl">Rýchly výber</div><div class="picks" data-r="quick"></div></div>')+
    '<div class="fld"><label>Položka</label><input class="inp" data-r="desc" autocomplete="off" placeholder="Napr. Kaufland, obed, benzín"></div>'+
    '<div class="fld"><div class="lbl">Kategória</div><div class="catrow" data-r="catrow"></div><div class="chips" data-r="cats" hidden style="margin-top:10px"></div><div class="newc" data-r="newc" hidden><input class="inp" data-r="nci" value="📌" maxlength="4" style="width:64px;text-align:center" aria-label="Ikona"><input class="inp" data-r="ncn" placeholder="Názov kategórie" aria-label="Názov kategórie"><button type="button" class="btn" data-nc="1">Pridať</button></div></div>'+
+   '<div class="fld"><button type="button" class="lnk" data-r="notebtn">+ Poznámka</button><div data-r="notebox" hidden><label>Poznámka (nepovinné)</label><textarea class="inp" data-r="note" rows="2" maxlength="500" placeholder="Napr. darček pre Imi, splátka na 3 mesiace"></textarea></div></div>'+
    '<div class="fld"><label>Dátum</label><div class="dates"><button type="button" class="chip" data-d="0">Dnes</button><button type="button" class="chip" data-d="-1">Včera</button><input class="inp" type="date" data-r="date" aria-label="Dátum"></div><div class="err" data-r="e-date" role="alert"></div></div>'+
    '<button class="btn primary lg" type="submit" data-r="submit"></button>'+
    (rec?'<button type="button" class="btn danger" data-r="del">'+ic('trash')+'Zmazať záznam</button>':'')+'</form>';
   var form=$('form',root),q=function(n){return $('[data-r="'+n+'"]',root)};
   var amt=q('amt'),desc=q('desc'),date=q('date');
-  if(rec){amt.value=String(rec.amt).replace('.',',');desc.value=rec.desc}
+  if(rec){amt.value=String(rec.amt).replace('.',',');desc.value=rec.desc;if(rec.note){q('note').value=rec.note;q('notebox').hidden=false;q('notebtn').hidden=true}}
+  q('notebtn').addEventListener('click',function(){q('notebox').hidden=false;q('notebtn').hidden=true;q('note').focus()});
   date.value=f.date;
   function drawType(){
     form.className='qf '+(f.type==='Príjem'?'t-inc':'t-exp');
@@ -270,7 +272,7 @@ function mountForm(root,opt){
     if(!(a>0)){setErr('amt','Zadaj sumu väčšiu ako 0.');amt.focus();bad=true}
     if(!date.value){setErr('date','Vyber dátum.');if(!bad)date.focus();bad=true}
     if(bad)return;
-    var d={id:rec?rec.id:uid(),date:date.value,type:f.type,cat:f.cat||fallbackCat(f.type),desc:cap(desc.value),amt:a};
+    var d={id:rec?rec.id:uid(),date:date.value,type:f.type,cat:f.cat||fallbackCat(f.type),desc:cap(desc.value),amt:a,note:cap(q('note').value)};
     q('submit').disabled=true;
     if(rec){
       var old=Object.assign({},rec);Object.assign(rec,d);buildIdx();opt.onDone(rec,false);
@@ -323,7 +325,7 @@ function dayLabel(d){
 function txRow(r){
   var m=catMeta(r.type,r.cat),inc=r.type==='Príjem',name=r.desc||r.cat;
   return '<div class="tx" role="button" tabindex="0" data-a="edit" data-v="'+esc(r.id)+'" aria-label="Upraviť: '+esc(name)+'">'+
-   '<span class="tile '+(inc?'inc':'exp')+'">'+esc(m.icon)+'</span><span class="tx-m">'+esc(name)+'</span><span class="tx-s">'+esc(r.cat)+'</span>'+
+   '<span class="tile '+(inc?'inc':'exp')+'">'+esc(m.icon)+'</span><span class="tx-m">'+esc(name)+(r.note?'<span class="nt" title="'+esc(r.note)+'"> · '+esc(r.note)+'</span>':'')+'</span><span class="tx-s">'+esc(r.cat)+(r.note?' · '+esc(r.note):'')+'</span>'+
    '<span class="tx-c"><span class="pill">'+esc(r.cat)+'</span></span>'+
    '<span class="tx-a n'+(inc?' in':'')+'">'+(inc?'+':'−')+eur(r.amt)+'</span>'+
    '<span class="tx-act"><button class="ibtn sm" data-a="edit" data-v="'+esc(r.id)+'" aria-label="Upraviť">'+ic('edit')+'</button><button class="ibtn sm" data-a="del" data-v="'+esc(r.id)+'" aria-label="Zmazať">'+ic('trash')+'</button></span></div>';
@@ -442,7 +444,7 @@ function renderList(){
 function drawList(){
   var f=S.flt,q=f.q.trim().toLowerCase(),filtered=!!(f.q.trim()||f.type||f.cat);
   var inP=S.recs.filter(inPeriod);
-  var a=sortRecs(inP).filter(function(r){return (!f.type||r.type===f.type)&&(!f.cat||r.cat===f.cat)&&(!q||(r.desc+' '+r.cat).toLowerCase().indexOf(q)>=0)});
+  var a=sortRecs(inP).filter(function(r){return (!f.type||r.type===f.type)&&(!f.cat||r.cat===f.cat)&&(!q||(r.desc+' '+r.cat+' '+(r.note||'')).toLowerCase().indexOf(q)>=0)});
   var out='';
   if(!S.recs.length)out=emptyState({title:'Zatiaľ tu nič nie je',text:'Zapíš prvý príjem alebo výdavok, prehľad sa vyplní sám.',btns:'<button class="btn primary" data-a="add">'+ic('plus')+'Pridať záznam</button>'});
   else if(!inP.length)out=emptyState({title:'Žiadne záznamy '+periodZa(),text:'Skús iné obdobie alebo pridaj nový záznam.',btns:'<button class="btn primary" data-a="add">'+ic('plus')+'Pridať záznam</button><button class="btn ghost" data-a="pmode" data-v="all">Zobraziť všetko</button>'});
