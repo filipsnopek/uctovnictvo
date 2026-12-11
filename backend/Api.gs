@@ -45,7 +45,7 @@ function apiFuncs_() {
   return {
     getInitialData: getInitialData,
     addRecord: addRecord, updateRecord: updateRecord, deleteRecord: deleteRecord,
-    addCategory: addCategory,
+    addCategory: addCategory, updateCategory: updateCategory, deleteCategory: deleteCategory,
     saveRecurring: saveRecurring, deleteRecurring: deleteRecurring
   };
 }

@@ -240,12 +240,115 @@ function deleteRecord(id) {
 }
 
 function addCategory(c) {
-  const sh = ensureSheets_();
-  const name = String(c.name || '').trim();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = ensureSheets_();
+    const cat = catClean_(c);
+    if (catRow_(sh, cat.type, cat.name)) throw new Error('Kategória s týmto názvom už existuje.');
+    sh.cats.appendRow([cat.type, cat.name, cat.icon, cat.budget === null ? '' : cat.budget, cat.big ? 'ÁNO' : '']);
+    return cat;
+  } finally { lock.releaseLock(); }
+}
+
+// Úprava kategórie: c = {type, oldName, name, icon, budget, big}. Premenovanie sa prepíše aj v záznamoch a pravidelných platbách.
+function updateCategory(c) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = ensureSheets_();
+    const cat = catClean_(c);
+    const oldName = String(c.oldName || '').trim();
+    const row = catRow_(sh, cat.type, oldName);
+    if (!row) throw new Error('Kategória sa nenašla (možno bola zmazaná).');
+    if (cat.name.toLowerCase() !== oldName.toLowerCase() && catRow_(sh, cat.type, cat.name)) throw new Error('Kategória s týmto názvom už existuje.');
+    if (isFallback_(cat.type, oldName) && cat.name !== oldName) throw new Error('Túto kategóriu nemožno premenovať, používa sa ako predvolená.');
+    sh.cats.getRange(row, 1, 1, 5).setValues([[cat.type, cat.name, cat.icon, cat.budget === null ? '' : cat.budget, cat.big ? 'ÁNO' : '']]);
+    let moved = 0;
+    if (cat.name !== oldName) moved = recatAll_(sh, cat.type, oldName, cat.name);
+    cat.moved = moved;
+    return cat;
+  } finally { lock.releaseLock(); }
+}
+
+// Zmazanie kategórie: záznamy a pravidelné platby sa presunú do predvolenej kategórie (Ostatné / Ostatné príjmy).
+function deleteCategory(c) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = ensureSheets_();
+    const type = c.type === 'Príjem' ? 'Príjem' : 'Výdavok';
+    const name = String(c.name || '').trim();
+    const row = catRow_(sh, type, name);
+    if (!row) throw new Error('Kategória sa nenašla (možno už bola zmazaná).');
+    if (isFallback_(type, name)) throw new Error('Túto kategóriu nemožno zmazať, používa sa ako predvolená.');
+    const fb = type === 'Príjem' ? FALLBACK_INC : FALLBACK_EXP;
+    let fbRow = catRow_(sh, type, fb);
+    if (!fbRow) { sh.cats.appendRow([type, fb, '📌', '', '']); }
+    const moved = recatAll_(sh, type, name, fb);
+    sh.cats.deleteRow(catRow_(sh, type, name));
+    return { type: type, name: name, movedTo: fb, moved: moved, fallbackAdded: !fbRow ? { type: type, name: fb, icon: '📌', budget: null, big: false } : null };
+  } finally { lock.releaseLock(); }
+}
+
+const FALLBACK_EXP = 'Ostatné';
+const FALLBACK_INC = 'Ostatné príjmy';
+
+function isFallback_(type, name) {
+  return name === (type === 'Príjem' ? FALLBACK_INC : FALLBACK_EXP);
+}
+
+function catClean_(c) {
+  const name = cap_(c.name);
   if (!name) throw new Error('Chýba názov kategórie.');
+  if (name.length > 40) throw new Error('Názov kategórie je príliš dlhý.');
   const type = c.type === 'Príjem' ? 'Príjem' : 'Výdavok';
-  sh.cats.appendRow([type, name, c.icon || '📌', '', '']);
-  return { type: type, name: name, icon: c.icon || '📌', budget: null, big: false };
+  let budget = null;
+  if (type === 'Výdavok' && c.budget !== null && c.budget !== undefined && String(c.budget).trim() !== '') {
+    budget = Math.round(toNum_(c.budget) * 100) / 100;
+    if (!(budget >= 0)) throw new Error('Rozpočet musí byť číslo.');
+    if (budget === 0) budget = null;
+  }
+  return { type: type, name: name, icon: String(c.icon || '').trim().slice(0, 8) || '📌', budget: budget, big: type === 'Výdavok' && !!c.big };
+}
+
+function catRow_(sh, type, name) {
+  const last = sh.cats.getLastRow();
+  if (last < 2) return 0;
+  const vals = sh.cats.getRange(2, 1, last - 1, 2).getValues();
+  const want = String(name).trim().toLowerCase();
+  for (let i = 0; i < vals.length; i++) {
+    const t = String(vals[i][0]) === 'Príjem' ? 'Príjem' : 'Výdavok';
+    if (t === type && String(vals[i][1]).trim().toLowerCase() === want) return i + 2;
+  }
+  return 0;
+}
+
+// Prepíše názov kategórie v záznamoch a pravidelných platbách daného typu; vráti počet zmenených riadkov.
+function recatAll_(sh, type, from, to) {
+  let n = 0;
+  const dl = sh.data.getLastRow();
+  if (dl >= 2) {
+    const rg = sh.data.getRange(2, 3, dl - 1, 2); // Typ, Kategória
+    const vals = rg.getValues();
+    vals.forEach(function (r) {
+      const t = String(r[0]) === 'Príjem' ? 'Príjem' : 'Výdavok';
+      if (t === type && String(r[1]) === from) { r[1] = to; n++; }
+    });
+    if (n) sh.data.getRange(2, 4, dl - 1, 1).setValues(vals.map(function (r) { return [r[1]]; }));
+  }
+  const rl = sh.rec.getLastRow();
+  if (rl >= 2) {
+    const rg = sh.rec.getRange(2, 3, rl - 1, 2); // Typ, Kategória
+    const vals = rg.getValues();
+    let m = 0;
+    vals.forEach(function (r) {
+      const t = String(r[0]) === 'Príjem' ? 'Príjem' : 'Výdavok';
+      if (t === type && String(r[1]) === from) { r[1] = to; m++; }
+    });
+    if (m) sh.rec.getRange(2, 4, rl - 1, 1).setValues(vals.map(function (r) { return [r[1]]; }));
+  }
+  return n;
 }
 
 function saveRecurring(r) {
