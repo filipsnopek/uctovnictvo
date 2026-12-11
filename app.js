@@ -290,7 +290,7 @@ function toast(msg,o){
   el.innerHTML='<span>'+esc(msg)+'</span>'+(o.undo?'<button>Vrátiť späť</button>':'');
   var box=$('#toasts');box.innerHTML='';box.appendChild(el);clearTimeout(tt);
   var b=$('button',el);if(b)b.onclick=function(){el.remove();o.undo()};
-  tt=setTimeout(function(){el.remove()},o.err?6000:5000);
+  tt=setTimeout(function(){el.remove()},o.err?6000:(o.undo?10000:5000));
 }
 document.addEventListener('keydown',function(e){
   var tag=(e.target.tagName||'').toLowerCase(),typing=tag==='input'||tag==='select'||tag==='textarea';
