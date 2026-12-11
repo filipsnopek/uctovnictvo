@@ -236,23 +236,12 @@ function periodBar(){
 }
 
 function topCats(){
-  var g=groups('Výdavok','cat'),v=ls('dv')==='B'?'B':'A';
+  var g=groups('Výdavok','cat');
   var head='<div class="sec-h"><h2>Kam išli peniaze</h2></div>';
   if(!g.arr.length)return head+emptyState({sm:1,title:'Zatiaľ bez výdavkov',text:'Keď pridáš výdavok, uvidíš tu, na čo sa míňa najviac.'});
-  return head+(v==='B'?topCatsB(g):topCatsA(g));
+  return head+topCatsB(g);
 }
-function hueOf(name){var m=catMeta('Výdavok',name),k=iconKey(m.icon);return 'hue-'+(k?CI[k].g:'other')}
-/* A: pás s podielmi + tri najväčšie kategórie ako čipy */
-function topCatsA(g){
-  var top=g.arr.slice(0,5),rest=g.arr.slice(5).reduce(function(m,o){return m+o.v},0),tot=g.tot||1;
-  var seg=top.map(function(o,ix){return '<i class="'+hueOf(o.name)+'" style="flex:'+o.v.toFixed(2)+';--k:'+ix+'" title="'+esc(o.name)+': '+eur(o.v)+'"></i>'}).join('')+(rest>0?'<i class="hue-other" style="flex:'+rest.toFixed(2)+';--k:5" title="Ostatné: '+eur(rest)+'"></i>':'');
-  var chips=g.arr.slice(0,3).map(function(o){
-    var m=catMeta('Výdavok',o.name);
-    return '<button class="cchip" data-a="fcat" data-v="'+esc(o.name)+'" data-t="Výdavok">'+tileH(m.icon)+'<span class="cc-t"><span class="cc-n">'+esc(o.name)+'</span><span class="cc-v n">'+eur(o.v)+'</span></span></button>'}).join('');
-  return '<div class="cbar" aria-hidden="true">'+seg+'</div><div class="cchips">'+chips+'</div>'+
-   (g.arr.length>3?'<button class="btn ghost more" data-a="tab" data-v="stats"><span>Všetky kategórie v grafoch</span>'+ic('chev')+'</button>':'');
-}
-/* B: vodorovne posúvaný rad kariet */
+/* vodorovne posúvaný rad kariet */
 function topCatsB(g){
   var max=g.arr[0].v;
   var cards=g.arr.slice(0,8).map(function(o){
