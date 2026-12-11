@@ -88,7 +88,7 @@ function nextN(){return S.recs.reduce(function(m,r){return Math.max(m,r.n||0)},0
 function addDays(s,n){var p=s.split('-'),d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+n));return d.toISOString().slice(0,10)}
 var mql=window.matchMedia('(min-width:1000px)');var isDesk=function(){return mql.matches};
 
-var P={plus:'M12 5v14M5 12h14',chart:'M5 20v-8M12 20V5M19 20v-12',list:'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01',
+var P={home:'M3 11l9-8 9 8M5 9.5V20h14V9.5M10 20v-6h4v6',plus:'M12 5v14M5 12h14',chart:'M5 20v-8M12 20V5M19 20v-12',list:'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01',
  repeat:'M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3',edit:'M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4',
  trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.5-4.5',
  close:'M6 6l12 12M18 6L6 18',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',inbox:'M3 13l3-8h12l3 8M3 13v6h18v-6M3 13h5l1 3h6l1-3h5',tag:'M3 12V4h8l10 10-8 8L3 12zM7.5 8h.01',wifi:'M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01'};
@@ -156,10 +156,34 @@ function prevSums(){
   if(S.mode==='year'){var q=String(S.y-1);return {s:sums(function(r){return r.date.indexOf(q)===0}),label:q}}
   return null;
 }
-function periodBar(withBig){
-  return '<div class="pbar"><div class="seg" role="group" aria-label="Obdobie">'+[['month','Mesiac'],['year','Rok'],['all','Všetko']].map(function(x){return '<button data-a="pmode" data-v="'+x[0]+'" class="'+(S.mode===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>'+
-   '<div class="pnav"><button class="ibtn bd" data-a="pshift" data-v="-1" aria-label="Predchádzajúce obdobie"'+(S.mode==='all'?' disabled':'')+'>'+ic('left')+'</button><span class="plab">'+periodLabel()+'</span><button class="ibtn bd" data-a="pshift" data-v="1" aria-label="Nasledujúce obdobie"'+(S.mode==='all'?' disabled':'')+'>'+ic('right')+'</button></div></div>'
-   '';
+function pnav(){
+  return '<div class="pnav"><button class="ibtn bd" data-a="pshift" data-v="-1" aria-label="Predchádzajúce obdobie"'+(S.mode==='all'?' disabled':'')+'>'+ic('left')+'</button><span class="plab">'+periodLabel()+'</span><button class="ibtn bd" data-a="pshift" data-v="1" aria-label="Nasledujúce obdobie"'+(S.mode==='all'?' disabled':'')+'>'+ic('right')+'</button></div>';
+}
+function periodBar(){
+  return '<div class="pbar"><div class="seg" role="group" aria-label="Obdobie">'+[['month','Mesiac'],['year','Rok'],['all','Všetko']].map(function(x){return '<button data-a="pmode" data-v="'+x[0]+'" class="'+(S.mode===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>'+pnav()+'</div>';
+}
+
+function topCats(){
+  var g=groups('Výdavok','cat'),mult=1,arr=g.arr.slice(0,6);
+  var head='<div class="sec-h"><h2>Kam išli peniaze</h2></div>';
+  if(!arr.length)return head+emptyState({sm:1,title:'Zatiaľ bez výdavkov',text:'Keď pridáš výdavok, uvidíš tu, na čo sa míňa najviac.'});
+  var max=arr[0].v;
+  return head+arr.map(function(o){
+    var m=catMeta('Výdavok',o.name),bud=m.budget?m.budget*mult:0,over=bud&&o.v>bud;
+    return '<button class="brow" data-a="fcat" data-v="'+esc(o.name)+'" data-t="Výdavok"><span class="tile exp">'+esc(m.icon)+'</span><span class="bm"><span class="bt"><span class="nm">'+esc(o.name)+'</span><span class="n">'+eur(o.v)+'</span></span>'+
+     '<span class="track"><i style="width:'+Math.max(1,Math.round(o.v/max*100))+'%;background:'+(over?'var(--exp-ink)':'var(--exp)')+'"></i></span>'+
+     (over?'<span class="bs"><span class="warn">Nad rozpočet o '+eur(o.v-bud)+'</span></span>':'')+'</span></button>'}).join('')+
+   (g.arr.length>6?'<button class="lnk" data-a="tab" data-v="stats">Všetky kategórie v grafoch</button>':'');
+}
+function renderStats(){
+  var big=sortRecs(S.recs).filter(function(r){return r.type==='Výdavok'&&inPeriod(r)&&visible(r)}).sort(function(a,b){return b.amt-a.amt}).slice(0,5);
+  $('#app').innerHTML=
+   '<div class="head"><div><h1>Grafy</h1></div></div>'+periodBar()+
+   '<div style="margin:12px 0 4px"><label class="switch"><input type="checkbox" data-big="1"'+(S.hideBig?' checked':'')+'>Bez investícií a veľkých nákupov</label></div>'+
+   '<section class="sec"><div class="sec-h"><h2>Príjmy a výdavky po mesiacoch, '+S.y+'</h2><div class="legend"><span><i class="sw inc"></i>Príjmy</span><span><i class="sw exp"></i>Výdavky</span></div></div><div id="yr"></div><button class="lnk" data-a="tbl">'+(S.tbl?'Skryť tabuľku':'Zobraziť ako tabuľku')+'</button><div id="ytbl"></div></section>'+
+   '<div class="cols two"><section class="sec">'+breakdown()+'</section>'+
+   '<section class="sec"><div class="sec-h"><h2>Najväčšie výdavky</h2></div>'+(big.length?'<div class="tbl">'+big.map(txRow).join('')+'</div>':emptyState({sm:1,title:'Bez výdavkov',text:'Keď pribudnú, uvidíš tu tie najväčšie.'}))+'</section></div>';
+  drawYear();
 }
 
 /* ====================== dialógy a toast ====================== */
@@ -339,7 +363,7 @@ function txRow(r){
 }
 
 /* ====================== navigácia ====================== */
-var NAV=[['dash','chart','Prehľad'],['list','list','Záznamy'],['rec','repeat','Pravidelné'],['cat','tag','Kategórie']];
+var NAV=[['dash','home','Prehľad'],['list','list','Záznamy'],['stats','chart','Grafy'],['rec','repeat','Pravidelné'],['cat','tag','Kategórie']];
 function renderNav(){
   $('#snav').innerHTML=NAV.map(function(n){return '<button class="'+(S.tab===n[0]?'on':'')+'" data-a="tab" data-v="'+n[0]+'">'+ic(n[1])+n[2]+'</button>'}).join('');
   $('#tnav').innerHTML=NAV.map(function(n){return '<button class="'+(S.tab===n[0]?'on':'')+'" data-a="tab" data-v="'+n[0]+'">'+ic(n[1])+n[2]+'</button>'}).join('');
@@ -348,7 +372,7 @@ function renderNav(){
 function render(){
   if(!S.loaded)return;
   renderNav();
-  (S.tab==='list'?renderList:S.tab==='rec'?renderRec:S.tab==='cat'?renderCats:renderDash)();
+  (S.tab==='list'?renderList:S.tab==='rec'?renderRec:S.tab==='cat'?renderCats:S.tab==='stats'?renderStats:renderDash)();
   if(isDesk()&&!$('#qaf .qf'))mountPanel();
 }
 mql.addEventListener&&mql.addEventListener('change',function(){if(S.loaded){mountPanel();render()}});
@@ -381,20 +405,16 @@ function renderDash(){
   if(pv&&pv.s.exp>0){var ch=Math.round((cur.exp-pv.s.exp)/pv.s.exp*100);if(ch!==0)dEx=ic(ch>0?'up':'down')+Math.abs(ch)+' % oproti '+pv.label}
   var pct=cur.inc>0?Math.min(100,cur.exp/cur.inc*100):(cur.exp>0?100:0);
   var leg=cur.exp>cur.inc?'<span><i class="sw exp"></i>Výdavky prevyšujú príjmy o <b class="n">'+eur(cur.exp-cur.inc)+'</b></span>':'<span><i class="sw exp"></i>Minuté <b class="n">'+eur(cur.exp)+'</b></span><span><i class="sw inc"></i>Ostalo <b class="n">'+eur(Math.max(0,bal))+'</b></span>';
-  var big=sortRecs(S.recs).filter(function(r){return r.type==='Výdavok'&&inPeriod(r)&&visible(r)}).sort(function(a,b){return b.amt-a.amt}).slice(0,5);
   $('#app').innerHTML=
-   '<div class="head"><div><h1>Prehľad</h1></div></div>'+periodBar(true)+
-   '<section class="hero"><div class="hero-top"><span>Bilancia '+periodZa()+'</span>'+(any?'<span class="badge '+(bal>=0?'pos':'neg')+'">'+(bal>=0?'Prebytok':'Schodok')+'</span>':'')+
+   '<div class="head"><div><h1>Prehľad</h1></div>'+pnav()+'</div>'+
+   '<section class="hero"><div class="hero-top">'+(any?'<span class="badge '+(bal>=0?'pos':'neg')+'">'+(bal>=0?'Prebytok':'Schodok')+'</span>':'')+
    '<label class="switch hero-sw"><input type="checkbox" data-big="1"'+(S.hideBig?' checked':'')+'>Bez investícií a veľkých nákupov</label></div>'+
    '<div class="hero-main"><div class="hero-num n">'+(any?(bal<0?'−':'+'):'')+eur(bal)+'</div>'+
    '<div class="trio"><div><div class="t"><i class="sw inc"></i>Príjmy</div><div class="v n">'+eur(cur.inc)+'</div></div>'+
    '<div><div class="t"><i class="sw exp"></i>Výdavky</div><div class="v n">'+eur(cur.exp)+'</div><div class="d">'+dEx+'</div></div>'+
    '<div><div class="t">Úspory</div><div class="v n">'+(rate==null?'–':rate+' %')+'</div><div class="d">z príjmov</div></div></div></div>'+
    (any?'':'<div class="flow-leg"><span>Zatiaľ bez záznamov v tomto období</span></div>')+'</section>'+
-   '<section class="sec"><div class="sec-h"><h2>Príjmy a výdavky po mesiacoch, '+S.y+'</h2><div class="legend"><span><i class="sw inc"></i>Príjmy</span><span><i class="sw exp"></i>Výdavky</span></div></div><div id="yr"></div><button class="lnk" data-a="tbl">'+(S.tbl?'Skryť tabuľku':'Zobraziť ako tabuľku')+'</button><div id="ytbl"></div></section>'+
-   '<div class="cols two"><section class="sec">'+breakdown()+'</section>'+
-   '<section class="sec"><div class="sec-h"><h2>Najväčšie výdavky</h2></div>'+(big.length?'<div class="tbl">'+big.map(txRow).join('')+'</div>':emptyState({sm:1,title:'Bez výdavkov',text:'Keď pribudnú, uvidíš tu tie najväčšie.'}))+'</section></div>';
-  drawYear();
+   '<section class="sec">'+topCats()+'</section>';
 }
 function yearData(){
   var d=[];for(var i=0;i<12;i++)d.push({inc:0,exp:0});
@@ -437,12 +457,12 @@ function drawYear(){
   });
   $('#ytbl').innerHTML=S.tbl?'<table class="t"><tr><th>Mesiac</th><th>Príjmy</th><th>Výdavky</th><th>Bilancia</th></tr>'+data.map(function(d,i){return '<tr><td>'+MONTHS[i]+'</td><td class="n">'+eur(d.inc)+'</td><td class="n">'+eur(d.exp)+'</td><td class="n">'+(d.inc-d.exp<0?'−':'')+eur(d.inc-d.exp)+'</td></tr>'}).join('')+'</table>':'';
 }
-var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){if(S.loaded&&S.tab==='dash')drawYear()},120)});
+var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){if(S.loaded&&S.tab==='stats')drawYear()},120)});
 
 /* ====================== záznamy ====================== */
 function renderList(){
   var f=S.flt,cats=S.cats.filter(function(c){return !f.type||c.type===f.type});
-  $('#app').innerHTML='<div class="head"><div><h1>Záznamy</h1></div></div>'+periodBar(false)+
+  $('#app').innerHTML='<div class="head"><div><h1>Záznamy</h1></div></div>'+periodBar()+
    '<div class="fbar"><div class="sbox">'+ic('search')+'<input class="inp" data-f="q" placeholder="Hľadať položku" aria-label="Hľadať položku" value="'+esc(f.q)+'"></div>'+
    '<div class="seg" role="group" aria-label="Typ">'+[['','Všetko'],['Výdavok','Výdavky'],['Príjem','Príjmy']].map(function(x){return '<button data-a="ftype" data-v="'+x[0]+'" class="'+(f.type===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>'+
    '<select class="inp" data-f="cat" aria-label="Kategória"><option value="">Všetky kategórie</option>'+cats.map(function(c){return '<option'+(f.cat===c.name?' selected':'')+' value="'+esc(c.name)+'">'+esc(c.icon+' '+c.name)+'</option>'}).join('')+'</select></div>'+
@@ -674,7 +694,7 @@ function recatLocal(type,from,to){
 /* ====================== akcie (delegované udalosti) ====================== */
 var ACT={
   add:function(){openAdd()},
-  tab:function(el){S.tab=el.getAttribute('data-v');S.limit=100;render();window.scrollTo(0,0)},
+  tab:function(el){S.tab=el.getAttribute('data-v');if(S.tab==='dash'&&S.mode!=='month')S.mode='month';S.limit=100;render();window.scrollTo(0,0)},
   pmode:function(el){S.mode=el.getAttribute('data-v');S.limit=100;render()},
   pshift:function(el){shift(+el.getAttribute('data-v'));S.limit=100;render()},
   bd:function(el){S.bd[el.getAttribute('data-k')]=el.getAttribute('data-v');renderDash()},
