@@ -190,7 +190,9 @@ select.inp{appearance:none;-webkit-appearance:none;width:auto;max-width:100%;cur
 .tx:hover .pill{background:var(--line)}
 .tx .tile{grid-row:1/3}
 .tx .tx-m{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tx .tx-s{color:var(--ink-2);font-size:13px;grid-column:2}
+.tx .tx-s{color:var(--ink-2);font-size:13px;grid-column:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx .nt{font-weight:400;color:var(--ink-3)}
+textarea.inp{resize:vertical;min-height:64px;margin-top:6px;font:inherit}
 .tx .tx-c,.tx .tx-act{display:none}
 .tx .tx-a{grid-column:3;grid-row:1/3;font-weight:600;text-align:right;white-space:nowrap}
 .tx .tx-a.in{color:var(--inc-ink)}
@@ -207,6 +209,18 @@ select.inp{appearance:none;-webkit-appearance:none;width:auto;max-width:100%;cur
   .tx:hover .tx-act,.tx:focus-within .tx-act{opacity:1}
 }
 .tx.compact{cursor:pointer}
+/* s bočným panelom je obsah užší: kategória ide pod názov, aby názov nebol useknutý */
+@media (min-width:1000px) and (max-width:1499px){
+  .th{grid-template-columns:38px minmax(0,1fr) 120px 60px}
+  .th span:nth-child(3){display:none}
+  .tx{grid-template-columns:38px minmax(0,1fr) 120px 60px;gap:2px 14px}
+  .tx .tile{grid-row:1/3}
+  .tx .tx-s{display:block;grid-column:2;grid-row:2}
+  .tx .tx-m{grid-row:1}
+  .tx .tx-c{display:none}
+  .tx .tx-a{grid-column:3;grid-row:1/3}
+  .tx .tx-act{grid-column:4;grid-row:1/3}
+}
 
 /* ---------- pravidelné ---------- */
 .sech{font-size:15px;font-weight:600;color:var(--ink-2);margin:28px 0 10px}

@@ -16,10 +16,10 @@ window.APP_CONFIG={apiUrl:'https://preview.invalid/exec',clientId:'preview.apps.
   var cats=[['Výdavok','Potraviny','🛒'],['Výdavok','Stravovanie','🍽️'],['Výdavok','Doprava a auto','🚗'],['Výdavok','Bývanie a účty','🏠'],['Výdavok','Zdravie','💊'],['Výdavok','Predplatné a služby','📱'],['Výdavok','Zábava a voľný čas','🎟️'],['Výdavok','Cestovanie','✈️'],['Výdavok','Investície','📈',null,true],['Výdavok','Ostatné','📌'],['Príjem','Mzda','💼'],['Príjem','Dividendy','💰'],['Príjem','Ostatné príjmy','📌']]
    .map(function(c){return {type:c[0],name:c[1],icon:c[2],budget:c[1]==='Potraviny'?450:c[1]==='Stravovanie'?120:null,big:!!c[4]}});
   var items=[['Potraviny','Kaufland',[18,65]],['Potraviny','Lidl',[12,48]],['Stravovanie','Obed',[6,14]],['Stravovanie','Káva',[2,5]],['Doprava a auto','Benzín',[45,70]],['Zdravie','Lekáreň',[8,35]],['Zábava a voľný čas','Kino',[10,26]],['Cestovanie','Ubytovanie',[90,260]]];
-  var recs=[],n=0;
+  var recs=[],n=0,notes={'Ubytovanie':'Víkend v horách','Lekáreň':'Vitamíny a lieky','Benzín':'Cesta k rodine','Kino':'S kamarátmi'};
   for(var mo=0;mo<7;mo++){
     var d0=new Date(now.getFullYear(),now.getMonth()-mo,1),y=d0.getFullYear(),m=d0.getMonth()+1;
-    function add(day,type,cat,desc,amt){var ds=y+'-'+pad(m)+'-'+pad(day);if(ds>today)return;recs.push({id:'p'+(++n),date:ds,type:type,cat:cat,desc:desc,amt:Math.round(amt*100)/100,n:n})}
+    function add(day,type,cat,desc,amt){var ds=y+'-'+pad(m)+'-'+pad(day);if(ds>today)return;recs.push({id:'p'+(++n),date:ds,type:type,cat:cat,desc:desc,amt:Math.round(amt*100)/100,note:(notes[desc]&&rnd()<.6)?notes[desc]:'',n:n})}
     add(15,'Výdavok','Bývanie a účty','Hypotéka',520);add(15,'Výdavok','Bývanie a účty','Internet',17.2);add(15,'Výdavok','Investície','ETF svet',250);add(10,'Príjem','Mzda','Výplata',2350);
     if(mo%3===0)add(20,'Príjem','Dividendy','Dividenda',38.5);
     for(var k=0;k<16;k++){var it=items[Math.floor(rnd()*items.length)];add(1+Math.floor(rnd()*27),'Výdavok',it[0],it[1],it[2][0]+rnd()*(it[2][1]-it[2][0]))}
