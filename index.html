@@ -255,6 +255,15 @@ textarea.inp{resize:vertical;min-height:64px;margin-top:6px;font:inherit}
 .fld{margin-top:16px}
 .fld>label,.fld>.lbl{display:block;font-size:13px;font-weight:500;color:var(--ink-2);margin-bottom:7px}
 .picks,.chips{display:flex;flex-wrap:wrap;gap:8px}
+.fld>.lbl.qlbl{display:flex;justify-content:space-between;align-items:center}
+.qlbl .lnk{padding:0;font-size:13px}
+.qrow{border-top:1px solid var(--line);padding:12px 0}
+.qrow2{display:flex;gap:6px;margin-top:8px;align-items:center}
+.qrow2 select.inp{flex:1;min-width:0}
+.qrow2 input[data-k=amt]{width:84px;flex:none}
+.qrow2 .ibtn:disabled{opacity:.3}
+.qlist{margin:8px 0 14px}
+.qfoot{position:sticky;bottom:-24px;background:var(--surface);padding:12px 0 24px;margin-top:12px}
 .chip{border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:7px 12px;display:inline-flex;gap:6px;align-items:center;font-size:14px}
 .chip:hover{border-color:var(--ink-3)}
 .chip.on{background:var(--pine);border-color:var(--pine);color:var(--on-pine)}
