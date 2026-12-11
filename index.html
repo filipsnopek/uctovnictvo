@@ -632,6 +632,11 @@ button.done,button.done:disabled{background:var(--inc)!important;opacity:1!impor
 .fresh .wk .wb i{transform-origin:bottom;animation:growy .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*55ms + 120ms)}
 @keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 .modal .tbl{box-shadow:none;border-radius:0;background:none}
+
+/* poznámka sa ukazuje raz: pri názve len keď sa nezobrazuje pod ním */
+.tx .tx-m .nt{display:none}
+@media (min-width:760px){.tx .tx-m .nt{display:inline}}
+@media (min-width:1000px) and (max-width:1499px){.tx .tx-m .nt{display:none}}
 </style>
 </head>
 <body>
