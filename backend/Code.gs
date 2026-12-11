@@ -9,7 +9,7 @@ const SPREADSHEET_ID = ''; // nechaj prázdne, ak je skript vytvorený cez Exten
 const SHEET_DATA = 'Záznamy';
 const SHEET_CATS = 'Kategórie';
 const DATA_HEAD = ['ID', 'Dátum', 'Typ', 'Kategória', 'Popis', 'Suma', 'Poznámka'];
-const CAT_HEAD = ['Typ', 'Kategória', 'Ikona', 'Rozpočet', 'Mimo bežných'];
+const CAT_HEAD = ['Typ', 'Kategória', 'Ikona', 'Rozpočet', 'Mimo bežných']; // stĺpec Rozpočet sa už nepoužíva (ostáva prázdny, aby sa nepposunuli ostatné stĺpce)
 const APP_TITLE = 'Domáce účtovníctvo';
 const SHEET_REC = 'Pravidelné';
 const SHEET_QUICK = 'Rýchly výber';
@@ -192,7 +192,7 @@ function getInitialData() {
     .map(function (r) {
       return {
         type: String(r[0]) === 'Príjem' ? 'Príjem' : 'Výdavok', name: String(r[1]), icon: String(r[2] || '📌'),
-        budget: r[3] === '' ? null : toNum_(r[3]), big: String(r[4]).toUpperCase().replace('Á', 'A') === 'ANO'
+        big: String(r[4]).toUpperCase().replace('Á', 'A') === 'ANO'
       };
     }) : [];
   return { records: records, categories: categories, today: Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd'), title: APP_TITLE,
@@ -249,12 +249,12 @@ function addCategory(c) {
     const sh = ensureSheets_();
     const cat = catClean_(c);
     if (catRow_(sh, cat.type, cat.name)) throw new Error('Kategória s týmto názvom už existuje.');
-    sh.cats.appendRow([cat.type, cat.name, cat.icon, cat.budget === null ? '' : cat.budget, cat.big ? 'ÁNO' : '']);
+    sh.cats.appendRow([cat.type, cat.name, cat.icon, '', cat.big ? 'ÁNO' : '']);
     return cat;
   } finally { lock.releaseLock(); }
 }
 
-// Úprava kategórie: c = {type, oldName, name, icon, budget, big}. Premenovanie sa prepíše aj v záznamoch a pravidelných platbách.
+// Úprava kategórie: c = {type, oldName, name, icon, big}. Premenovanie sa prepíše aj v záznamoch a pravidelných platbách.
 function updateCategory(c) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -266,7 +266,7 @@ function updateCategory(c) {
     if (!row) throw new Error('Kategória sa nenašla (možno bola zmazaná).');
     if (cat.name.toLowerCase() !== oldName.toLowerCase() && catRow_(sh, cat.type, cat.name)) throw new Error('Kategória s týmto názvom už existuje.');
     if (isFallback_(cat.type, oldName) && cat.name !== oldName) throw new Error('Túto kategóriu nemožno premenovať, používa sa ako predvolená.');
-    sh.cats.getRange(row, 1, 1, 5).setValues([[cat.type, cat.name, cat.icon, cat.budget === null ? '' : cat.budget, cat.big ? 'ÁNO' : '']]);
+    sh.cats.getRange(row, 1, 1, 5).setValues([[cat.type, cat.name, cat.icon, '', cat.big ? 'ÁNO' : '']]);
     let moved = 0;
     if (cat.name !== oldName) moved = recatAll_(sh, cat.type, oldName, cat.name);
     cat.moved = moved;
@@ -290,7 +290,7 @@ function deleteCategory(c) {
     if (!fbRow) { sh.cats.appendRow([type, fb, '📌', '', '']); }
     const moved = recatAll_(sh, type, name, fb);
     sh.cats.deleteRow(catRow_(sh, type, name));
-    return { type: type, name: name, movedTo: fb, moved: moved, fallbackAdded: !fbRow ? { type: type, name: fb, icon: '📌', budget: null, big: false } : null };
+    return { type: type, name: name, movedTo: fb, moved: moved, fallbackAdded: !fbRow ? { type: type, name: fb, icon: '📌', big: false } : null };
   } finally { lock.releaseLock(); }
 }
 
@@ -306,13 +306,7 @@ function catClean_(c) {
   if (!name) throw new Error('Chýba názov kategórie.');
   if (name.length > 40) throw new Error('Názov kategórie je príliš dlhý.');
   const type = c.type === 'Príjem' ? 'Príjem' : 'Výdavok';
-  let budget = null;
-  if (type === 'Výdavok' && c.budget !== null && c.budget !== undefined && String(c.budget).trim() !== '') {
-    budget = Math.round(toNum_(c.budget) * 100) / 100;
-    if (!(budget >= 0)) throw new Error('Rozpočet musí byť číslo.');
-    if (budget === 0) budget = null;
-  }
-  return { type: type, name: name, icon: String(c.icon || '').trim().slice(0, 8) || '📌', budget: budget, big: type === 'Výdavok' && !!c.big };
+  return { type: type, name: name, icon: String(c.icon || '').trim().slice(0, 8) || '📌', big: type === 'Výdavok' && !!c.big };
 }
 
 function catRow_(sh, type, name) {

@@ -23,7 +23,7 @@ jobs:
       - name: Pripraviť súbory stránky
         run: |
           mkdir dist
-          cp index.html app.js config.js manifest.webmanifest icon.svg icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png dist/
+          cp index.html app.js sw.js config.js manifest.webmanifest icon.svg icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png dist/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
