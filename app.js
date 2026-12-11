@@ -244,10 +244,10 @@ function topCats(){
 /* vodorovne posúvaný rad kariet */
 function topCatsB(g){
   var max=g.arr[0].v;
-  var cards=g.arr.slice(0,8).map(function(o){
+  var cards=g.arr.slice(0,15).map(function(o){
     var m=catMeta('Výdavok',o.name);
     return '<button class="hcard" data-a="fcat" data-v="'+esc(o.name)+'" data-t="Výdavok">'+tileH(m.icon)+'<span class="hc-n">'+esc(o.name)+'</span><span class="hc-v n">'+eur(o.v)+'</span><span class="track"><i style="width:'+Math.max(4,Math.round(o.v/max*100))+'%;background:var(--exp)"></i></span></button>'}).join('');
-  return '<div class="hscroll">'+cards+(g.arr.length>8?'<button class="hcard hmore" data-a="tab" data-v="stats">'+ic('chev')+'<span class="hc-n">Všetky</span></button>':'')+'</div>';
+  return '<div class="hscroll">'+cards+(g.arr.length>3?'<button class="hcard hmore" data-a="tab" data-v="stats">'+ic('chev')+'<span class="hc-n">Všetky</span></button>':'')+'</div>';
 }
 function renderStats(){
   var big=sortRecs(S.recs).filter(function(r){return r.type==='Výdavok'&&inPeriod(r)&&visible(r)}).sort(function(a,b){return b.amt-a.amt}).slice(0,5);
