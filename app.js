@@ -24,13 +24,14 @@ function getSess(){
 }
 function setSess(s){memSess=s;try{localStorage.setItem(SESS_KEY,JSON.stringify(s))}catch(e){}}
 function clearSess(){memSess=null;try{localStorage.removeItem(SESS_KEY)}catch(e){}}
+function netErr(){return new Error('Nepodarilo sa spojiť s API. Skontroluj pripojenie, adresu apiUrl v config.js a či má nasadenie v Apps Scripte prístup „Anyone“.')}
 function authErr(m){var e=new Error(m);e.auth=true;return e}
 /** Zavolá funkciu na serveri s prihlasovacím kľúčom. */
 function run(fn,arg){
   var s=getSess();
   if(!s){showLogin();return Promise.reject(authErr('Najprv sa prihlás.'))}
   return fetch(CFG.apiUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,arg:arg,token:s.token}),redirect:'follow'})
-    .catch(function(){throw new Error('Bez pripojenia.')})
+    .catch(function(){throw netErr()})
     .then(function(r){return r.json().catch(function(){throw new Error('Server neodpovedal správne.')})})
     .then(function(j){
       if(!j.ok){
@@ -73,7 +74,7 @@ function onCred(resp){
       if(!j.ok)throw new Error(j.error||'Prihlásenie zlyhalo.');
       setSess(j.data);$('#login').hidden=true;$('#lerr').textContent='';load();
     })
-    .catch(function(e){var m=errMsg(e);$('#lerr').textContent=m==='Failed to fetch'?'Bez pripojenia, skús to znova.':m});
+    .catch(function(e){var m=errMsg(e);$('#lerr').textContent=m==='Failed to fetch'?netErr().message:m});
 }
 function renderAcct(){
   var s=getSess();if(!s){$('#acct').innerHTML='';return}
@@ -103,6 +104,7 @@ function catsOf(type){
   var cnt={};S.recs.forEach(function(r){if(r.type===type)cnt[r.cat]=(cnt[r.cat]||0)+1});
   return S.cats.filter(function(c){return c.type===type}).sort(function(a,b){return (cnt[b.name]||0)-(cnt[a.name]||0)});
 }
+function cap(s){s=String(s||'').trim();return s?s.charAt(0).toLocaleUpperCase('sk')+s.slice(1):s}
 function base(d){return d.replace(/\s*\(.*$/,'').trim()}
 function buildIdx(){
   var idx={V:{},P:{}},full={V:{},P:{}};
@@ -268,7 +270,7 @@ function mountForm(root,opt){
     if(!(a>0)){setErr('amt','Zadaj sumu väčšiu ako 0.');amt.focus();bad=true}
     if(!date.value){setErr('date','Vyber dátum.');if(!bad)date.focus();bad=true}
     if(bad)return;
-    var d={id:rec?rec.id:uid(),date:date.value,type:f.type,cat:f.cat||fallbackCat(f.type),desc:desc.value.trim(),amt:a};
+    var d={id:rec?rec.id:uid(),date:date.value,type:f.type,cat:f.cat||fallbackCat(f.type),desc:cap(desc.value),amt:a};
     q('submit').disabled=true;
     if(rec){
       var old=Object.assign({},rec);Object.assign(rec,d);buildIdx();opt.onDone(rec,false);
@@ -509,7 +511,7 @@ function openRule(id){
       }
     });
     form.addEventListener('submit',function(e){
-      e.preventDefault();var a=parseAmt(q('amt').value),nm=q('desc').value.trim();
+      e.preventDefault();var a=parseAmt(q('amt').value),nm=cap(q('desc').value);
       if(!nm){q('err').textContent='Zadaj názov platby.';q('desc').focus();return}
       if(!(a>0)){q('err').textContent='Zadaj sumu väčšiu ako 0.';q('amt').focus();return}
       q('err').textContent='';

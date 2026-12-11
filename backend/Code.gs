@@ -1,0 +1,351 @@
+/**
+ * Domáce účtovníctvo – príjmy a výdavky
+ * Backend (Google Apps Script) viazaný na Google Sheet (hárky "Záznamy", "Kategórie", "Pravidelné").
+ * Volá ho len Api.gs po overení prihlásenia. Tento projekt NESMIE obsahovať doGet s HtmlService
+ * (inak by sa funkcie dali volať cez google.script.run bez prihlásenia).
+ */
+
+const SPREADSHEET_ID = ''; // nechaj prázdne, ak je skript vytvorený cez Extensions > Apps Script priamo v tabuľke
+const SHEET_DATA = 'Záznamy';
+const SHEET_CATS = 'Kategórie';
+const DATA_HEAD = ['ID', 'Dátum', 'Typ', 'Kategória', 'Popis', 'Suma'];
+const CAT_HEAD = ['Typ', 'Kategória', 'Ikona', 'Rozpočet', 'Mimo bežných'];
+const APP_TITLE = 'Domáce účtovníctvo';
+const SHEET_REC = 'Pravidelné';
+const REC_HEAD = ['ID', 'Popis', 'Typ', 'Kategória', 'Suma', 'Deň', 'Aktívne', 'Posledné vytvorenie'];
+
+// Predvolené kategórie (použijú sa, len ak hárok "Kategórie" ešte neexistuje)
+const DEFAULT_CATS = [["Výdavok", "Potraviny", "🛒", "", ""], ["Výdavok", "Stravovanie", "🍽️", "", ""], ["Výdavok", "Doprava a auto", "🚗", "", ""], ["Výdavok", "Bývanie a účty", "🏠", "", ""], ["Výdavok", "Domácnosť a dom", "🔧", "", ""], ["Výdavok", "Nákupy online", "📦", "", ""], ["Výdavok", "Oblečenie", "👕", "", ""], ["Výdavok", "Zdravie", "💊", "", ""], ["Výdavok", "Starostlivosť", "💇", "", ""], ["Výdavok", "Predplatné a služby", "📱", "", ""], ["Výdavok", "Zábava a voľný čas", "🎟️", "", ""], ["Výdavok", "Cestovanie", "✈️", "", ""], ["Výdavok", "Dieťa", "👶", "", ""], ["Výdavok", "Rodina (Imi, Bebe)", "👨‍👩‍👧", "", ""], ["Výdavok", "Dary a darčeky", "🎁", "", ""], ["Výdavok", "Poistenie", "🛡️", "", ""], ["Výdavok", "Investície", "📈", "", "ÁNO"], ["Výdavok", "Veľké nákupy", "🏷️", "", "ÁNO"], ["Výdavok", "Ostatné", "📌", "", ""], ["Príjem", "Mzda", "💼", "", ""], ["Príjem", "Od rodiny", "👪", "", ""], ["Príjem", "Imi a Bebe", "🔁", "", ""], ["Príjem", "Dividendy", "💰", "", ""], ["Príjem", "Vrátenia", "↩️", "", ""], ["Príjem", "Predaj investícií", "📉", "", "ÁNO"], ["Príjem", "Ostatné príjmy", "📌", "", ""]];
+
+// Predvolené pravidelné položky: [popis, typ, kategória, suma, deň v mesiaci] – dni si uprav v appke
+const DEFAULT_REC = [["Hypotéka", "Výdavok", "Bývanie a účty", 559.45, 15], ["ZSE", "Výdavok", "Bývanie a účty", 45.0, 15], ["Internet", "Výdavok", "Bývanie a účty", 17.22, 15], ["Životné poistenie", "Výdavok", "Poistenie", 60.26, 15], ["Odbory UNIJA", "Výdavok", "Predplatné a služby", 12.87, 15], ["ETF MSCI World", "Výdavok", "Investície", 300.0, 15], ["Erste Security invest UCITS", "Výdavok", "Investície", 250.0, 15], ["ETF Emerging M", "Výdavok", "Investície", 200.0, 15], ["ETP Bitcoin", "Výdavok", "Investície", 30.0, 15], ["ETF SP 500 HEDGED", "Výdavok", "Investície", 300.0, 15], ["ETF Eurostoxx50", "Výdavok", "Investície", 100.0, 15]];
+
+// doGet / doPost (prihlásenie a volania aplikácie) sú v súbore Api.gs
+
+/* ---------- pomocné ---------- */
+
+// Prvé písmeno veľké (zvyšok ostáva tak, ako ho používateľ napísal: ETF, ZSE, UNIJA…)
+function cap_(s) {
+  s = String(s || '').trim();
+  return s ? s.charAt(0).toLocaleUpperCase('sk') + s.slice(1) : s;
+}
+
+function ss_() {
+  return SPREADSHEET_ID ? SpreadsheetApp.openById(SPREADSHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
+}
+
+function ensureSheets_() {
+  const ss = ss_();
+  let d = ss.getSheetByName(SHEET_DATA);
+  if (!d) {
+    d = ss.insertSheet(SHEET_DATA);
+    d.getRange(1, 1, 1, DATA_HEAD.length).setValues([DATA_HEAD]).setFontWeight('bold');
+    d.setFrozenRows(1);
+  }
+  let c = ss.getSheetByName(SHEET_CATS);
+  if (!c) {
+    c = ss.insertSheet(SHEET_CATS);
+    c.getRange(1, 1, 1, CAT_HEAD.length).setValues([CAT_HEAD]).setFontWeight('bold');
+    c.getRange(2, 1, DEFAULT_CATS.length, CAT_HEAD.length).setValues(DEFAULT_CATS);
+  }
+  let r = ss.getSheetByName(SHEET_REC);
+  if (!r) {
+    r = ss.insertSheet(SHEET_REC);
+    r.getRange(1, 1, 1, REC_HEAD.length).setValues([REC_HEAD]).setFontWeight('bold');
+    r.getRange('H:H').setNumberFormat('@');
+    r.setFrozenRows(1);
+    seedRules_(r, d, ss.getSpreadsheetTimeZone());
+  }
+  return { ss: ss, data: d, cats: c, rec: r };
+}
+
+// Prvé vytvorenie hárka: predvolené pravidelné položky; ak už je záznam v tomto mesiaci, začnú až budúci mesiac
+function seedRules_(r, d, tz) {
+  const now = Utilities.formatDate(new Date(), tz, 'yyyy-MM');
+  const prev = addMonth_(now, -1);
+  const have = {};
+  const last = d.getLastRow();
+  if (last > 1) d.getRange(2, 1, last - 1, 6).getValues().forEach(function (x) {
+    const dt = parseDate_(x[1], tz);
+    if (dt) have[dt.slice(0, 7) + '|' + String(x[2]) + '|' + String(x[4]).trim().toLowerCase()] = 1;
+  });
+  const rows = DEFAULT_REC.map(function (x) {
+    const exists = have[now + '|' + x[1] + '|' + x[0].toLowerCase()];
+    return ['r' + Utilities.getUuid().slice(0, 11), x[0], x[1], x[2], x[3], x[4], 'ÁNO', exists ? now : prev];
+  });
+  r.getRange(2, 1, rows.length, REC_HEAD.length).setValues(rows);
+}
+
+function addMonth_(ym, n) {
+  const p = ym.split('-'), d = new Date(+p[0], +p[1] - 1 + n, 1);
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
+}
+
+function readRules_(sh, tz) {
+  const last = sh.rec.getLastRow();
+  if (last < 2) return [];
+  return sh.rec.getRange(2, 1, last - 1, 8).getValues().map(function (x, i) {
+    let lc = x[7];
+    if (lc instanceof Date) lc = Utilities.formatDate(lc, tz, 'yyyy-MM');
+    return {
+      id: String(x[0]), desc: cap_(x[1]), type: String(x[2]) === 'Príjem' ? 'Príjem' : 'Výdavok',
+      cat: String(x[3] || ''), amt: toNum_(x[4]), day: Math.min(31, Math.max(1, parseInt(x[5], 10) || 1)),
+      active: String(x[6]).toUpperCase().replace('Á', 'A') !== 'NIE', last: String(lc || '').slice(0, 7), row: i + 2
+    };
+  }).filter(function (x) { return x.id && x.desc; });
+}
+
+// Vytvorí chýbajúce pravidelné záznamy (od posledného vytvorenia po dnešok). Volá sa pri otvorení appky.
+function processRecurring_(sh, tz) {
+  const rules = readRules_(sh, tz);
+  if (!rules.length) return [];
+  const today = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+  const nowM = today.slice(0, 7);
+  const have = {};
+  const dl = sh.data.getLastRow();
+  if (dl > 1) sh.data.getRange(2, 1, dl - 1, 6).getValues().forEach(function (x) {
+    const dt = parseDate_(x[1], tz);
+    if (dt) have[dt.slice(0, 7) + '|' + String(x[2]) + '|' + String(x[4]).trim().toLowerCase()] = 1;
+  });
+  const created = [];
+  rules.forEach(function (rule) {
+    if (!rule.active) return;
+    let last = rule.last || addMonth_(nowM, -1), changed = false;
+    for (let i = 0; i < 36; i++) {
+      const next = addMonth_(last, 1);
+      const dim = new Date(+next.slice(0, 4), +next.slice(5, 7), 0).getDate();
+      const due = next + '-' + ('0' + Math.min(rule.day, dim)).slice(-2);
+      if (due > today) break;
+      const key = next + '|' + rule.type + '|' + rule.desc.toLowerCase();
+      if (!have[key]) {
+        have[key] = 1;
+        created.push({ id: 'r' + Utilities.getUuid().slice(0, 11), date: due, type: rule.type, cat: rule.cat, desc: rule.desc, amt: rule.amt });
+      }
+      last = next; changed = true;
+    }
+    if (changed) sh.rec.getRange(rule.row, 8).setNumberFormat('@').setValue(last);
+  });
+  appendRows_(sh, tz, created);
+  return created;
+}
+
+function appendRows_(sh, tz, recs) {
+  if (!recs.length) return;
+  const row = sh.data.getLastRow() + 1;
+  sh.data.getRange(row, 1, recs.length, 6).setValues(recs.map(function (r) {
+    return [r.id, Utilities.parseDate(r.date, tz, 'yyyy-MM-dd'), r.type, r.cat, r.desc, r.amt];
+  }));
+  sh.data.getRange(row, 2, recs.length, 1).setNumberFormat('yyyy-mm-dd');
+  sh.data.getRange(row, 6, recs.length, 1).setNumberFormat('#,##0.00');
+}
+
+function parseDate_(v, tz) {
+  if (v instanceof Date) return Utilities.formatDate(v, tz, 'yyyy-MM-dd');
+  const s = String(v || '').trim();
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+  m = s.match(/^(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})/);
+  if (m) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+  return '';
+}
+
+function toNum_(v) {
+  if (typeof v === 'number') return v;
+  const n = parseFloat(String(v).replace(/\s/g, '').replace(',', '.'));
+  return isNaN(n) ? 0 : n;
+}
+
+/* ---------- API pre klienta ---------- */
+
+function getInitialData() {
+  const sh = ensureSheets_();
+  const tz = sh.ss.getSpreadsheetTimeZone();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  let created = [];
+  try { created = processRecurring_(sh, tz); } finally { lock.releaseLock(); }
+  const last = sh.data.getLastRow();
+  const records = [];
+  if (last > 1) {
+    const range = sh.data.getRange(2, 1, last - 1, 6);
+    const vals = range.getValues();
+    let fixed = false;
+    vals.forEach(function (r, i) {
+      if (r[1] === '' && r[5] === '' && r[4] === '') return; // prázdny riadok
+      if (!r[0]) { r[0] = 'r' + Utilities.getUuid().slice(0, 11); fixed = true; } // riadky pridané ručne dostanú ID
+      const date = parseDate_(r[1], tz);
+      if (!date) return;
+      records.push({
+        id: String(r[0]), date: date,
+        type: String(r[2]) === 'Príjem' ? 'Príjem' : 'Výdavok',
+        cat: String(r[3] || ''), desc: String(r[4] || '').trim(), amt: toNum_(r[5]), n: i
+      });
+    });
+    if (fixed) sh.data.getRange(2, 1, vals.length, 1).setValues(vals.map(function (r) { return [r[0]]; }));
+  }
+  const cl = sh.cats.getLastRow();
+  const categories = cl > 1 ? sh.cats.getRange(2, 1, cl - 1, 5).getValues()
+    .filter(function (r) { return r[1] !== ''; })
+    .map(function (r) {
+      return {
+        type: String(r[0]) === 'Príjem' ? 'Príjem' : 'Výdavok', name: String(r[1]), icon: String(r[2] || '📌'),
+        budget: r[3] === '' ? null : toNum_(r[3]), big: String(r[4]).toUpperCase().replace('Á', 'A') === 'ANO'
+      };
+    }) : [];
+  return { records: records, categories: categories, today: Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd'), title: APP_TITLE,
+    rules: readRules_(sh, tz), createdCount: created.length };
+}
+
+function addRecord(r) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = ensureSheets_();
+    const tz = sh.ss.getSpreadsheetTimeZone();
+    const rec = clean_(r, tz);
+    rec.id = r.id || 'r' + Utilities.getUuid().slice(0, 11);
+    const row = sh.data.getLastRow() + 1;
+    sh.data.getRange(row, 1, 1, 6).setValues([[rec.id, Utilities.parseDate(rec.date, tz, 'yyyy-MM-dd'), rec.type, rec.cat, rec.desc, rec.amt]]);
+    sh.data.getRange(row, 2).setNumberFormat('yyyy-mm-dd');
+    sh.data.getRange(row, 6).setNumberFormat('#,##0.00');
+    return rec;
+  } finally { lock.releaseLock(); }
+}
+
+function updateRecord(r) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = ensureSheets_();
+    const tz = sh.ss.getSpreadsheetTimeZone();
+    const rec = clean_(r, tz);
+    const row = findRow_(sh.data, r.id);
+    if (!row) throw new Error('Záznam sa nenašiel (možno bol zmazaný).');
+    sh.data.getRange(row, 2, 1, 5).setValues([[Utilities.parseDate(rec.date, tz, 'yyyy-MM-dd'), rec.type, rec.cat, rec.desc, rec.amt]]);
+    sh.data.getRange(row, 2).setNumberFormat('yyyy-mm-dd');
+    rec.id = r.id;
+    return rec;
+  } finally { lock.releaseLock(); }
+}
+
+function deleteRecord(id) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = ensureSheets_();
+    const row = findRow_(sh.data, id);
+    if (row) sh.data.deleteRow(row);
+    return true;
+  } finally { lock.releaseLock(); }
+}
+
+function addCategory(c) {
+  const sh = ensureSheets_();
+  const name = String(c.name || '').trim();
+  if (!name) throw new Error('Chýba názov kategórie.');
+  const type = c.type === 'Príjem' ? 'Príjem' : 'Výdavok';
+  sh.cats.appendRow([type, name, c.icon || '📌', '', '']);
+  return { type: type, name: name, icon: c.icon || '📌', budget: null, big: false };
+}
+
+function saveRecurring(r) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = ensureSheets_();
+    const tz = sh.ss.getSpreadsheetTimeZone();
+    const desc = cap_(r.desc);
+    if (!desc) throw new Error('Zadaj názov.');
+    const amt = Math.round(toNum_(r.amt) * 100) / 100;
+    if (!(amt > 0)) throw new Error('Suma musí byť väčšia ako 0.');
+    const day = Math.min(31, Math.max(1, parseInt(r.day, 10) || 1));
+    const type = r.type === 'Príjem' ? 'Príjem' : 'Výdavok';
+    const nowM = Utilities.formatDate(new Date(), tz, 'yyyy-MM');
+    let row = r.id ? findRow_(sh.rec, r.id) : 0;
+    const active = r.active === false ? 'NIE' : 'ÁNO';
+    if (row) {
+      const lc = String(sh.rec.getRange(row, 8).getValue() instanceof Date ? Utilities.formatDate(sh.rec.getRange(row, 8).getValue(), tz, 'yyyy-MM') : sh.rec.getRange(row, 8).getValue());
+      sh.rec.getRange(row, 2, 1, 6).setValues([[desc, type, r.cat || '', amt, day, active]]);
+      sh.rec.getRange(row, 8).setNumberFormat('@').setValue(lc);
+    } else {
+      row = sh.rec.getLastRow() + 1;
+      const first = r.start === 'this' ? addMonth_(nowM, -1) : nowM; // 'this' = vytvor aj tento mesiac, ak už je deň
+      sh.rec.getRange(row, 8).setNumberFormat('@');
+      sh.rec.getRange(row, 1, 1, 8).setValues([[r.id || 'r' + Utilities.getUuid().slice(0, 11), desc, type, r.cat || '', amt, day, active, first]]);
+    }
+    const created = processRecurring_(sh, tz);
+    return { rules: readRules_(sh, tz), created: created };
+  } finally { lock.releaseLock(); }
+}
+
+function deleteRecurring(id) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = ensureSheets_();
+    const row = findRow_(sh.rec, id);
+    if (row) sh.rec.deleteRow(row);
+    return readRules_(sh, sh.ss.getSpreadsheetTimeZone());
+  } finally { lock.releaseLock(); }
+}
+
+function findRow_(sheet, id) {
+  const last = sheet.getLastRow();
+  if (last < 2) return 0;
+  const ids = sheet.getRange(2, 1, last - 1, 1).getValues();
+  for (let i = 0; i < ids.length; i++) if (String(ids[i][0]) === String(id)) return i + 2;
+  return 0;
+}
+
+function clean_(r, tz) {
+  const amt = Math.round(toNum_(r.amt) * 100) / 100;
+  if (!(amt > 0)) throw new Error('Suma musí byť väčšia ako 0.');
+  const date = parseDate_(r.date, tz);
+  if (!date) throw new Error('Neplatný dátum.');
+  return {
+    date: date, type: r.type === 'Príjem' ? 'Príjem' : 'Výdavok',
+    cat: String(r.cat || '').trim(), desc: cap_(r.desc), amt: amt
+  };
+}
+
+
+/* ---------- jednorazová úprava existujúcich dát ---------- */
+
+// Spusti raz v editore (Run > kapitalizujZaznamy). Zmení prvé písmeno popisu na veľké
+// len pre záznamy od 1. 1. 2026 a pre pravidelné platby. Staršie roky nechá nedotknuté.
+function kapitalizujZaznamy() {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = ensureSheets_();
+    const tz = sh.ss.getSpreadsheetTimeZone();
+    let changed = 0;
+    const last = sh.data.getLastRow();
+    if (last >= 2) {
+      const range = sh.data.getRange(2, 1, last - 1, 6);
+      const vals = range.getValues();
+      const out = vals.map(function (r) {
+        const date = parseDate_(r[1], tz);
+        if (!date || date < '2026-01-01') return [r[4]];
+        const fixed = cap_(r[4]);
+        if (fixed !== String(r[4])) changed++;
+        return [r[4] === '' ? r[4] : fixed];
+      });
+      sh.data.getRange(2, 5, out.length, 1).setValues(out);
+    }
+    const lr = sh.rec.getLastRow();
+    if (lr >= 2) {
+      const rr = sh.rec.getRange(2, 2, lr - 1, 1);
+      const out = rr.getValues().map(function (r) {
+        const fixed = cap_(r[0]);
+        if (fixed !== String(r[0])) changed++;
+        return [r[0] === '' ? r[0] : fixed];
+      });
+      rr.setValues(out);
+    }
+    Logger.log('Upravených položiek: ' + changed);
+    return changed;
+  } finally {
+    lock.releaseLock();
+  }
+}
