@@ -214,7 +214,7 @@ table.t th{font-weight:500;color:var(--ink-2)}
 .spark{position:relative;margin:16px 0 4px;height:62px}
 .spark svg{display:block;width:100%;height:46px;overflow:visible}
 .spark .ar{fill:color-mix(in srgb,var(--exp) 14%,transparent);stroke:none}
-.spark .ln{fill:none;stroke:var(--exp);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:0}
+.spark .ln{fill:none;stroke:var(--exp);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .spark .dot{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--exp);box-shadow:0 0 0 3px var(--surface),0 0 0 4px color-mix(in srgb,var(--exp) 35%,transparent)}
 .spark .cap{position:absolute;left:0;bottom:0;font-size:12px;color:var(--ink-3)}
 
@@ -222,7 +222,7 @@ table.t th{font-weight:500;color:var(--ink-2)}
 @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes pop{0%{transform:scale(.7);opacity:0}65%{transform:scale(1.08)}100%{transform:none;opacity:1}}
-@keyframes drawln{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes reveal{from{clip-path:inset(-12px 100% -12px 0)}to{clip-path:inset(-12px -12px -12px 0)}}
 @keyframes dotin{0%,70%{opacity:0;transform:scale(.4)}100%{opacity:1;transform:none}}
 @keyframes flashrow{from{background:color-mix(in srgb,var(--pine) 16%,transparent)}to{background:transparent}}
 .fresh .brow .track i{transform-origin:left;animation:grow .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*70ms + 150ms)}
@@ -230,7 +230,7 @@ table.t th{font-weight:500;color:var(--ink-2)}
 .fresh .trio>div{animation:rise .42s ease both}
 .fresh .trio>div:nth-child(2){animation-delay:.07s}
 .fresh .trio>div:nth-child(3){animation-delay:.14s}
-.fresh .spark .ln{animation:drawln 1s .15s cubic-bezier(.3,.7,.2,1) both}
+.fresh .spark svg{animation:reveal 1s .15s cubic-bezier(.3,.7,.2,1) both}
 .fresh .spark .ar{animation:rise .8s .5s ease both}
 .fresh .spark .dot{animation:dotin 1.1s ease both}
 .tx.flash{animation:flashrow 1.5s ease-out}
@@ -430,7 +430,8 @@ textarea.inp{resize:vertical;min-height:64px;margin-top:6px;font:inherit}
 .lsub{color:var(--ink-2);margin:0}
 .lspark{display:block;width:100%;height:44px;margin:26px 0 30px;overflow:visible}
 .lspark .ar{fill:color-mix(in srgb,var(--exp) 12%,transparent);animation:rise .9s .5s ease both}
-.lspark .ln{fill:none;stroke:var(--exp);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;animation:drawln 1.2s .2s cubic-bezier(.3,.7,.2,1) both}
+.lspark .ln{fill:none;stroke:var(--exp);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.lspark{animation:reveal 1.2s .2s cubic-bezier(.3,.7,.2,1) both}
 #lerr{color:var(--danger);min-height:20px;margin:14px 0 0;font-size:14px}
 .lnote{color:var(--ink-3);font-size:13px;margin:10px 0 0}
 #gbtn{display:flex;justify-content:center;min-height:44px}
