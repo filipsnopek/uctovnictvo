@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Vygeneruje index.preview.html: kópia index.html s vymyslenými dátami a falošným API.
-Nepotrebuje prihlásenie ani Apps Script. app.js sa načítava zo súboru, takže náhľad vždy ukazuje aktuálny kód.
+Nepotrebuje prihlásenie ani Apps Script. Je to jediný samostatný súbor (app.js je vložený dovnútra), dá sa poslať aj otvoriť kdekoľvek. Po zmene app.js alebo index.html ho vygeneruj znova.
 Použitie: python3 tools/make-preview.py"""
 import pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
@@ -53,5 +53,9 @@ window.APP_CONFIG={apiUrl:'https://preview.invalid/exec',clientId:'preview.apps.
 </script>"""
 assert '<script src="config.js"></script>' in html
 out = html.replace('<script src="config.js"></script>', mock)
+# app.js vložený priamo, aby sa náhľad dal otvoriť ako jediný súbor (aj po stiahnutí)
+appjs = (root / 'app.js').read_text(encoding='utf-8').replace('</script>', '<\\/script>')
+assert '<script src="app.js"></script>' in out
+out = out.replace('<script src="app.js"></script>', '<script>' + appjs + '</script>')
 (root / 'index.preview.html').write_text(out, encoding='utf-8')
 print('index.preview.html hotový')
