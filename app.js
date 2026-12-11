@@ -487,6 +487,21 @@ function breakdown(){
      '<span class="bs"><span>'+o.n+'×</span><span>'+Math.round(o.v/g.tot*100)+' % z celku</span></span></span></button>';
   }).join('');
 }
+
+/* ---- Hero karta ---- */
+function heroTop(c){
+  return '<div class="hero-top">'+(c.any?'<span class="badge '+(c.bal>=0?'pos':'neg')+'">'+(c.bal>=0?'Prebytok':'Schodok')+'</span>':'')+
+   (S.hideBig?'<button class="lnk act hero-sw" data-a="tab" data-v="set" title="Zmeniť v Nastaveniach">'+ic('eyeoff')+'Bez investícií a veľkých nákupov</button>':'')+'</div>';
+}
+function heroSec(c){
+  var cur=c.cur,bal=c.bal,any=c.any,rate=c.rate,dEx=c.dEx;
+  var num='<div class="hero-num n" id="hnum">'+(any?(bal<0?'−':'+'):'')+eur(bal)+'</div>';
+  var empty=any?'':'<div class="flow-leg"><span>Zatiaľ bez záznamov v tomto období</span></div>';
+  /* prstenec: koľko z príjmov je odložené (zelená) a minuté (oranžová) */
+  var R=46,C=2*Math.PI*R,sp=cur.inc>0?Math.min(1,cur.exp/cur.inc):(cur.exp>0?1:0),dash=(C*sp).toFixed(1);
+  return '<section class="hero hv1">'+heroTop(c)+'<div class="h1row"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="rt" cx="60" cy="60" r="'+R+'"'+(cur.inc>0?'':' style="stroke:var(--paper-2)"')+'/><circle class="rx" cx="60" cy="60" r="'+R+'" stroke-dasharray="'+dash+' '+C.toFixed(1)+'" style="--dash:'+dash+'" transform="rotate(-90 60 60)"/></svg><div class="rc"><b class="n">'+(rate==null?'–':rate+' %')+'</b><span>odložené</span></div></div>'+
+   '<div class="h1side"><div class="h1l">Bilancia</div>'+num+'<div class="h1rows"><div><i class="sw inc"></i>Príjmy<b class="n">'+eur(cur.inc)+'</b></div><div><i class="sw exp"></i>Výdavky<b class="n">'+eur(cur.exp)+'</b></div></div></div></div>'+(dEx?'<div class="h1d">Výdavky: '+dEx+'</div>':'')+empty+'</section>';
+}
 function renderDash(){
   var cur=sums(inPeriod),bal=cur.inc-cur.exp,any=S.recs.some(inPeriod);
   var rate=cur.inc>0?Math.round(bal/cur.inc*100):null,pv=prevSums(),dEx='';
@@ -499,30 +514,11 @@ function renderDash(){
   var leg=cur.exp>cur.inc?'<span><i class="sw exp"></i>Výdavky prevyšujú príjmy o <b class="n">'+eur(cur.exp-cur.inc)+'</b></span>':'<span><i class="sw exp"></i>Minuté <b class="n">'+eur(cur.exp)+'</b></span><span><i class="sw inc"></i>Ostalo <b class="n">'+eur(Math.max(0,bal))+'</b></span>';
   $('#app').innerHTML=
    '<div class="head"><div><h1>Prehľad</h1></div>'+pnav()+'</div>'+
-   '<section class="hero"><div class="hero-top">'+(any?'<span class="badge '+(bal>=0?'pos':'neg')+'">'+(bal>=0?'Prebytok':'Schodok')+'</span>':'')+
-   (S.hideBig?'<button class="lnk act hero-sw" data-a="tab" data-v="set" title="Zmeniť v Nastaveniach">'+ic('eyeoff')+'Bez investícií a veľkých nákupov</button>':'')+'</div>'+
-   '<div class="hero-main"><div class="hero-num n" id="hnum">'+(any?(bal<0?'−':'+'):'')+eur(bal)+'</div>'+
-   '<div class="trio"><div><div class="t"><i class="sw inc"></i>Príjmy</div><div class="v n">'+eur(cur.inc)+'</div></div>'+
-   '<div><div class="t"><i class="sw exp"></i>Výdavky</div><div class="v n">'+eur(cur.exp)+'</div><div class="d">'+dEx+'</div></div>'+
-   '<div><div class="t">Odložené</div><div class="v n">'+(rate==null?'–':rate+' %')+'</div><div class="d">'+(rate==null?'bez príjmov':'z príjmov')+'</div></div></div></div>'+
-   sparkHtml(cur)+
-   (any?'':'<div class="flow-leg"><span>Zatiaľ bez záznamov v tomto období</span></div>')+'</section>'+
+   heroSec({cur:cur,bal:bal,any:any,rate:rate,dEx:dEx})+
+
    recentSec()+
    '<section class="sec topc">'+topCats()+'</section>';
   if(S.anim&&any)animNum($('#hnum'),function(v){return (bal<0?'−':'+')+eur(v)},bal);
-}
-function sparkHtml(cur){
-  if(S.mode!=='month'||!(cur.exp>0))return '';
-  var dim=new Date(S.y,S.m,0).getDate(),isCur=S.y===+S.today.slice(0,4)&&S.m===+S.today.slice(5,7),last=isCur?+S.today.slice(8,10):dim,day=[];
-  for(var i=0;i<=dim;i++)day.push(0);
-  S.recs.forEach(function(r){if(r.type!=='Výdavok'||!inPeriod(r)||!visible(r))return;day[+r.date.slice(8,10)]+=r.amt});
-  var acc=0,pts=[];for(var d=1;d<=last;d++){acc+=day[d];pts.push([d,acc])}
-  var W=300,H=46,mx=acc||1,px=function(d){return (d-1)/Math.max(1,last-1)*W},py=function(v){return H-4-v/mx*(H-10)};
-  var line=pts.map(function(p,i){return (i?'L':'M')+px(p[0]).toFixed(1)+','+py(p[1]).toFixed(1)}).join('');
-  var lp=pts[pts.length-1],area=line+'L'+px(lp[0]).toFixed(1)+','+H+'L0,'+H+'Z';
-  S.sp={pts:pts,day:day,last:last,W:W,H:H,px:px,py:py};
-  return '<div class="spark" data-sp="1"><i class="smk" hidden></i><i class="sdot" hidden></i><div class="stip" hidden></div><svg aria-hidden="true" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><path class="ar" d="'+area+'"/><path class="ln" d="'+line+'" pathLength="1"/></svg>'+
-   '<i class="dot" style="left:'+(px(lp[0])/W*100).toFixed(1)+'%;top:'+(py(lp[1])/H*100).toFixed(1)+'%"></i><span class="cap">Výdavky 1. – '+last+'. '+MONTHS_G[S.m-1]+'</span></div>';
 }
 function animNum(el,fmt,val){
   if(!el||!window.requestAnimationFrame||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches))return;
@@ -1041,29 +1037,6 @@ function load(){
     pull=0;
   },{passive:true});
   document.addEventListener('touchcancel',function(){y0=null;if(ptr&&!busy){ptr.style.opacity=0}},{passive:true});
-
-  /* ťahanie po grafe výdavkov */
-  var spOn=null,spT=null;
-  function spShow(el,cx){
-    var sp=S.sp;if(!sp)return;
-    var r=el.getBoundingClientRect(),k=Math.max(0,Math.min(1,(cx-r.left)/r.width));
-    var i=Math.round(k*(sp.pts.length-1)),p=sp.pts[i],d=p[0],val=sp.day[d]||0;
-    var xp=sp.px(d)/sp.W*100,yp=sp.py(p[1])/sp.H*100;
-    var mk=$('.smk',el),dot=$('.sdot',el),tip=$('.stip',el);
-    mk.hidden=dot.hidden=tip.hidden=false;
-    mk.style.left=dot.style.left=xp+'%';dot.style.top=yp+'%';
-    tip.innerHTML='<b>'+d+'. '+MONTHS_G[S.m-1]+'</b><span>Spolu '+eur(p[1])+'</span><span>Ten deň '+(val?'−'+eur(val):'0,00 €')+'</span>';
-    var w=tip.offsetWidth,left=Math.max(0,Math.min(r.width-w,xp/100*r.width-w/2));tip.style.left=left+'px';
-    if(spOn!==d){spOn=d;if(spOn!=null&&e_touchLike)buzz(4)}
-  }
-  var e_touchLike=false;
-  function spHide(el,delay){clearTimeout(spT);spT=setTimeout(function(){['.smk','.sdot','.stip'].forEach(function(q){var n=$(q,el);if(n)n.hidden=true});spOn=null},delay||0)}
-  var spDown=false;
-  document.addEventListener('pointerdown',function(e){var el=e.target.closest('.spark[data-sp]');if(!el)return;spDown=true;e_touchLike=e.pointerType==='touch';clearTimeout(spT);try{el.setPointerCapture(e.pointerId)}catch(_){}spShow(el,e.clientX)});
-  document.addEventListener('pointermove',function(e){var el=e.target.closest('.spark[data-sp]');if(!el)return;if(e.pointerType==='mouse'||spDown){e_touchLike=e.pointerType==='touch';clearTimeout(spT);spShow(el,e.clientX)}});
-  document.addEventListener('pointerup',function(e){var el=e.target.closest('.spark[data-sp]');spDown=false;if(el)spHide(el,e.pointerType==='touch'?1400:0)});
-  document.addEventListener('pointerleave',function(e){},true);
-  document.addEventListener('pointerout',function(e){var el=e.target.closest&&e.target.closest('.spark[data-sp]');if(el&&e.pointerType==='mouse'&&!el.contains(e.relatedTarget))spHide(el,0)});
 })();
 
 if(getSess())load();else showLogin();
