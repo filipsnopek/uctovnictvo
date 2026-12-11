@@ -1,0 +1,14 @@
+# DÁTA NIKDY NEPATRIA DO REPOZITÁRA (história gitu sa nedá úplne vymazať)
+*.xlsx
+*.xls
+*.csv
+*.json.bak
+testdata*.json
+data/
+export*
+# prihlásenie k Google účtu (nástroj clasp)
+.clasprc.json
+.clasp.json
+node_modules/
+.DS_Store
+.idea/
