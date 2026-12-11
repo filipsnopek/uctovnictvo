@@ -63,7 +63,8 @@ function showLogin(msg){
   return loadGis().then(function(){
     google.accounts.id.initialize({client_id:CFG.clientId,callback:onCred,auto_select:false,use_fedcm_for_prompt:true});
     $('#gbtn').innerHTML='';
-    google.accounts.id.renderButton($('#gbtn'),{theme:'outline',size:'large',text:'signin_with',shape:'pill',locale:'sk',width:260});
+    var th=document.documentElement.getAttribute('data-theme'),dk=th==='dark'||(!th&&window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches);
+    google.accounts.id.renderButton($('#gbtn'),{theme:dk?'filled_black':'outline',size:'large',text:'signin_with',shape:'pill',locale:'sk',width:280});
   }).catch(function(e){$('#lerr').textContent=errMsg(e)});
 }
 function onCred(resp){
@@ -91,12 +92,77 @@ var mql=window.matchMedia('(min-width:1000px)');var isDesk=function(){return mql
 var P={home:'M3 11l9-8 9 8M5 9.5V20h14V9.5M10 20v-6h4v6',plus:'M12 5v14M5 12h14',chart:'M5 20v-8M12 20V5M19 20v-12',list:'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01',
  gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
  chev:'M9 6l6 6-6 6',filter:'M3 5h18l-7 8v6l-4-2v-4L3 5z',grip:'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',bolt:'M13 2L4 14h7l-1 8 9-12h-7l1-8z',
+ eyeoff:'M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A9.8 9.8 0 0 1 12 5c5 0 8.5 4 9.5 7a13 13 0 0 1-2.6 3.8M6.1 6.1A13 13 0 0 0 2.5 12c1 3 4.5 7 9.5 7a9.6 9.6 0 0 0 4.1-.9',
+ check:'M5 12.5l4.5 4.5L19 7.5',
  repeat:'M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3',edit:'M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4',
  trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.5-4.5',
  close:'M6 6l12 12M18 6L6 18',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',inbox:'M3 13l3-8h12l3 8M3 13v6h18v-6M3 13h5l1 3h6l1-3h5',tag:'M3 12V4h8l10 10-8 8L3 12zM7.5 8h.01',wifi:'M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01'};
 function ic(n){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="'+P[n]+'"/></svg>'}
+var CI={
+ cart:{e:['🛒'],g:'food',d:'<path d="M3 4h2.2l2.3 11h10.3l1.9-7.5H6"/><circle cx="9.5" cy="19.2" r="1.3"/><circle cx="16.8" cy="19.2" r="1.3"/>'},
+ dining:{e:['🍽️','🍽'],g:'food',d:'<path d="M6 3v6a2 2 0 0 0 4 0V3M8 11v10M17 21V3c-2.4 1.4-3.5 4-3.5 7.2V14H17"/>'},
+ coffee:{e:['☕'],g:'food',d:'<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9zM16 10h1.6a2.4 2.4 0 0 1 0 4.8H16M7.5 3v2.5M11 3v2.5"/>'},
+ car:{e:['🚗'],g:'move',d:'<path d="M5 17H3.5v-5L5.6 7h12.8l2.1 5v5H19M5 12h14M9.2 17h5.6"/><circle cx="7.2" cy="17" r="2"/><circle cx="16.8" cy="17" r="2"/>'},
+ fuel:{e:['⛽'],g:'move',d:'<path d="M4 21V5.5A2.5 2.5 0 0 1 6.5 3h5A2.5 2.5 0 0 1 14 5.5V21M3 21h12M14 9.5h2.3a1.7 1.7 0 0 1 1.7 1.7v4.1a1.5 1.5 0 0 0 3 0V8.5L18.5 6M6.5 8h5"/>'},
+ bus:{e:['🚌'],g:'move',d:'<path d="M5.5 3h13A1.5 1.5 0 0 1 20 4.5V17a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17V4.5A1.5 1.5 0 0 1 5.5 3zM4 11h16M7 18.5V21M17 18.5V21M7.5 14.8h.01M16.5 14.8h.01"/>'},
+ plane:{e:['✈️','✈'],g:'move',d:'<path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>'},
+ home:{e:['🏠'],g:'home',d:'<path d="M3 11.5L12 4l9 7.5M5.5 10v10.5h13V10M10 20.5v-6h4v6"/>'},
+ tool:{e:['🔧'],g:'home',d:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9l-3.8 3.8z"/>'},
+ bulb:{e:['💡'],g:'home',d:'<path d="M9.5 17.5h5M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>'},
+ wifi:{e:['📶'],g:'home',d:'<path d="M2.5 9a15 15 0 0 1 19 0M5.5 12.5a10.5 10.5 0 0 1 13 0M8.6 16a6 6 0 0 1 6.8 0M12 19.5h.01"/>'},
+ box:{e:['📦'],g:'other',d:'<path d="M21 8l-9-5-9 5v8l9 5 9-5V8zM3.3 7.7L12 12.6l8.7-4.9M12 12.6V21.5"/>'},
+ shirt:{e:['👕'],g:'other',d:'<path d="M8.5 3L3 5.6l1.6 4.2 3-.9V20h8.8V8.9l3 .9L21 5.6 15.5 3a3.6 3.6 0 0 1-7 0z"/>'},
+ pill:{e:['💊'],g:'health',d:'<path d="M10.5 20.5l10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7zM8.5 8.5l7 7"/>'},
+ heart:{e:['❤️','💗'],g:'health',d:'<path d="M12 20.5s-8-4.8-8-11A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5c0 6.2-8 11-8 11z"/>'},
+ hair:{e:['💇'],g:'health',d:'<circle cx="6" cy="6.5" r="2.6"/><circle cx="6" cy="17.5" r="2.6"/><path d="M20 4.5L8.2 15.6M20 19.5L8.2 8.4M12.5 12L9 12"/>'},
+ phone:{e:['📱'],g:'home',d:'<path d="M7.5 2.5h9a1 1 0 0 1 1 1v17a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-17a1 1 0 0 1 1-1zM11 18h2"/>'},
+ ticket:{e:['🎟️','🎟','🎫'],g:'fun',d:'<path d="M3 9.2a2.8 2.8 0 0 0 0 5.6V18a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3.2a2.8 2.8 0 0 1 0-5.6V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v3.2zM14.5 5v2M14.5 11v2M14.5 17v2"/>'},
+ music:{e:['🎵'],g:'fun',d:'<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>'},
+ ball:{e:['⚽'],g:'fun',d:'<circle cx="12" cy="12" r="9"/><path d="M12 7.8l3.7 2.7-1.4 4.3H9.7l-1.4-4.3zM12 3v4.8M15.7 10.5L20.4 9M14.3 14.8l2.8 3.9M9.7 14.8l-2.8 3.9M8.3 10.5L3.6 9"/>'},
+ book:{e:['📚','📖'],g:'fun',d:'<path d="M4 19.5V5a2 2 0 0 1 2-2h13.5v14H6a2 2 0 0 0-2 2zM4 19.5A2 2 0 0 0 6 21.5h13.5V17M8.5 7.5h6"/>'},
+ gift:{e:['🎁'],g:'fun',d:'<path d="M20 11.5V21H4v-9.5M2.5 7.5h19v4h-19zM12 21V7.5M12 7.5H8a2.3 2.3 0 0 1 0-4.6C10.8 2.9 12 7.5 12 7.5zM12 7.5h4a2.3 2.3 0 0 0 0-4.6C13.2 2.9 12 7.5 12 7.5z"/>'},
+ baby:{e:['👶'],g:'health',d:'<circle cx="12" cy="12" r="9"/><path d="M9 14.5c.8 1 1.8 1.5 3 1.5s2.2-.5 3-1.5M9.2 10.5h.01M14.8 10.5h.01M12 3c-.2 1.6.8 2.6 2.2 2.8"/>'},
+ paw:{e:['🐾'],g:'health',d:'<circle cx="5.5" cy="11" r="1.8"/><circle cx="9.5" cy="6" r="1.8"/><circle cx="14.5" cy="6" r="1.8"/><circle cx="18.5" cy="11" r="1.8"/><path d="M12 12c-3 0-6 3.2-6 5.6 0 1.8 1.6 2.4 3 2.4 1.2 0 2-.5 3-.5s1.8.5 3 .5c1.4 0 3-.6 3-2.4 0-2.4-3-5.6-6-5.6z"/>'},
+ shield:{e:['🛡️','🛡'],g:'other',d:'<path d="M12 21.5s8-3.8 8-9.7V5.2L12 2.5 4 5.2v6.6c0 5.9 8 9.7 8 9.7zM8.7 12l2.3 2.3 4.3-4.6"/>'},
+ trend:{e:['📈'],g:'money',d:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>'},
+ work:{e:['💼'],g:'money',d:'<path d="M3.5 8h17v12h-17zM8.5 8V5.5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1V8M3.5 13.5h17M11 13.5h2"/>'},
+ coins:{e:['💰','💵'],g:'money',d:'<circle cx="12" cy="12" r="9"/><path d="M14.7 9.2c-.4-1-1.4-1.6-2.7-1.6-1.5 0-2.6.8-2.6 2 0 2.9 5.2 1.4 5.2 4.1 0 1.2-1.1 2.1-2.6 2.1-1.2 0-2.3-.6-2.7-1.7M12 6v1.6M12 16.4V18"/>'},
+ back:{e:['↩️','↩'],g:'money',d:'<path d="M9 14L4 9l5-5M4 9h9.5a6 6 0 0 1 0 12H10"/>'},
+ tag:{e:['🏷️','🏷'],g:'other',d:'<path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4zM7.5 7.5h.01"/>'},
+ grad:{e:['🎓'],g:'fun',d:'<path d="M2 9l10-5 10 5-10 5zM6 11.2V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.8M22 9v6"/>'},
+ pin:{e:['📌'],g:'other',d:'<path d="M12 16.5V22M8.5 3h7l-1 6.2 3 3.3v1.5h-11v-1.5l3-3.3z"/>'}
+};
+
+var E2K={};Object.keys(CI).forEach(function(k){CI[k].e.forEach(function(e){E2K[e]=k})});
+function iconKey(v){return CI[v]?v:(E2K[v]||E2K[String(v||'').replace(/\uFE0F/g,'')]||null)}
+function catIc(v){var k=iconKey(v);return k?'<svg class="ci" viewBox="0 0 24 24" aria-hidden="true">'+CI[k].d+'</svg>':'<span class="ge" aria-hidden="true">'+esc(v||'📌')+'</span>'}
+function tileH(v){var k=iconKey(v);return '<span class="tile hue-'+(k?CI[k].g:'other')+'">'+catIc(v)+'</span>'}
+function iconTxt(v){var k=iconKey(v);return k?CI[k].e[0]:(v||'📌')}
 
 /* ====================== kategórie a história ====================== */
+function cselHtml(attrs,type,value,all){
+  return '<div class="csel" data-ctype="'+esc(type||'')+'" data-call="'+esc(all||'')+'"><input type="hidden" '+attrs+' value="'+esc(value||'')+'"><button type="button" class="inp selbtn" data-cs="1" aria-haspopup="dialog">'+cselLabel(type,value,all)+ic('down')+'</button></div>';
+}
+function cselCats(type){return type?catsOf(type):catsOf('Výdavok').concat(catsOf('Príjem'))}
+function cselLabel(type,value,all){
+  var c=cselCats(type).filter(function(x){return x.name===value})[0];
+  return '<span class="csl">'+(c?catIc(c.icon)+'<span>'+esc(c.name)+'</span>':'<span>'+esc(all||'Vyber kategóriu')+'</span>')+'</span>';
+}
+function cselSet(inp,type,value){var w=inp.closest('.csel');w.setAttribute('data-ctype',type||'');inp.value=value||'';w.querySelector('.selbtn').innerHTML=cselLabel(type,value,w.getAttribute('data-call'))+ic('down')}
+function cselOpen(btn){
+  var w=btn.closest('.csel'),inp=w.querySelector('input'),type=w.getAttribute('data-ctype'),all=w.getAttribute('data-call'),list=cselCats(type);
+  openModal('Kategória',function(root,close){
+    var rows=(all?[{name:'',all:true}]:[]).concat(list);
+    root.innerHTML='<div class="cs-list">'+rows.map(function(c){var on=c.name===inp.value;
+      return '<button type="button" class="cs-row'+(on?' on':'')+'" data-n="'+esc(c.name)+'">'+(c.all?'<span class="tile hue-other">'+ic('list')+'</span>':tileH(c.icon))+'<span class="cs-n">'+esc(c.all?all:c.name)+'</span>'+(on?ic('check'):'')+'</button>'}).join('')+'</div>';
+    root.addEventListener('click',function(e){
+      var r=e.target.closest('.cs-row');if(!r)return;
+      inp.value=r.getAttribute('data-n');btn.innerHTML=cselLabel(type,inp.value,all)+ic('down');
+      close();inp.dispatchEvent(new Event('change',{bubbles:true}));
+    });
+  });
+}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cs]');if(b){e.preventDefault();cselOpen(b)}});
 function catMeta(type,name){
   for(var i=0;i<S.cats.length;i++){var c=S.cats[i];if(c.type===type&&c.name===name)return c}
   return {type:type,name:name,icon:'📌',big:false};
@@ -170,11 +236,11 @@ function topCats(){
   var head='<div class="sec-h"><h2>Kam išli peniaze</h2></div>';
   if(!arr.length)return head+emptyState({sm:1,title:'Zatiaľ bez výdavkov',text:'Keď pridáš výdavok, uvidíš tu, na čo sa míňa najviac.'});
   var max=arr[0].v;
-  return head+arr.map(function(o){
+  return head+arr.map(function(o,ix){
     var m=catMeta('Výdavok',o.name);
-    return '<button class="brow" data-a="fcat" data-v="'+esc(o.name)+'" data-t="Výdavok"><span class="tile exp">'+esc(m.icon)+'</span><span class="bm"><span class="bt"><span class="nm">'+esc(o.name)+'</span><span class="n">'+eur(o.v)+'</span></span>'+
+    return '<button class="brow" style="--i:'+ix+'" data-a="fcat" data-v="'+esc(o.name)+'" data-t="Výdavok">'+tileH(m.icon)+'<span class="bm"><span class="bt"><span class="nm">'+esc(o.name)+'</span><span class="n">'+eur(o.v)+'</span></span>'+
      '<span class="track"><i style="width:'+Math.max(1,Math.round(o.v/max*100))+'%;background:var(--exp)"></i></span></span></button>'}).join('')+
-   (g.arr.length>6?'<button class="lnk" data-a="tab" data-v="stats">Všetky kategórie v grafoch</button>':'');
+   (g.arr.length>6?'<button class="btn ghost more" data-a="tab" data-v="stats"><span>Všetky kategórie v grafoch</span>'+ic('chev')+'</button>':'');
 }
 function renderStats(){
   var big=sortRecs(S.recs).filter(function(r){return r.type==='Výdavok'&&inPeriod(r)&&visible(r)}).sort(function(a,b){return b.amt-a.amt}).slice(0,5);
@@ -183,8 +249,8 @@ function renderStats(){
   $('#app').innerHTML=
    '<div class="head"><div><h1>Grafy</h1></div><label class="switch"><input type="checkbox" data-big="1"'+(S.hideBig?' checked':'')+'>Bez investícií a veľkých nákupov</label></div>'+
    '<section class="sec"><div class="sec-h"><h2>Po mesiacoch, '+S.y+'</h2><div class="legend">'+(one?'':'<span><i class="sw inc"></i>Príjmy</span>')+'<span><i class="sw exp"></i>Výdavky</span></div></div>'+
-   '<select class="inp ccat" data-f="ccat" aria-label="Čo zobraziť v grafe"><option value="">Všetky príjmy a výdavky</option>'+catsOf('Výdavok').map(function(c){return '<option value="'+esc(c.name)+'"'+(S.chartCat===c.name?' selected':'')+'>Výdavky: '+esc(c.icon+' '+c.name)+'</option>'}).join('')+'</select>'+
-   '<div id="yr"></div><button class="lnk" data-a="tbl">'+(S.tbl?'Skryť tabuľku':'Zobraziť ako tabuľku')+'</button><div id="ytbl"></div></section>'+
+   '<div class="ccat">'+cselHtml('data-f="ccat"','Výdavok',S.chartCat,'Všetky príjmy a výdavky')+'</div>'+
+   '<div id="yr"></div><button class="btn ghost sm" data-a="tbl">'+(S.tbl?'Skryť tabuľku':'Zobraziť ako tabuľku')+ic(S.tbl?'up':'down')+'</button><div id="ytbl"></div></section>'+
    '<h2 class="sech sech-top">Rozpis za obdobie</h2>'+periodBar()+
    '<div class="cols two"><section class="sec">'+breakdown()+'</section>'+
    '<section class="sec"><div class="sec-h"><h2>Najväčšie výdavky</h2></div>'+(big.length?'<div class="tbl">'+big.map(txRow).join('')+'</div>':emptyState({sm:1,title:'Bez výdavkov',text:'Keď pribudnú, uvidíš tu tie najväčšie.'}))+'</section></div>';
@@ -238,10 +304,10 @@ function mountForm(root,opt){
   root.innerHTML='<form class="qf" novalidate>'+
    '<div class="seg" role="group" aria-label="Typ záznamu"><button type="button" data-v="Výdavok">Výdavok</button><button type="button" data-v="Príjem">Príjem</button></div>'+
    '<div class="amountbox" data-r="abox"><input data-r="amt" inputmode="decimal" placeholder="0,00" autocomplete="off" aria-label="Suma v eurách"><span class="cur">€</span></div><div class="err" data-r="e-amt" role="alert"></div>'+
-   (rec?'':'<div class="fld"><div class="lbl qlbl">Rýchly výber<button type="button" class="lnk" data-eq="1">Upraviť</button></div><div class="picks" data-r="quick"></div></div>')+
+   (rec?'':'<div class="fld"><div class="lbl qlbl">Rýchly výber<button type="button" class="lnk act" data-eq="1">'+ic('edit')+'Upraviť</button></div><div class="picks" data-r="quick"></div></div>')+
    '<div class="fld"><label>Položka</label><input class="inp" data-r="desc" autocomplete="off" placeholder="Napr. Kaufland, obed, benzín"></div>'+
    '<div class="fld"><div class="lbl">Kategória</div><div class="catrow" data-r="catrow"></div><div class="chips" data-r="cats" hidden style="margin-top:10px"></div><div class="newc" data-r="newc" hidden><input class="inp" data-r="nci" value="📌" maxlength="4" style="width:64px;text-align:center" aria-label="Ikona"><input class="inp" data-r="ncn" placeholder="Názov kategórie" aria-label="Názov kategórie"><button type="button" class="btn" data-nc="1">Pridať</button></div></div>'+
-   '<div class="fld"><button type="button" class="lnk" data-r="notebtn">+ Poznámka</button><div data-r="notebox" hidden><label>Poznámka (nepovinné)</label><textarea class="inp" data-r="note" rows="2" maxlength="500" placeholder="Napr. darček pre Imi, splátka na 3 mesiace"></textarea></div></div>'+
+   '<div class="fld"><button type="button" class="lnk act" data-r="notebtn">'+ic('plus')+'Poznámka</button><div data-r="notebox" hidden><label>Poznámka (nepovinné)</label><textarea class="inp" data-r="note" rows="2" maxlength="500" placeholder="Napr. darček pre Imi, splátka na 3 mesiace"></textarea></div></div>'+
    '<div class="fld"><label>Dátum</label><div class="dates"><button type="button" class="chip" data-d="0">Dnes</button><button type="button" class="chip" data-d="-1">Včera</button><input class="inp" type="date" data-r="date" aria-label="Dátum"></div><div class="err" data-r="e-date" role="alert"></div></div>'+
    '<div class="qsub"><button class="btn primary lg" type="submit" data-r="submit"></button>'+
    (rec?'<button type="button" class="btn danger" data-r="del">'+ic('trash')+'Zmazať záznam</button>':'')+'</div></form>';
@@ -260,13 +326,13 @@ function mountForm(root,opt){
   function drawQuick(){
     if(rec)return;
     q('quick').innerHTML=topQuick(f.type).map(function(o,i){
-      return '<button type="button" class="chip q" data-q="'+i+'">'+esc(catMeta(f.type,o.cat).icon)+' '+esc(o.name)+'</button>'}).join('')||'<span class="muted">Po prvých záznamoch sa tu objavia tvoje najčastejšie položky.</span>';
+      return '<button type="button" class="chip q" data-q="'+i+'">'+catIc(catMeta(f.type,o.cat).icon)+esc(o.name)+'</button>'}).join('')||'<span class="muted">Po prvých záznamoch sa tu objavia tvoje najčastejšie položky.</span>';
   }
   function drawCats(){
     var cur=f.cat||fallbackCat(f.type),m=catMeta(f.type,cur);
-    q('catrow').innerHTML='<span class="cur-c">'+esc(m.icon)+' '+esc(cur)+'</span>'+(f.manual?'':'<span class="auto">vybrala sa sama</span>')+'<button type="button" class="lnk" data-chg="1">'+(f.open?'Zavrieť':'Zmeniť')+'</button>';
+    q('catrow').innerHTML='<span class="cur-c">'+catIc(m.icon)+esc(cur)+'</span>'+(f.manual?'':'<span class="auto">vybrala sa sama</span>')+'<button type="button" class="lnk act" data-chg="1">'+(f.open?'Zavrieť':'Zmeniť')+'</button>';
     q('cats').hidden=!f.open;q('newc').hidden=!f.newc;
-    if(f.open)q('cats').innerHTML=catsOf(f.type).map(function(c){return '<button type="button" class="chip'+(c.name===cur?' on':'')+'" data-c="'+esc(c.name)+'">'+esc(c.icon)+' '+esc(c.name)+'</button>'}).join('')+'<button type="button" class="chip dash" data-new="1">+ Nová kategória</button>';
+    if(f.open)q('cats').innerHTML=catsOf(f.type).map(function(c){return '<button type="button" class="chip'+(c.name===cur?' on':'')+'" data-c="'+esc(c.name)+'">'+catIc(c.icon)+esc(c.name)+'</button>'}).join('')+'<button type="button" class="chip dash" data-new="1">+ Nová kategória</button>';
   }
   drawType();drawQuick();drawCats();drawDates();
   function setErr(n,msg){q('e-'+n).textContent=msg||'';if(n==='amt')q('abox').classList.toggle('bad',!!msg)}
@@ -315,7 +381,7 @@ function mountForm(root,opt){
       run('updateRecord',d).catch(function(er){Object.assign(rec,old);buildIdx();render();toast('Zmeny sa neuložili. '+errMsg(er),{err:1})});
       toast('Zmeny uložené');
     }else{
-      d.n=nextN();S.recs.push(d);S.addType=f.type;buildIdx();opt.onDone(d,true);
+      d.n=nextN();S.recs.push(d);S.addType=f.type;S.flashId=d.id;buildIdx();opt.onDone(d,true);setTimeout(function(){S.flashId=null},1600);
       run('addRecord',d).catch(function(er){S.recs=S.recs.filter(function(r){return r.id!==d.id});buildIdx();render();toast('Záznam sa neuložil. '+errMsg(er),{err:1})});
       toast((f.type==='Príjem'?'Príjem pridaný: ':'Výdavok pridaný: ')+eur(a)+(d.desc?' ('+d.desc+')':''),{undo:function(){removeLocal(d.id);run('deleteRecord',d.id).catch(function(er){toast(errMsg(er),{err:1})})}});
     }
@@ -360,8 +426,8 @@ function dayLabel(d){
 }
 function txRow(r){
   var m=catMeta(r.type,r.cat),inc=r.type==='Príjem',name=r.desc||r.cat;
-  return '<div class="tx" role="button" tabindex="0" data-a="edit" data-v="'+esc(r.id)+'" aria-label="Upraviť: '+esc(name)+'">'+
-   '<span class="tile '+(inc?'inc':'exp')+'">'+esc(m.icon)+'</span><span class="tx-m">'+esc(name)+(r.note?'<span class="nt" title="'+esc(r.note)+'"> · '+esc(r.note)+'</span>':'')+'</span><span class="tx-s">'+esc(r.cat)+(r.note?' · '+esc(r.note):'')+'</span>'+
+  return '<div class="tx'+(S.flashId===r.id?' flash':'')+'" role="button" tabindex="0" data-a="edit" data-v="'+esc(r.id)+'" aria-label="Upraviť: '+esc(name)+'">'+
+   ''+tileH(m.icon)+'<span class="tx-m">'+esc(name)+(r.note?'<span class="nt" title="'+esc(r.note)+'"> · '+esc(r.note)+'</span>':'')+'</span><span class="tx-s">'+esc(r.cat)+(r.note?' · '+esc(r.note):'')+'</span>'+
    '<span class="tx-c"><span class="pill">'+esc(r.cat)+'</span></span>'+
    '<span class="tx-a n'+(inc?' in':'')+'">'+(inc?'+':'−')+eur(r.amt)+'</span>'+
    '<span class="tx-act"><button class="ibtn sm" data-a="edit" data-v="'+esc(r.id)+'" aria-label="Upraviť">'+ic('edit')+'</button><button class="ibtn sm" data-a="del" data-v="'+esc(r.id)+'" aria-label="Zmazať">'+ic('trash')+'</button></span></div>';
@@ -376,9 +442,11 @@ function renderNav(){
 }
 function render(){
   if(!S.loaded)return;
+  var ap=$('#app');if(S.anim){ap.classList.add('fresh');clearTimeout(S.animT);S.animT=setTimeout(function(){ap.classList.remove('fresh')},1500)}
   renderNav();
   (S.tab==='list'?renderList:S.tab==='rec'?renderRec:S.tab==='cat'?renderCats:S.tab==='set'?renderSettings:S.tab==='stats'?renderStats:renderDash)();
-  if(S.tab==='rec'||S.tab==='cat')$('#app').insertAdjacentHTML('afterbegin','<button class="lnk back" data-a="tab" data-v="set">‹ Nastavenia</button>');
+  if(S.tab==='rec'||S.tab==='cat')$('#app').insertAdjacentHTML('afterbegin','<button class="btn ghost sm back" data-a="tab" data-v="set">'+ic('left')+'Nastavenia</button>');
+  S.anim=false;
   if(isDesk()&&!$('#qaf .qf'))mountPanel();
 }
 mql.addEventListener&&mql.addEventListener('change',function(){if(S.loaded){mountPanel();render()}});
@@ -398,9 +466,9 @@ function breakdown(){
   var head='<div class="sec-h"><h2>Rozpis</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg">'+['Výdavok|Výdavky','Príjem|Príjmy'].map(function(x){x=x.split('|');return '<button data-a="bd" data-k="type" data-v="'+x[0]+'" class="'+(type===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div><div class="seg">'+['item|Položky','cat|Kategórie'].map(function(x){x=x.split('|');return '<button data-a="bd" data-k="by" data-v="'+x[0]+'" class="'+(by===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div></div></div>';
   if(!g.arr.length)return head+emptyState({sm:1,title:'Bez záznamov',text:'V tomto období nie sú žiadne '+(type==='Príjem'?'príjmy':'výdavky')+'.'});
   var arr=g.arr.slice(0,8),max=arr[0].v,col=type==='Príjem'?'var(--inc)':'var(--exp)';
-  return head+arr.map(function(o){
+  return head+arr.map(function(o,ix){
     var m=by==='cat'?catMeta(type,o.name):catMeta(type,o.cat),mx=max;
-    return '<button class="brow" data-a="'+(by==='cat'?'fcat':'fitem')+'" data-v="'+esc(o.name)+'" data-t="'+type+'"><span class="tile '+(type==='Príjem'?'inc':'exp')+'">'+esc(m.icon)+'</span><span class="bm"><span class="bt"><span class="nm">'+esc(o.name)+'</span><span class="n">'+eur(o.v)+'</span></span>'+
+    return '<button class="brow" style="--i:'+ix+'" data-a="'+(by==='cat'?'fcat':'fitem')+'" data-v="'+esc(o.name)+'" data-t="'+type+'">'+tileH(m.icon)+'<span class="bm"><span class="bt"><span class="nm">'+esc(o.name)+'</span><span class="n">'+eur(o.v)+'</span></span>'+
      '<span class="track"><i style="width:'+Math.max(1,Math.round(o.v/mx*100))+'%;background:'+col+'"></i></span>'+
      '<span class="bs"><span>'+o.n+'×</span><span>'+Math.round(o.v/g.tot*100)+' % z celku</span></span></span></button>';
   }).join('');
@@ -419,18 +487,42 @@ function renderDash(){
    '<div class="head"><div><h1>Prehľad</h1></div>'+pnav()+'</div>'+
    '<section class="hero"><div class="hero-top">'+(any?'<span class="badge '+(bal>=0?'pos':'neg')+'">'+(bal>=0?'Prebytok':'Schodok')+'</span>':'')+
    '<label class="switch hero-sw"><input type="checkbox" data-big="1"'+(S.hideBig?' checked':'')+'>Bez investícií a veľkých nákupov</label></div>'+
-   '<div class="hero-main"><div class="hero-num n">'+(any?(bal<0?'−':'+'):'')+eur(bal)+'</div>'+
+   '<div class="hero-main"><div class="hero-num n" id="hnum">'+(any?(bal<0?'−':'+'):'')+eur(bal)+'</div>'+
    '<div class="trio"><div><div class="t"><i class="sw inc"></i>Príjmy</div><div class="v n">'+eur(cur.inc)+'</div></div>'+
    '<div><div class="t"><i class="sw exp"></i>Výdavky</div><div class="v n">'+eur(cur.exp)+'</div><div class="d">'+dEx+'</div></div>'+
    '<div><div class="t">Odložené</div><div class="v n">'+(rate==null?'–':rate+' %')+'</div><div class="d">'+(rate==null?'bez príjmov':'z príjmov')+'</div></div></div></div>'+
+   sparkHtml(cur)+
    (any?'':'<div class="flow-leg"><span>Zatiaľ bez záznamov v tomto období</span></div>')+'</section>'+
    '<section class="sec">'+topCats()+'</section>'+
    recentSec();
+  if(S.anim&&any)animNum($('#hnum'),function(v){return (bal<0?'−':'+')+eur(v)},bal);
+}
+function sparkHtml(cur){
+  if(S.mode!=='month'||!(cur.exp>0))return '';
+  var dim=new Date(S.y,S.m,0).getDate(),isCur=S.y===+S.today.slice(0,4)&&S.m===+S.today.slice(5,7),last=isCur?+S.today.slice(8,10):dim,day=[];
+  for(var i=0;i<=dim;i++)day.push(0);
+  S.recs.forEach(function(r){if(r.type!=='Výdavok'||!inPeriod(r)||!visible(r))return;day[+r.date.slice(8,10)]+=r.amt});
+  var acc=0,pts=[];for(var d=1;d<=last;d++){acc+=day[d];pts.push([d,acc])}
+  var W=300,H=46,mx=acc||1,px=function(d){return (d-1)/Math.max(1,dim-1)*W},py=function(v){return H-4-v/mx*(H-10)};
+  var line=pts.map(function(p,i){return (i?'L':'M')+px(p[0]).toFixed(1)+','+py(p[1]).toFixed(1)}).join('');
+  var lp=pts[pts.length-1],area=line+'L'+px(lp[0]).toFixed(1)+','+H+'L0,'+H+'Z';
+  return '<div class="spark" aria-hidden="true"><svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><path class="ar" d="'+area+'"/><path class="ln" d="'+line+'" pathLength="1"/></svg>'+
+   '<i class="dot" style="left:'+(px(lp[0])/W*100).toFixed(1)+'%;top:'+(py(lp[1])/H*100).toFixed(1)+'%"></i><span class="cap">Výdavky počas mesiaca</span></div>';
+}
+function animNum(el,fmt,val){
+  if(!el||!window.requestAnimationFrame||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches))return;
+  var t0=performance.now(),D=700;
+  (function f(t){var k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=fmt(val*e);if(k<1)requestAnimationFrame(f)})(t0);
 }
 function recentSec(){
   var a=sortRecs(S.recs).filter(function(r){return inPeriod(r)&&visible(r)}).slice(0,5);
   if(!a.length)return '';
-  return '<section class="sec"><div class="sec-h"><h2>Posledné záznamy</h2></div><div class="tbl">'+a.map(txRow).join('')+'</div><button class="lnk" data-a="tab" data-v="list">Všetky záznamy</button></section>';
+  var out='',last='',tot={};
+  a.forEach(function(r){tot[r.date]=(tot[r.date]||0)+(r.type==='Príjem'?r.amt:-r.amt)});
+  a.forEach(function(r){
+    if(r.date!==last){last=r.date;out+='<div class="dh"><span>'+dayLabel(r.date)+'</span><span class="n">'+(tot[r.date]<0?'−':'+')+eur(tot[r.date])+'</span></div>'}
+    out+=txRow(r)});
+  return '<section class="sec"><div class="sec-h"><h2>Posledné záznamy</h2></div><div class="tbl">'+out+'</div><button class="btn ghost more" data-a="tab" data-v="list"><span>Všetky záznamy</span>'+ic('chev')+'</button></section>';
 }
 function yearData(){
   var d=[];for(var i=0;i<12;i++)d.push({inc:0,exp:0});
@@ -499,7 +591,7 @@ function renderList(){
    '<div class="fpanel'+(S.fopen?' open':'')+'">'+
    '<div class="seg" role="group" aria-label="Obdobie">'+[['month','Mesiac'],['year','Rok'],['all','Všetko']].map(function(x){return '<button data-a="pmode" data-v="'+x[0]+'" class="'+(S.mode===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>'+
    '<div class="seg" role="group" aria-label="Typ">'+[['','Všetko'],['Výdavok','Výdavky'],['Príjem','Príjmy']].map(function(x){return '<button data-a="ftype" data-v="'+x[0]+'" class="'+(f.type===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>'+
-   '<select class="inp" data-f="cat" aria-label="Kategória"><option value="">Všetky kategórie</option>'+cats.map(function(c){return '<option'+(f.cat===c.name?' selected':'')+' value="'+esc(c.name)+'">'+esc(c.icon+' '+c.name)+'</option>'}).join('')+'</select></div>'+
+   cselHtml('data-f="cat"',f.type,f.cat,'Všetky kategórie')+'</div>'+
    '<div id="lst"></div>';
   drawList();
 }
@@ -513,7 +605,7 @@ function drawList(){
   else if(!a.length)out=emptyState({icon:'search',title:'Nič sa nenašlo',text:'Skús iné slovo alebo zruš filtre.',btns:'<button class="btn ghost" data-a="clr">Zrušiť filtre</button>'});
   else{
     var inc=0,ex=0;a.forEach(function(r){if(r.type==='Príjem')inc+=r.amt;else ex+=r.amt});
-    out='<div class="summ"><span>Záznamy<b>'+a.length+'</b></span><span>Príjmy<b class="n">'+eur(inc)+'</b></span><span>Výdavky<b class="n">'+eur(ex)+'</b></span>'+(filtered?'<button class="lnk" style="padding:0" data-a="clr">Zrušiť filtre</button>':'')+'</div>'+
+    out='<div class="summ"><span>Záznamy<b>'+a.length+'</b></span><span>Príjmy<b class="n">'+eur(inc)+'</b></span><span>Výdavky<b class="n">'+eur(ex)+'</b></span>'+(filtered?'<button class="lnk act" data-a="clr">'+ic('close')+'Zrušiť filtre</button>':'')+'</div>'+
      '<div class="tbl"><div class="th"><span></span><span>Položka</span><span>Kategória</span><span class="r">Suma</span><span></span></div>';
     var last='',shown=a.slice(0,S.limit),dayTot={};
     a.forEach(function(r){dayTot[r.date]=(dayTot[r.date]||0)+(r.type==='Príjem'?r.amt:-r.amt)});
@@ -550,7 +642,7 @@ function renderRec(){
    '<section class="hero" style="padding-bottom:12px"><div class="trio" style="margin-top:16px;grid-template-columns:1fr 1fr"><div><div class="t"><i class="sw exp"></i>Mesačné výdavky</div><div class="v n">'+eur(ex)+'</div></div><div><div class="t"><i class="sw inc"></i>Mesačné príjmy</div><div class="v n">'+eur(inc)+'</div></div></div></section>'+
    (rules.length?'<div class="tbl">'+rules.map(function(r){
      var m=catMeta(r.type,r.cat);
-     return '<div class="rl'+(r.active?'':' off')+'" role="button" tabindex="0" data-a="rule" data-v="'+esc(r.id)+'"><span class="tile '+(r.type==='Príjem'?'inc':'exp')+'">'+esc(m.icon)+'</span><span class="rm">'+esc(r.desc)+'</span>'+
+     return '<div class="rl'+(r.active?'':' off')+'" role="button" tabindex="0" data-a="rule" data-v="'+esc(r.id)+'">'+tileH(m.icon)+'<span class="rm">'+esc(r.desc)+'</span>'+
       '<span class="rs">'+(r.active?'Každého '+r.day+'. v mesiaci, najbližšie '+nextDue(r).text:'Pozastavená')+'</span><span class="ra n">'+(r.type==='Príjem'?'+':'−')+eur(r.amt)+'</span>'+
       '<label class="switch rt" data-a="none"><input type="checkbox" data-a="rtoggle" data-v="'+esc(r.id)+'" aria-label="Aktívna: '+esc(r.desc)+'"'+(r.active?' checked':'')+'></label></div>'}).join('')+'</div>'
    :emptyState({icon:'repeat',title:'Žiadne pravidelné platby',text:'Hypotéka, internet či ETF sa budú zapisovať samy každý mesiac.',btns:'<button class="btn primary" data-a="newrule">'+ic('plus')+'Pridať platbu</button>'}));
@@ -561,7 +653,7 @@ function openRule(id){
     root.innerHTML='<form class="qf" novalidate><div class="seg" role="group" aria-label="Typ"><button type="button" data-v="Výdavok">Výdavok</button><button type="button" data-v="Príjem">Príjem</button></div>'+
      '<div class="fld"><label>Názov</label><input class="inp" data-r="desc" autocomplete="off" placeholder="Napr. hypotéka, internet, ETF"></div>'+
      '<div class="field-row"><div class="fld"><label>Suma v eurách</label><input class="inp" data-r="amt" inputmode="decimal" placeholder="0,00"></div><div class="fld"><label>Deň v mesiaci</label><input class="inp" data-r="day" type="number" min="1" max="31" value="15"></div></div><div class="err" data-r="err" role="alert"></div>'+
-     '<div class="fld"><label>Kategória</label><select class="inp" data-r="cat" style="width:100%"></select></div>'+
+     '<div class="fld"><label>Kategória</label>'+cselHtml('data-r="cat"',rule?rule.type:'Výdavok',rule?rule.cat:'','Vyber kategóriu')+'</div>'+
      (rule?'<div class="fld"><label class="switch"><input type="checkbox" data-r="act"> Platba je aktívna</label></div>':'<div class="fld"><label>Začať</label><select class="inp" data-r="start" style="width:100%"><option value="next">Od budúceho mesiaca</option><option value="this">Už tento mesiac, ak deň už nastal</option></select></div>')+
      '<button class="btn primary lg" type="submit" data-r="save">'+(rule?'Uložiť zmeny':'Pridať platbu')+'</button>'+(rule?'<button type="button" class="btn danger" data-r="del">'+ic('trash')+'Zmazať platbu</button>':'')+'</form>';
     var form=$('form',root),q=function(n){return $('[data-r="'+n+'"]',root)};
@@ -570,7 +662,7 @@ function openRule(id){
       $$('.seg button',root).forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===f.type)});
       q('desc').setAttribute('list',f.type==='Príjem'?'dlP':'dlV');
       var cur=sel||(rule&&rule.type===f.type?rule.cat:'')||q('cat').value;
-      q('cat').innerHTML=catsOf(f.type).map(function(c){return '<option value="'+esc(c.name)+'"'+(c.name===cur?' selected':'')+'>'+esc(c.icon+' '+c.name)+'</option>'}).join('');
+      var cl=catsOf(f.type);cselSet(q('cat'),f.type,cl.some(function(c){return c.name===cur})?cur:(cl[0]?cl[0].name:''));
     }
     if(rule){q('desc').value=rule.desc;q('amt').value=String(rule.amt).replace('.',',');q('day').value=rule.day;q('act').checked=rule.active}
     drawType();
@@ -605,17 +697,16 @@ function openQuick(type,done){
   var t=type==='Príjem'?'Príjem':'Výdavok',draft={'Výdavok':null,'Príjem':null},dirty={};
   ['Výdavok','Príjem'].forEach(function(k){draft[k]=topQuick(k).map(function(x){return {name:x.name,cat:x.cat||'',amt:x.amt}})});
   openModal('Rýchly výber',function(root,close){
-    function catOpts(k,sel){return catsOf(k).map(function(c){return '<option value="'+esc(c.name)+'"'+(c.name===sel?' selected':'')+'>'+esc(c.icon)+' '+esc(c.name)+'</option>'}).join('')}
     function draw(focusLast){
       var list=draft[t];
       root.innerHTML='<div class="qf '+(t==='Príjem'?'t-inc':'t-exp')+'"><div class="seg" role="group" aria-label="Typ"><button type="button" data-v="Výdavok" class="'+(t==='Výdavok'?'on':'')+'">Výdavok</button><button type="button" data-v="Príjem" class="'+(t==='Príjem'?'on':'')+'">Príjem</button></div>'+
        '<div class="sub" style="margin:12px 0 4px">'+(hasMyQuick(t)||dirty[t]?'Vlastný výber. Poradie, názov, kategóriu aj sumu si môžeš nastaviť.':'Teraz sa výber skladá sám z najčastejších položiek. Keď niečo zmeníš, uloží sa ako tvoj vlastný.')+'</div>'+
        '<div class="qlist">'+(list.length?list.map(function(x,i){return '<div class="qrow" data-i="'+i+'"><button type="button" class="qgrip" data-grip="1" aria-label="Presunúť: ťahaním alebo šípkami hore a dole">'+ic('grip')+'</button><div class="qbody"><input class="inp" data-k="name" maxlength="40" value="'+esc(x.name)+'" placeholder="Názov položky" aria-label="Názov">'+
-         '<div class="qrow2"><select class="inp" data-k="cat" aria-label="Kategória">'+catOpts(t,x.cat||fallbackCat(t))+'</select>'+
+         '<div class="qrow2">'+cselHtml('data-k="cat"',t,x.cat||fallbackCat(t))+
          '<input class="inp" data-k="amt" inputmode="decimal" value="'+(x.amt!=null?esc(String(x.amt).replace('.',',')):'')+'" placeholder="Suma" aria-label="Pevná suma (nepovinné)">'+
          '<button type="button" class="ibtn" data-del="1" aria-label="Odstrániť">'+ic('trash')+'</button></div></div></div>'}).join(''):'<div class="sub" style="padding:14px 0">Zoznam je prázdny. Po uložení sa výber zostaví automaticky z histórie.</div>')+'</div>'+
        '<button type="button" class="btn" data-add="1">'+ic('plus')+'Pridať položku</button>'+
-       '<button type="button" class="lnk" data-auto="1" style="display:block;margin:10px auto 0">Obnoviť automatický výber</button>'+
+       '<button type="button" class="lnk act" data-auto="1" style="display:flex;margin:12px auto 0">Obnoviť automatický výber</button>'+
        '<div class="qfoot"><div class="err" data-r="err" role="alert"></div><button type="button" class="btn primary lg" data-save="1">Uložiť</button></div></div>';
       if(focusLast){var ins=$$('.qrow [data-k="name"]',root);if(ins.length)ins[ins.length-1].focus()}
     }
@@ -677,7 +768,7 @@ function openQuick(type,done){
 }
 
 /* ====================== kategórie ====================== */
-var EMOJIS=['🛒','🍽️','🚗','🏠','🔧','📦','👕','💊','💇','📱','🎟️','✈️','👶','🎁','🛡️','📈','🏷️','🐾','📚','⚽','💼','💰','↩️','📌'];
+var EMOJIS_OLD=['🛒','🍽️','🚗','🏠','🔧','📦','👕','💊','💇','📱','🎟️','✈️','👶','🎁','🛡️','📈','🏷️','🐾','📚','⚽','💼','💰','↩️','📌'];
 function catUse(type,name){
   var n=0,m=0;
   S.recs.forEach(function(r){if(r.type===type&&r.cat===name)n++});
@@ -685,14 +776,15 @@ function catUse(type,name){
   return {recs:n,rules:m};
 }
 function isFallbackCat(type,name){return name===fallbackCat(type)}
+function offBadge(){return '<i class="offb" role="img" title="Mimo bežných výdavkov" aria-label="Mimo bežných výdavkov">'+ic('eyeoff')+'</i>'}
 function renderCats(){
   function group(type,title){
     var list=catsOf(type);
-    return '<h2 class="sech">'+title+'</h2>'+(list.length?'<div class="tbl">'+list.map(function(c){
+    var legend=list.some(function(c){return c.big})?'<div class="sub offleg">'+offBadge()+'Mimo bežných výdavkov. Pri zapnutom prepínači „Bez investícií a veľkých nákupov“ sa nezapočítavajú.</div>':'';
+    return '<h2 class="sech">'+title+'</h2>'+legend+(list.length?'<div class="tbl">'+list.map(function(c){
       var u=catUse(type,c.name),bits=[u.recs+' '+(u.recs===1?'záznam':u.recs>=2&&u.recs<=4?'záznamy':'záznamov')];
-      if(c.big)bits.push('mimo bežných výdavkov');
       return '<div class="rl" role="button" tabindex="0" data-a="cat" data-t="'+esc(type)+'" data-v="'+esc(c.name)+'" aria-label="Upraviť kategóriu: '+esc(c.name)+'">'+
-       '<span class="tile '+(type==='Príjem'?'inc':'exp')+'">'+esc(c.icon)+'</span><span class="rm">'+esc(c.name)+'</span><span class="rs">'+esc(bits.join(' · '))+'</span>'+
+       ''+tileH(c.icon)+'<span class="rm">'+esc(c.name)+(c.big?offBadge():'')+'</span><span class="rs">'+esc(bits.join(' · '))+'</span>'+
        '<span class="ra">'+ic('edit')+'</span></div>'}).join('')+'</div>'
      :'<div class="sub">Zatiaľ žiadne kategórie.</div>');
   }
@@ -700,7 +792,7 @@ function renderCats(){
    group('Výdavok','Výdavky')+group('Príjem','Príjmy');
 }
 function openCat(type,name){
-  var cat=name?catMeta(type,name):null,f={type:cat?cat.type:(type||'Výdavok'),icon:cat?cat.icon:'📌'},fb=cat&&isFallbackCat(cat.type,cat.name);
+  var cat=name?catMeta(type,name):null,f={type:cat?cat.type:(type||'Výdavok'),icon:cat?(iconKey(cat.icon)||cat.icon):'pin'},fb=cat&&isFallbackCat(cat.type,cat.name);
   openModal(cat?'Upraviť kategóriu':'Nová kategória',function(root,close){
     root.innerHTML='<form class="qf" novalidate>'+
      (cat?'':'<div class="seg" role="group" aria-label="Typ"><button type="button" data-v="Výdavok">Výdavok</button><button type="button" data-v="Príjem">Príjem</button></div>')+
@@ -711,7 +803,7 @@ function openCat(type,name){
      '<button class="btn primary lg" type="submit" data-r="save">'+(cat?'Uložiť zmeny':'Pridať kategóriu')+'</button>'+
      (cat&&!fb?'<button type="button" class="btn danger" data-r="del">'+ic('trash')+'Zmazať kategóriu</button>':'')+'</form>';
     var form=$('form',root),q=function(n){return $('[data-r="'+n+'"]',root)};
-    function drawEmo(){q('emo').innerHTML=EMOJIS.map(function(e){return '<button type="button" class="chip'+(e===f.icon?' on':'')+'" data-e="'+e+'" aria-label="Ikona '+e+'">'+e+'</button>'}).join('')}
+    function drawEmo(){q('emo').innerHTML=Object.keys(CI).map(function(k){return '<button type="button" class="ipk tile hue-'+CI[k].g+(k===f.icon?' on':'')+'" data-e="'+k+'" aria-label="Ikona: '+k+'" aria-pressed="'+(k===f.icon)+'">'+catIc(k)+'</button>'}).join('')}
     function draw(){
       form.className='qf '+(f.type==='Príjem'?'t-inc':'t-exp');
       $$('.seg button',root).forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===f.type)});
@@ -738,7 +830,7 @@ function openCat(type,name){
       e.preventDefault();var nm=cap(q('name').value);
       if(!nm){q('err').textContent='Zadaj názov kategórie.';q('name').focus();return}
       q('err').textContent='';
-      var d={type:f.type,name:nm,icon:f.icon||'📌',big:f.type==='Výdavok'&&q('big').checked};
+      var d={type:f.type,name:nm,icon:f.icon||'pin',big:f.type==='Výdavok'&&q('big').checked};
       if(cat)d.oldName=cat.name;
       q('save').disabled=true;
       run(cat?'updateCategory':'addCategory',d).then(function(res){
@@ -760,9 +852,9 @@ function recatLocal(type,from,to){
 /* ====================== akcie (delegované udalosti) ====================== */
 var ACT={
   add:function(){openAdd()},
-  tab:function(el){S.tab=el.getAttribute('data-v');if(S.tab==='dash'&&S.mode!=='month')S.mode='month';S.limit=100;render();window.scrollTo(0,0)},
-  pmode:function(el){S.mode=el.getAttribute('data-v');S.limit=100;render()},
-  pshift:function(el){shift(+el.getAttribute('data-v'));S.limit=100;render()},
+  tab:function(el){S.anim=true;S.tab=el.getAttribute('data-v');if(S.tab==='dash'&&S.mode!=='month')S.mode='month';S.limit=100;render();window.scrollTo(0,0)},
+  pmode:function(el){S.anim=true;S.mode=el.getAttribute('data-v');S.limit=100;render()},
+  pshift:function(el){S.anim=true;shift(+el.getAttribute('data-v'));S.limit=100;render()},
   bd:function(el){S.bd[el.getAttribute('data-k')]=el.getAttribute('data-v');renderDash()},
   tbl:function(){S.tbl=!S.tbl;renderStats()},
   edit:function(el){openEdit(el.getAttribute('data-v'))},
@@ -814,14 +906,25 @@ function cacheOn(){return ls('quickstart')==='1'}
 function saveCache(d){if(!cacheOn())return;try{localStorage.setItem('uc_cache',JSON.stringify({records:d.records,categories:d.categories,quick:d.quick||{},rules:d.rules||[],today:d.today,title:d.title}))}catch(e){}}
 function dropCache(){try{localStorage.removeItem('uc_cache')}catch(e){}}
 function syncBar(on){var b=$('#syncbar');if(!b){b=document.createElement('div');b.id='syncbar';b.className='syncbar';b.setAttribute('role','status');b.setAttribute('aria-label','Aktualizujem údaje');document.body.appendChild(b)}b.hidden=!on}
+function handleLaunch(){
+  try{
+    var u=new URL(location.href),n=u.searchParams.get('new');if(!n)return;
+    u.searchParams.delete('new');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);
+    S.addType=n==='income'?'Príjem':'Výdavok';
+    if(isDesk())mountPanel();
+    openAdd();
+  }catch(e){}
+}
 function boot(d,stale){
   var first=!S.loaded;
+  if(first&&!stale)S.anim=true;
   S.recs=d.records;S.cats=d.categories;S.quick=d.quick||{};S.rules=d.rules||[];S.today=d.today;S.loaded=true;S.stale=!!stale;
   S.hideBig=ls('hideBig')==='1';
   if(first){var t=d.today.split('-');S.y=+t[0];S.m=+t[1]}
   if(d.title)document.title=d.title;
   if(!stale)saveCache(d);
   buildIdx();renderAcct();render();
+  if(first)handleLaunch();
   if(!stale&&d.createdCount)toast('Pridané pravidelné záznamy: '+d.createdCount);
 }
 function load(){

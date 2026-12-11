@@ -77,7 +77,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;letter-spacing:-.01em
 .tabbar button{flex:1;border:0;background:none;padding:10px 4px 11px;font-size:12px;font-weight:500;color:var(--ink-3);display:flex;flex-direction:column;align-items:center;gap:3px}
 .tabbar button.on{color:var(--pine)}
 @media (prefers-color-scheme:dark){.tabbar button.on{color:var(--pine)}}
-.fab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:21;display:flex;align-items:center;gap:8px;border:0;border-radius:999px;background:var(--pine);color:var(--on-pine);padding:14px 20px 14px 16px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.22)}
+.fab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:21;display:flex;align-items:center;gap:8px;border:0;border-radius:14px;background:var(--pine);color:var(--on-pine);padding:14px 20px 14px 16px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.22)}
 @media (min-width:1000px){
   .shell{grid-template-columns:236px minmax(0,1fr) 376px}
   .side{display:flex;flex-direction:column;gap:28px;padding:28px 20px;border-right:1px solid var(--line);position:sticky;top:0;height:100vh}
@@ -167,12 +167,77 @@ kbd{font:500 12px var(--sans);border:1px solid var(--line-2);border-bottom-width
 .tip div{display:flex;justify-content:space-between;gap:18px}
 .lnk{border:0;background:none;color:var(--pine);font-weight:500;padding:8px 0;font-size:14px}
 .lnk:hover{text-decoration:underline}
+.offb{display:inline-grid;place-items:center;width:22px;height:22px;margin-left:8px;border-radius:50%;background:var(--paper-2);color:var(--ink-2);vertical-align:-5px}
+.offb .ic{width:14px;height:14px}
+.offleg{display:flex;align-items:center;gap:8px;margin:-2px 0 10px;font-size:13px}
+.offleg .offb{margin:0;flex:none}
+.csel{min-width:0}
+.selbtn{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;cursor:pointer;font:inherit;color:var(--ink)}
+.selbtn .csl{display:flex;align-items:center;gap:9px;min-width:0}
+.selbtn .csl span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.selbtn .ci{width:19px;height:19px}
+.selbtn>.ic{width:16px;height:16px;color:var(--ink-3);flex:none}
+.cs-list{display:flex;flex-direction:column;gap:2px;margin:0 -8px}
+.cs-row{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:8px;border-radius:12px;text-align:left;font:inherit;color:var(--ink);min-height:54px}
+.cs-row:hover{background:var(--paper-2)}
+.cs-row.on{background:var(--pine-soft)}
+.cs-row .cs-n{flex:1;font-weight:500}
+.cs-row>.ic{color:var(--pine);width:20px;height:20px}
+.lnk.act{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--pine-soft);font-size:13px;min-height:32px}
+.lnk.act:hover{text-decoration:none;background:color-mix(in srgb,var(--pine) 16%,var(--surface))}
+.lnk.act .ic{width:15px;height:15px}
+.btn.more{display:flex;width:fit-content;max-width:100%;justify-content:center;margin:16px auto 0;padding:10px 20px;gap:6px}
+.btn.more .ic{width:18px;height:18px;margin-right:-4px}
+.btn.sm{min-height:36px;padding:6px 14px;font-size:14px;gap:6px;border-radius:10px}
+.btn.sm .ic{width:16px;height:16px}
+.btn.sm.back{margin:0 0 10px}
 table.t{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
 table.t th,table.t td{padding:8px 4px;text-align:right;border-bottom:1px solid var(--line)}
 table.t th:first-child,table.t td:first-child{text-align:left}
 table.t th{font-weight:500;color:var(--ink-2)}
 
 /* ---------- dlaždice, riadky rozpisu ---------- */
+
+/* ---------- ikony kategórií ---------- */
+.ci{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ge{line-height:1}
+.hue-food{--h:#d98a1f}.hue-home{--h:#3b7dd8}.hue-move{--h:#1f9d94}.hue-health{--h:#d6477a}.hue-fun{--h:#7b5cd6}.hue-money{--h:#2f9d62}.hue-other{--h:#6b7a85}
+.tile[class*="hue-"]{background:color-mix(in srgb,var(--h) 15%,var(--surface));color:color-mix(in srgb,var(--h) 76%,var(--ink))}
+.chip .ci{width:17px;height:17px}
+.catrow .cur-c .ci{width:18px;height:18px}
+.chips .ipk{width:46px;height:46px;border-radius:14px;border:2px solid transparent;padding:0;cursor:pointer;transition:transform .12s,border-color .12s}
+.chips .ipk .ci{width:23px;height:23px}
+.chips .ipk:hover{transform:translateY(-1px)}
+.chips .ipk.on{border-color:var(--pine);box-shadow:0 0 0 3px color-mix(in srgb,var(--pine) 18%,transparent)}
+
+/* ---------- Prehľad: priebeh výdavkov ---------- */
+.spark{position:relative;margin:16px 0 4px;height:62px}
+.spark svg{display:block;width:100%;height:46px;overflow:visible}
+.spark .ar{fill:color-mix(in srgb,var(--exp) 14%,transparent);stroke:none}
+.spark .ln{fill:none;stroke:var(--exp);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:0}
+.spark .dot{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--exp);box-shadow:0 0 0 3px var(--surface),0 0 0 4px color-mix(in srgb,var(--exp) 35%,transparent)}
+.spark .cap{position:absolute;left:0;bottom:0;font-size:12px;color:var(--ink-3)}
+
+/* ---------- pohyb (jediný výrazný moment: príchod na Prehľad) ---------- */
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.7);opacity:0}65%{transform:scale(1.08)}100%{transform:none;opacity:1}}
+@keyframes drawln{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes dotin{0%,70%{opacity:0;transform:scale(.4)}100%{opacity:1;transform:none}}
+@keyframes flashrow{from{background:color-mix(in srgb,var(--pine) 16%,transparent)}to{background:transparent}}
+.fresh .brow .track i{transform-origin:left;animation:grow .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*70ms + 150ms)}
+.fresh .brow .tile{animation:pop .42s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i,0)*70ms + 100ms)}
+.fresh .trio>div{animation:rise .42s ease both}
+.fresh .trio>div:nth-child(2){animation-delay:.07s}
+.fresh .trio>div:nth-child(3){animation-delay:.14s}
+.fresh .spark .ln{animation:drawln 1s .15s cubic-bezier(.3,.7,.2,1) both}
+.fresh .spark .ar{animation:rise .8s .5s ease both}
+.fresh .spark .dot{animation:dotin 1.1s ease both}
+.tx.flash{animation:flashrow 1.5s ease-out}
+.tabbar button.on svg,.side nav button.on svg{animation:pop .34s cubic-bezier(.2,.9,.3,1.2)}
+.btn:active,.chip:active,.fab:active,.seg button:active{transform:scale(.97)}
+.btn,.chip,.fab,.seg button{transition:transform .1s,background .15s,border-color .15s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .tile{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:19px;flex:none}
 .tile.exp{background:var(--exp-soft)}.tile.inc{background:var(--inc-soft)}
 .brow{display:flex;gap:14px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:10px 8px;margin:0 -8px;border-radius:12px;width:calc(100% + 16px)}
@@ -243,7 +308,6 @@ textarea.inp{resize:vertical;min-height:64px;margin-top:6px;font:inherit}
 
 /* ---------- pravidelné ---------- */
 .rl .ra.go{grid-row:1/3}
-.lnk.back{display:block;margin:0 0 6px;padding:4px 0}
 .tile svg{width:20px;height:20px}
 .acc{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px}
 .acc div{display:flex;flex-direction:column;min-width:0}
@@ -258,13 +322,13 @@ textarea.inp{resize:vertical;min-height:64px;margin-top:6px;font:inherit}
 .fcnt{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:var(--pine);color:var(--on-pine);font:600 11px/18px var(--sans);font-style:normal;text-align:center;padding:0 4px}
 .fpanel{display:none;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 4px}
 .fpanel.open{display:flex}
-.fpanel select.inp{flex:1 1 180px}
+.fpanel select.inp,.fpanel .csel{flex:1 1 180px}
 @media (min-width:700px){.fpanel{display:flex}.fbtn{display:none}}
 .summ{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:4px 28px;margin:14px 0 10px;font-size:13px;color:var(--ink-2)}
 .summ>span{display:flex;flex-direction:column;gap:1px}
 .summ b{font-size:15px;color:var(--ink);font-weight:600;white-space:nowrap}
 .summ>button{grid-column:1/-1;justify-self:start}
-.ccat{margin:10px 0 6px;max-width:100%}
+.ccat{margin:10px 0 6px;max-width:360px}
 .sech.sech-top{margin-top:30px;font-family:var(--serif);font-size:20px;color:var(--ink)}
 .fab{transition:padding .18s,gap .18s}
 .fab.mini{padding:14px;gap:0}
@@ -309,7 +373,7 @@ textarea.inp{resize:vertical;min-height:64px;margin-top:6px;font:inherit}
 .qrow.drag{position:relative;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.18);border-radius:12px;border-top-color:transparent;cursor:grabbing;padding-left:6px;padding-right:6px}
 .qrow.drag .qgrip{cursor:grabbing}
 .qrow2{display:flex;gap:6px;margin-top:8px;align-items:center}
-.qrow2 select.inp{flex:1;min-width:0}
+.qrow2 select.inp,.qrow2 .csel{flex:1;min-width:0}
 .qrow2 input[data-k=amt]{width:84px;flex:none}
 .qrow2 .ibtn:disabled{opacity:.3}
 .qlist{margin:8px 0 14px}
@@ -358,12 +422,17 @@ textarea.inp{resize:vertical;min-height:64px;margin-top:6px;font:inherit}
 .toast button{border:0;background:none;color:inherit;font-weight:600;text-decoration:underline;padding:0}
 
 /* ---------- prihlásenie a účet ---------- */
-#login{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;background:var(--paper)}
+#login{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;background:radial-gradient(120% 55% at 50% 0%,var(--pine-soft),transparent 72%),var(--paper);overflow:auto}
 #login[hidden]{display:none}
-.lcard{max-width:360px;width:100%;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:32px 24px}
-.lcard h1{font-size:26px;margin:20px 0 6px}
-.lcard p{color:var(--ink-2);margin:0 0 20px}
-.lbrand{justify-content:center}
+.lwrap{max-width:360px;width:100%;text-align:center}
+.lmark i{display:grid;place-items:center;width:64px;height:64px;margin:0 auto;border-radius:20px;background:var(--pine);color:var(--on-pine);font:600 34px var(--serif);font-style:normal;animation:pop .5s cubic-bezier(.2,.9,.3,1.2) both}
+.lwrap h1{font-size:30px;line-height:1.1;margin:22px 0 8px}
+.lsub{color:var(--ink-2);margin:0}
+.lspark{display:block;width:100%;height:44px;margin:26px 0 30px;overflow:visible}
+.lspark .ar{fill:color-mix(in srgb,var(--exp) 12%,transparent);animation:rise .9s .5s ease both}
+.lspark .ln{fill:none;stroke:var(--exp);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;animation:drawln 1.2s .2s cubic-bezier(.3,.7,.2,1) both}
+#lerr{color:var(--danger);min-height:20px;margin:14px 0 0;font-size:14px}
+.lnote{color:var(--ink-3);font-size:13px;margin:10px 0 0}
 #gbtn{display:flex;justify-content:center;min-height:44px}
 #lerr{color:var(--danger);font-weight:500;min-height:1.4em;margin:16px 0 0}
 .acct{font-size:13px;color:var(--ink-2);margin-top:auto}
@@ -405,12 +474,14 @@ textarea.inp{resize:vertical;min-height:64px;margin-top:6px;font:inherit}
 </div>
 <nav class="tabbar" id="tnav"></nav>
 <button class="fab" id="fab" data-a="add" hidden></button>
-<div id="login" hidden><div class="lcard">
-  <div class="brand lbrand"><i>€</i><span>Účtovníctvo</span></div>
-  <h1>Prihlás sa</h1>
-  <p>Použi účet Google, ktorému je povolený prístup.</p>
+<div id="login" hidden><div class="lwrap">
+  <div class="lmark"><i>€</i></div>
+  <h1>Domáce účtovníctvo</h1>
+  <p class="lsub">Príjmy a výdavky na jednom mieste.</p>
+  <svg class="lspark" viewBox="0 0 240 44" preserveAspectRatio="none" aria-hidden="true"><path class="ar" d="M0,36 L30,34 L60,30 L90,31 L120,22 L150,20 L180,12 L210,10 L240,5 L240,44 L0,44 Z"/><path class="ln" pathLength="1" d="M0,36 L30,34 L60,30 L90,31 L120,22 L150,20 L180,12 L210,10 L240,5"/></svg>
   <div id="gbtn"></div>
   <p id="lerr" role="alert"></p>
+  <p class="lnote">Prístup majú len povolené účty Google.</p>
 </div></div>
 <div id="layer"></div>
 <div id="toasts" aria-live="polite"></div>
