@@ -478,7 +478,7 @@ function renderDash(){
   var rate=cur.inc>0?Math.round(bal/cur.inc*100):null,pv=prevSums(),dEx='';
   if(pv&&pv.s.exp>0){
     var inCur=S.mode==='month'&&S.y===+S.today.slice(0,4)&&S.m===+S.today.slice(5,7);
-    if(inCur)dEx=pv.label+': '+eur(pv.s.exp);
+    if(inCur){}
     else{var ch=Math.round((cur.exp-pv.s.exp)/pv.s.exp*100);if(ch!==0)dEx='<span class="'+(ch>0?'more':'less')+'">'+Math.abs(ch)+' % '+(ch>0?'viac':'menej')+'</span> ako '+(S.mode==='year'?'v ':'v ')+pv.label}
   }
   var pct=cur.inc>0?Math.min(100,cur.exp/cur.inc*100):(cur.exp>0?100:0);
