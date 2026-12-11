@@ -236,7 +236,7 @@ function periodBar(){
 }
 
 function topCats(){
-  var g=groups('Výdavok','cat'),arr=g.arr.slice(0,6);
+  var g=groups('Výdavok','cat'),arr=g.arr.slice(0,4);
   var head='<div class="sec-h"><h2>Kam išli peniaze</h2></div>';
   if(!arr.length)return head+emptyState({sm:1,title:'Zatiaľ bez výdavkov',text:'Keď pridáš výdavok, uvidíš tu, na čo sa míňa najviac.'});
   var max=arr[0].v;
@@ -244,7 +244,7 @@ function topCats(){
     var m=catMeta('Výdavok',o.name);
     return '<button class="brow" style="--i:'+ix+'" data-a="fcat" data-v="'+esc(o.name)+'" data-t="Výdavok">'+tileH(m.icon)+'<span class="bm"><span class="bt"><span class="nm">'+esc(o.name)+'</span><span class="n">'+eur(o.v)+'</span></span>'+
      '<span class="track"><i style="width:'+Math.max(1,Math.round(o.v/max*100))+'%;background:var(--exp)"></i></span></span></button>'}).join('')+
-   (g.arr.length>6?'<button class="btn ghost more" data-a="tab" data-v="stats"><span>Všetky kategórie v grafoch</span>'+ic('chev')+'</button>':'');
+   (g.arr.length>4?'<button class="btn ghost more" data-a="tab" data-v="stats"><span>Všetky kategórie v grafoch</span>'+ic('chev')+'</button>':'');
 }
 function renderStats(){
   var big=sortRecs(S.recs).filter(function(r){return r.type==='Výdavok'&&inPeriod(r)&&visible(r)}).sort(function(a,b){return b.amt-a.amt}).slice(0,5);
@@ -505,7 +505,7 @@ function renderDash(){
    sparkHtml(cur)+
    (any?'':'<div class="flow-leg"><span>Zatiaľ bez záznamov v tomto období</span></div>')+'</section>'+
    weekSec()+
-   '<section class="sec">'+topCats()+'</section>'+
+   '<section class="sec topc">'+topCats()+'</section>'+
    recentSec();
   if(S.anim&&any)animNum($('#hnum'),function(v){return (bal<0?'−':'+')+eur(v)},bal);
 }
