@@ -196,7 +196,7 @@ function getInitialData() {
       };
     }) : [];
   return { records: records, categories: categories, today: Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd'), title: APP_TITLE,
-    rules: readRules_(sh, tz), quick: readQuick_(sh), settings: readSettings_(), createdCount: created.length };
+    rules: readRules_(sh, tz), quick: readQuick_(sh), settings: readSettings_(), caps: ['merge'], createdCount: created.length };
 }
 
 function addRecord(r) {
@@ -285,6 +285,16 @@ function deleteCategory(c) {
     const row = catRow_(sh, type, name);
     if (!row) throw new Error('Kategória sa nenašla (možno už bola zmazaná).');
     if (isFallback_(type, name)) throw new Error('Túto kategóriu nemožno zmazať, používa sa ako predvolená.');
+    // moveTo = zlúčenie do existujúcej kategórie rovnakého typu; inak sa presúva do predvolenej
+    const target = String(c.moveTo || '').trim();
+    if (target) {
+      if (target === name) throw new Error('Kategóriu nemožno zlúčiť sama so sebou.');
+      if (!catRow_(sh, type, target)) throw new Error('Cieľová kategória sa nenašla.');
+      const movedM = recatAll_(sh, type, name, target);
+      recatQuick_(sh, type, name, target);
+      sh.cats.deleteRow(catRow_(sh, type, name));
+      return { type: type, name: name, movedTo: target, moved: movedM, fallbackAdded: null };
+    }
     const fb = type === 'Príjem' ? FALLBACK_INC : FALLBACK_EXP;
     let fbRow = catRow_(sh, type, fb);
     if (!fbRow) { sh.cats.appendRow([type, fb, '📌', '', '']); }
@@ -346,6 +356,20 @@ function recatAll_(sh, type, from, to) {
     if (m) sh.rec.getRange(2, 4, rl - 1, 1).setValues(vals.map(function (r) { return [r[1]]; }));
   }
   return n;
+}
+
+// Prepíše kategóriu aj v rýchlom výbere (hárok Rýchly výber: Typ, Názov, Kategória, Suma)
+function recatQuick_(sh, type, from, to) {
+  const q = sh.ss.getSheetByName(SHEET_QUICK);
+  if (!q || q.getLastRow() < 2) return;
+  const n = q.getLastRow() - 1;
+  const vals = q.getRange(2, 1, n, 3).getValues();
+  let ch = false;
+  vals.forEach(function (r) {
+    const t = String(r[0]) === 'Príjem' ? 'Príjem' : 'Výdavok';
+    if (t === type && String(r[2]).trim() === from) { r[2] = to; ch = true; }
+  });
+  if (ch) q.getRange(2, 3, n, 1).setValues(vals.map(function (r) { return [r[2]]; }));
 }
 
 function saveRecurring(r) {
