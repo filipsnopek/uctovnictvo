@@ -802,7 +802,7 @@ function openCat(type,name){
      '<div data-r="exp"><div class="fld"><label class="switch"><input type="checkbox" data-r="big"> Mimo bežných výdavkov (investície, veľké nákupy)</label></div></div>'+
      '<div class="err" data-r="err" role="alert"></div>'+
      '<button class="btn primary lg" type="submit" data-r="save">'+(cat?'Uložiť zmeny':'Pridať kategóriu')+'</button>'+
-     (cat&&!fb?'<button type="button" class="btn danger" data-r="del">'+ic('trash')+'Zmazať kategóriu</button>':'')+'</form>';
+     (cat&&!fb&&(S.caps||[]).indexOf('merge')>=0&&catsOf(cat.type).length>1?'<button type="button" class="btn quiet" data-r="mrg">Zlúčiť s inou kategóriou</button><div class="fld" data-r="mrgl" hidden><label>Presunúť všetko do</label><div class="chips" data-r="mrgc"></div></div>':'')+(cat&&!fb?'<button type="button" class="btn danger" data-r="del">'+ic('trash')+'Zmazať kategóriu</button>':'')+'</form>';
     var form=$('form',root),q=function(n){return $('[data-r="'+n+'"]',root)};
     function drawEmo(){q('emo').innerHTML=Object.keys(CI).map(function(k){return '<button type="button" class="ipk tile hue-'+CI[k].g+(k===f.icon?' on':'')+'" data-e="'+k+'" aria-label="Ikona: '+k+'" aria-pressed="'+(k===f.icon)+'">'+catIc(k)+'</button>'}).join('')}
     function draw(){
@@ -815,6 +815,20 @@ function openCat(type,name){
     root.addEventListener('click',function(e){
       var b=e.target.closest('.seg [data-v]');if(b){f.type=b.getAttribute('data-v');draw();return}
       var em=e.target.closest('[data-e]');if(em){f.icon=em.getAttribute('data-e');drawEmo();return}
+      if(e.target.closest('[data-r="mrg"]')){
+        q('mrgc').innerHTML=catsOf(cat.type).filter(function(c){return c.name!==cat.name}).map(function(c){return '<button type="button" class="chip" data-mg="'+esc(c.name)+'">'+catIc(c.icon)+esc(c.name)+'</button>'}).join('');
+        q('mrgl').hidden=false;e.target.closest('[data-r="mrg"]').style.display='none';return}
+      var mg=e.target.closest('[data-mg]');if(mg){
+        var tg=mg.getAttribute('data-mg'),uu=catUse(cat.type,cat.name);
+        confirmDlg({title:'Zlúčiť „'+cat.name+'“ do „'+tg+'“?',text:'Všetky záznamy, pravidelné platby a rýchle položky z kategórie „'+cat.name+'“ sa presunú do „'+tg+'“ a „'+cat.name+'“ sa zmaže. Nedá sa to vrátiť.',ok:'Zlúčiť',danger:true}).then(function(ok){
+          if(!ok)return;
+          run('deleteCategory',{type:cat.type,name:cat.name,moveTo:tg}).then(function(res){
+            if(res.movedTo!==tg)throw new Error('Backend nepodporuje zlúčenie. Nasaď novú verziu v Apps Script.');
+            S.cats=S.cats.filter(function(c){return !(c.type===cat.type&&c.name===cat.name)});
+            recatLocal(cat.type,cat.name,tg);
+            ['Výdavok','Príjem'].forEach(function(t){((S.quick||{})[t]||[]).forEach(function(x){if(t===cat.type&&x.cat===cat.name)x.cat=tg})});
+            close();buildIdx();render();toast('Kategórie zlúčené')}).catch(function(er){toast(errMsg(er),{err:1})})});
+        return}
       if(e.target.closest('[data-r="del"]')){
         var u=catUse(cat.type,cat.name),to=fallbackCat(cat.type),txt=(u.recs||u.rules)?
           (u.recs?u.recs+' '+(u.recs===1?'záznam':u.recs<=4?'záznamy':'záznamov'):'')+(u.recs&&u.rules?' a ':'')+(u.rules?u.rules+' '+(u.rules===1?'pravidelná platba':u.rules<=4?'pravidelné platby':'pravidelných platieb'):'')+' sa presunie do kategórie „'+to+'“. Záznamy sa nemažú.':'Kategória nemá žiadne záznamy.';
@@ -883,7 +897,7 @@ document.addEventListener('click',function(e){
 });
 document.addEventListener('change',function(e){
   var t=e.target;
-  if(t.matches('[data-qs]')){ls('quickstart',t.checked?'1':'0');if(t.checked)saveCache({records:S.recs,categories:S.cats,quick:S.quick,rules:S.rules,settings:{hideBig:S.hideBig?'1':'0'},today:S.today,title:document.title});else dropCache();toast(t.checked?'Rýchly štart zapnutý':'Rýchly štart vypnutý');return}
+  if(t.matches('[data-qs]')){ls('quickstart',t.checked?'1':'0');if(t.checked)saveCache({records:S.recs,categories:S.cats,quick:S.quick,rules:S.rules,caps:S.caps||[],settings:{hideBig:S.hideBig?'1':'0'},today:S.today,title:document.title});else dropCache();toast(t.checked?'Rýchly štart zapnutý':'Rýchly štart vypnutý');return}
   if(t.matches('[data-big]')){
     S.hideBig=t.checked;ls('hideBig',S.hideBig?'1':'0');
     run('saveSetting',{key:'hideBig',value:S.hideBig?'1':'0'}).catch(function(){toast('Nastavenie sa nepodarilo uložiť do tabuľky, platí zatiaľ len v tomto zariadení.',{err:1})});
@@ -907,7 +921,7 @@ function skeleton(){
    '<div style="margin:30px 0 14px">'+r(22,'190px')+'</div>'+row+row+row+row;
 }
 function cacheOn(){return ls('quickstart')==='1'}
-function saveCache(d){if(!cacheOn())return;try{localStorage.setItem('uc_cache',JSON.stringify({records:d.records,categories:d.categories,quick:d.quick||{},rules:d.rules||[],settings:d.settings||{},today:d.today,title:d.title}))}catch(e){}}
+function saveCache(d){if(!cacheOn())return;try{localStorage.setItem('uc_cache',JSON.stringify({records:d.records,categories:d.categories,quick:d.quick||{},rules:d.rules||[],settings:d.settings||{},caps:d.caps||[],today:d.today,title:d.title}))}catch(e){}}
 function dropCache(){try{localStorage.removeItem('uc_cache')}catch(e){}}
 function syncBar(on){var b=$('#syncbar');if(!b){b=document.createElement('div');b.id='syncbar';b.className='syncbar';b.setAttribute('role','status');b.setAttribute('aria-label','Aktualizujem údaje');document.body.appendChild(b)}b.hidden=!on}
 function handleLaunch(){
@@ -922,7 +936,7 @@ function handleLaunch(){
 function boot(d,stale){
   var first=!S.loaded;
   if(first&&!stale)S.anim=true;
-  S.recs=d.records;S.cats=d.categories;S.quick=d.quick||{};S.rules=d.rules||[];S.today=d.today;S.loaded=true;S.stale=!!stale;
+  S.recs=d.records;S.cats=d.categories;S.quick=d.quick||{};S.rules=d.rules||[];S.caps=d.caps||[];S.today=d.today;S.loaded=true;S.stale=!!stale;
   S.hideBig=(d.settings&&d.settings.hideBig!=null)?d.settings.hideBig==='1':ls('hideBig')==='1';
   if(d.settings&&d.settings.hideBig!=null)ls('hideBig',d.settings.hideBig);
   if(first){var t=d.today.split('-');S.y=+t[0];S.m=+t[1]}
