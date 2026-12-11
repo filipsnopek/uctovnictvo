@@ -30,7 +30,7 @@
   --paper:#f4f5f3; --paper-2:#eceeeb; --surface:#fff; --line:#e0e3df; --line-2:#cdd2cc;
   --ink:#17211d; --ink-2:#55615b; --ink-3:#7b8780;
   --pine:#0f3d33; --on-pine:#fff; --pine-soft:#e3ede9;
-  --inc:#257de0; --inc-soft:#e6f0fc; --inc-ink:#1757ac;
+  --inc:#1fa35c; --inc-soft:#e2f5ea; --inc-ink:#157a43;
   --exp:#f47230; --exp-soft:#fdece3; --exp-ink:#b04312;
   --danger:#c93a3b; --focus:#257de0;
   --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
@@ -42,7 +42,7 @@
     --paper:#0c1210; --paper-2:#121a17; --surface:#141d1a; --line:#232e2a; --line-2:#32403a;
     --ink:#eef2ef; --ink-2:#a3afa8; --ink-3:#75817b;
     --pine:#86d6b9; --on-pine:#0a1a14; --pine-soft:#17302a;
-    --inc:#338ced; --inc-soft:#12243a; --inc-ink:#8cbcf5;
+    --inc:#2fb56d; --inc-soft:#112a1d; --inc-ink:#82d9a6;
     --exp:#e76624; --exp-soft:#35200f; --exp-ink:#f3a27c;
     --danger:#f0696a; color-scheme:dark;
   }
@@ -153,7 +153,7 @@ kbd{font:500 12px var(--sans);border:1px solid var(--line-2);border-bottom-width
 .tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--line-2);border-radius:12px;padding:10px 12px;font-size:13px;z-index:5;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.14)}
 .tip b{display:block;margin-bottom:4px;font-weight:600}
 .tip div{display:flex;justify-content:space-between;gap:18px}
-.lnk{border:0;background:none;color:var(--inc-ink);font-weight:500;padding:8px 0;font-size:14px}
+.lnk{border:0;background:none;color:var(--pine);font-weight:500;padding:8px 0;font-size:14px}
 .lnk:hover{text-decoration:underline}
 table.t{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
 table.t th,table.t td{padding:8px 4px;text-align:right;border-bottom:1px solid var(--line)}
@@ -231,6 +231,13 @@ textarea.inp{resize:vertical;min-height:64px;margin-top:6px;font:inherit}
 }
 
 /* ---------- pravidelné ---------- */
+.rl .ra.go{grid-row:1/3}
+.lnk.back{display:block;margin:0 0 6px;padding:4px 0}
+.tile svg{width:20px;height:20px}
+.acc{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px}
+.acc div{display:flex;flex-direction:column;min-width:0}
+.acc b{font-weight:500}
+.acc span{color:var(--ink-2);font-size:13px;overflow:hidden;text-overflow:ellipsis}
 .sech{font-size:15px;font-weight:600;color:var(--ink-2);margin:28px 0 10px}
 .rl .ra .ic{color:var(--ink-3)}
 .rl{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:2px 14px;align-items:center;padding:12px 16px;border-top:1px solid var(--line);cursor:pointer}
@@ -260,7 +267,13 @@ textarea.inp{resize:vertical;min-height:64px;margin-top:6px;font:inherit}
 .picks,.chips{display:flex;flex-wrap:wrap;gap:8px}
 .fld>.lbl.qlbl{display:flex;justify-content:space-between;align-items:center}
 .qlbl .lnk{padding:0;font-size:13px}
-.qrow{border-top:1px solid var(--line);padding:12px 0}
+.qrow{border-top:1px solid var(--line);padding:12px 0;display:flex;gap:6px;align-items:flex-start;background:var(--surface)}
+.qbody{flex:1;min-width:0}
+.qgrip{flex:none;width:34px;height:44px;border:0;background:none;color:var(--ink-3);display:grid;place-items:center;cursor:grab;touch-action:none;border-radius:8px;margin-left:-6px}
+.qgrip svg{width:22px;height:22px;stroke-width:3.2;stroke-linecap:round}
+.qgrip:hover{color:var(--ink)}
+.qrow.drag{position:relative;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.18);border-radius:12px;border-top-color:transparent;cursor:grabbing;padding-left:6px;padding-right:6px}
+.qrow.drag .qgrip{cursor:grabbing}
 .qrow2{display:flex;gap:6px;margin-top:8px;align-items:center}
 .qrow2 select.inp{flex:1;min-width:0}
 .qrow2 input[data-k=amt]{width:84px;flex:none}
@@ -272,6 +285,8 @@ textarea.inp{resize:vertical;min-height:64px;margin-top:6px;font:inherit}
 .chip.on{background:var(--pine);border-color:var(--pine);color:var(--on-pine)}
 .chip.q{background:var(--paper-2);border-color:transparent}
 .chip.q:hover{background:var(--line)}
+.chips [data-e]{width:44px;height:44px;padding:0;justify-content:center;font-size:22px;line-height:1;border-radius:12px}
+.chips [data-e].on{background:var(--pine-soft);color:inherit;border:2px solid var(--pine)}
 .chip.dash{border-style:dashed;color:var(--ink-2)}
 .catrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .catrow .cur-c{display:inline-flex;align-items:center;gap:8px;background:var(--paper-2);border-radius:10px;padding:7px 12px;font-weight:500}
