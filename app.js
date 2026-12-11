@@ -487,6 +487,41 @@ function breakdown(){
      '<span class="bs"><span>'+o.n+'×</span><span>'+Math.round(o.v/g.tot*100)+' % z celku</span></span></span></button>';
   }).join('');
 }
+
+/* ---- Hero karta: viac variantov (na porovnanie) ---- */
+function heroTop(c){
+  return '<div class="hero-top">'+(c.any?'<span class="badge '+(c.bal>=0?'pos':'neg')+'">'+(c.bal>=0?'Prebytok':'Schodok')+'</span>':'')+
+   (S.hideBig?'<button class="lnk act hero-sw" data-a="tab" data-v="set" title="Zmeniť v Nastaveniach">'+ic('eyeoff')+'Bez investícií a veľkých nákupov</button>':'')+'</div>';
+}
+function heroSec(c){
+  var v=ls('hv'),cur=c.cur,bal=c.bal,any=c.any,rate=c.rate,dEx=c.dEx;
+  var num='<div class="hero-num n" id="hnum">'+(any?(bal<0?'−':'+'):'')+eur(bal)+'</div>';
+  var empty=any?'':'<div class="flow-leg"><span>Zatiaľ bez záznamov v tomto období</span></div>';
+  if(v==='1'){ /* prstenec: koľko z príjmov je odložené */
+    var R=46,C=2*Math.PI*R,sp=cur.inc>0?Math.min(1,cur.exp/cur.inc):(cur.exp>0?1:0),dash=(C*sp).toFixed(1);
+    return '<section class="hero hv1">'+heroTop(c)+'<div class="h1row"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="rt" cx="60" cy="60" r="'+R+'"'+(cur.inc>0?'':' style="stroke:var(--paper-2)"')+'/><circle class="rx" cx="60" cy="60" r="'+R+'" stroke-dasharray="'+dash+' '+C.toFixed(1)+'" style="--dash:'+dash+'" transform="rotate(-90 60 60)"/></svg><div class="rc"><b class="n">'+(rate==null?'–':rate+' %')+'</b><span>odložené</span></div></div>'+
+     '<div class="h1side"><div class="h1l">Bilancia</div>'+num+'<div class="h1rows"><div><i class="sw inc"></i>Príjmy<b class="n">'+eur(cur.inc)+'</b></div><div><i class="sw exp"></i>Výdavky<b class="n">'+eur(cur.exp)+'</b></div></div></div></div>'+(dEx?'<div class="h1d">Výdavky: '+dEx+'</div>':'')+empty+'</section>';
+  }
+  if(v==='2'){ /* dve lišty: príjmy a výdavky vedľa seba */
+    var mx=Math.max(cur.inc,cur.exp,1);
+    return '<section class="hero hv2">'+heroTop(c)+'<div class="h2l">Bilancia obdobia</div>'+num+
+     '<div class="h2bars"><div class="h2b"><span class="h2n"><i class="sw inc"></i>Príjmy</span><span class="h2t"><i style="width:'+Math.max(2,cur.inc/mx*100).toFixed(1)+'%;background:var(--inc)"></i></span><b class="n">'+eur(cur.inc)+'</b></div>'+
+     '<div class="h2b"><span class="h2n"><i class="sw exp"></i>Výdavky</span><span class="h2t"><i style="width:'+Math.max(2,cur.exp/mx*100).toFixed(1)+'%;background:var(--exp)"></i></span><b class="n">'+eur(cur.exp)+'</b></div></div>'+
+     '<div class="h2f"><span>Odložené <b class="n">'+(rate==null?'–':rate+' %')+'</b>'+(rate==null?'':' z príjmov')+'</span>'+(dEx?'<span>'+dEx+'</span>':'')+'</div>'+empty+'</section>';
+  }
+  if(v==='3'){ /* tmavá karta so sklenenými dlaždicami */
+    return '<section class="hero hv3">'+heroTop(c)+'<div class="h3l">Bilancia</div>'+num+
+     '<div class="h3t"><div><span>Príjmy</span><b class="n">'+eur(cur.inc)+'</b></div><div><span>Výdavky</span><b class="n">'+eur(cur.exp)+'</b></div><div><span>Odložené</span><b class="n">'+(rate==null?'–':rate+' %')+'</b></div></div>'+sparkHtml(cur)+empty+'</section>';
+  }
+  return '<section class="hero"><div class="hero-top">'+(any?'<span class="badge '+(bal>=0?'pos':'neg')+'">'+(bal>=0?'Prebytok':'Schodok')+'</span>':'')+
+   (S.hideBig?'<button class="lnk act hero-sw" data-a="tab" data-v="set" title="Zmeniť v Nastaveniach">'+ic('eyeoff')+'Bez investícií a veľkých nákupov</button>':'')+'</div>'+
+   '<div class="hero-main"><div class="hero-num n" id="hnum">'+(any?(bal<0?'−':'+'):'')+eur(bal)+'</div>'+
+   '<div class="trio"><div><div class="t"><i class="sw inc"></i>Príjmy</div><div class="v n">'+eur(cur.inc)+'</div></div>'+
+   '<div><div class="t"><i class="sw exp"></i>Výdavky</div><div class="v n">'+eur(cur.exp)+'</div><div class="d">'+dEx+'</div></div>'+
+   '<div><div class="t">Odložené</div><div class="v n">'+(rate==null?'–':rate+' %')+'</div><div class="d">'+(rate==null?'bez príjmov':'z príjmov')+'</div></div></div></div>'+
+   sparkHtml(cur)+
+   (any?'':'<div class="flow-leg"><span>Zatiaľ bez záznamov v tomto období</span></div>')+'</section>';
+}
 function renderDash(){
   var cur=sums(inPeriod),bal=cur.inc-cur.exp,any=S.recs.some(inPeriod);
   var rate=cur.inc>0?Math.round(bal/cur.inc*100):null,pv=prevSums(),dEx='';
@@ -499,14 +534,8 @@ function renderDash(){
   var leg=cur.exp>cur.inc?'<span><i class="sw exp"></i>Výdavky prevyšujú príjmy o <b class="n">'+eur(cur.exp-cur.inc)+'</b></span>':'<span><i class="sw exp"></i>Minuté <b class="n">'+eur(cur.exp)+'</b></span><span><i class="sw inc"></i>Ostalo <b class="n">'+eur(Math.max(0,bal))+'</b></span>';
   $('#app').innerHTML=
    '<div class="head"><div><h1>Prehľad</h1></div>'+pnav()+'</div>'+
-   '<section class="hero"><div class="hero-top">'+(any?'<span class="badge '+(bal>=0?'pos':'neg')+'">'+(bal>=0?'Prebytok':'Schodok')+'</span>':'')+
-   (S.hideBig?'<button class="lnk act hero-sw" data-a="tab" data-v="set" title="Zmeniť v Nastaveniach">'+ic('eyeoff')+'Bez investícií a veľkých nákupov</button>':'')+'</div>'+
-   '<div class="hero-main"><div class="hero-num n" id="hnum">'+(any?(bal<0?'−':'+'):'')+eur(bal)+'</div>'+
-   '<div class="trio"><div><div class="t"><i class="sw inc"></i>Príjmy</div><div class="v n">'+eur(cur.inc)+'</div></div>'+
-   '<div><div class="t"><i class="sw exp"></i>Výdavky</div><div class="v n">'+eur(cur.exp)+'</div><div class="d">'+dEx+'</div></div>'+
-   '<div><div class="t">Odložené</div><div class="v n">'+(rate==null?'–':rate+' %')+'</div><div class="d">'+(rate==null?'bez príjmov':'z príjmov')+'</div></div></div></div>'+
-   sparkHtml(cur)+
-   (any?'':'<div class="flow-leg"><span>Zatiaľ bez záznamov v tomto období</span></div>')+'</section>'+
+   heroSec({cur:cur,bal:bal,any:any,rate:rate,dEx:dEx})+
+
    recentSec()+
    '<section class="sec topc">'+topCats()+'</section>';
   if(S.anim&&any)animNum($('#hnum'),function(v){return (bal<0?'−':'+')+eur(v)},bal);
