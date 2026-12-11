@@ -12,3 +12,7 @@ export*
 node_modules/
 .DS_Store
 .idea/
+
+# náhľad s vymyslenými dátami sa nepushuje do repozitára
+index.preview.html
+tools/
