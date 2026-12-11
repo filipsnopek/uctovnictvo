@@ -196,7 +196,7 @@ function getInitialData() {
       };
     }) : [];
   return { records: records, categories: categories, today: Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd'), title: APP_TITLE,
-    rules: readRules_(sh, tz), quick: readQuick_(sh), createdCount: created.length };
+    rules: readRules_(sh, tz), quick: readQuick_(sh), settings: readSettings_(), createdCount: created.length };
 }
 
 function addRecord(r) {
@@ -456,5 +456,28 @@ function saveQuick(c) {
     if (last > 1) q.getRange(2, 1, last - 1, QUICK_HEAD.length).clearContent();
     if (out.length) q.getRange(2, 1, out.length, QUICK_HEAD.length).setValues(out);
     return readQuick_(sh);
+  } finally { lock.releaseLock(); }
+}
+
+
+// ---- Nastavenia zdieľané medzi zariadeniami (uložené v Script properties, nie v Tabuľke) ----
+const SETTINGS_KEY = 'uc_settings';
+const SETTING_KEYS = ['hideBig'];
+
+function readSettings_() {
+  try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(SETTINGS_KEY) || '{}') || {}; } catch (e) { return {}; }
+}
+
+// c = {key, value}; povolené kľúče sú len v SETTING_KEYS, hodnota je '1' alebo '0'
+function saveSetting(c) {
+  const key = String((c && c.key) || '');
+  if (SETTING_KEYS.indexOf(key) < 0) throw new Error('Neznáme nastavenie.');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const s = readSettings_();
+    s[key] = (c.value === '1' || c.value === 1 || c.value === true) ? '1' : '0';
+    PropertiesService.getScriptProperties().setProperty(SETTINGS_KEY, JSON.stringify(s));
+    return s;
   } finally { lock.releaseLock(); }
 }
