@@ -1022,8 +1022,7 @@ function load(){
     blockUntil=Date.now()+400;
     var id=s0.row.getAttribute('data-v'),row=s0.row;
     if(!cancel&&s0.hit&&s0.dx<0){
-      row.classList.remove('swp');row.style.transform='translateX(-110%)';row.style.opacity='0';
-      setTimeout(function(){deleteNow(id)},180);return;
+      reset(row);askDelete(id);return;
     }
     reset(row);
     if(!cancel&&s0.hit&&s0.dx>0)openEdit(id);
