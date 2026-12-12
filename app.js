@@ -715,7 +715,8 @@ function drawList(){
   else if(!a.length)out=emptyState({icon:'search',title:'Nič sa nenašlo',text:'Skús iné slovo alebo zruš filtre.',btns:'<button class="btn ghost" data-a="clr">Zrušiť filtre</button>'});
   else{
     var inc=0,ex=0;a.forEach(function(r){if(r.type==='Príjem')inc+=r.amt;else ex+=r.amt});
-    out='<div class="summ"><span>Záznamy<b>'+a.length+'</b></span><span>Príjmy<b class="n">'+eur(inc)+'</b></span><span>Výdavky<b class="n">'+eur(ex)+'</b></span>'+(filtered?'<button class="lnk act" data-a="clr">'+ic('close')+'Zrušiť filtre</button>':'')+'</div>'+
+    out='<div class="summ"><div class="sc"><span class="t"><i class="sw inc"></i>Príjmy</span><b class="n">'+eur(inc)+'</b></div><div class="sc"><span class="t"><i class="sw exp"></i>Výdavky</span><b class="n">'+eur(ex)+'</b></div>'+
+     '<div class="scn"><span>'+a.length+' '+(a.length===1?'záznam':a.length<=4?'záznamy':'záznamov')+'</span>'+(filtered?'<button class="lnk act" data-a="clr">'+ic('close')+'Zrušiť filtre</button>':'')+'</div></div>'+
      '<div class="tbl"><div class="th"><span></span><span>Položka</span><span>Kategória</span><span class="r">Suma</span><span></span></div>';
     var last='',shown=a.slice(0,S.limit),dayTot={};
     a.forEach(function(r){dayTot[r.date]=(dayTot[r.date]||0)+(r.type==='Príjem'?r.amt:-r.amt)});
