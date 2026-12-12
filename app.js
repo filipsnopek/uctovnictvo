@@ -50,7 +50,7 @@ function runRaw(fn,arg,s){
 }
 /** Zamkne appku: zmaže dáta z pamäte a ukáže prihlásenie. */
 function lock(msg){
-  clearSess();dropCache();syncBar(false);S.loaded=false;S.recs=[];S.rules=[];S.cats=[];S.quick={};S.idx=null;
+  ls('alcred','');alHide();clearSess();dropCache();syncBar(false);S.loaded=false;S.recs=[];S.rules=[];S.cats=[];S.quick={};S.idx=null;
   $('#app').innerHTML='';$('#qa').innerHTML='';$('#acct').innerHTML='';$('#snav').innerHTML='';$('#tnav').innerHTML='';$('#fab').hidden=true;
   $('#layer').innerHTML='';document.body.style.overflow='';
   showLogin(msg);
@@ -97,7 +97,7 @@ function nextN(){return S.recs.reduce(function(m,r){return Math.max(m,r.n||0)},0
 function addDays(s,n){var p=s.split('-'),d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+n));return d.toISOString().slice(0,10)}
 var mql=window.matchMedia('(min-width:1000px)');var isDesk=function(){return mql.matches};
 
-var P={cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',pause:'M9 5v14M15 5v14',copy:'M9 9h10v10H9zM5 15V5h10',home:'M3 11l9-8 9 8M5 9.5V20h14V9.5M10 20v-6h4v6',plus:'M12 5v14M5 12h14',chart:'M5 20v-8M12 20V5M19 20v-12',list:'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01',
+var P={lock:'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',pause:'M9 5v14M15 5v14',copy:'M9 9h10v10H9zM5 15V5h10',home:'M3 11l9-8 9 8M5 9.5V20h14V9.5M10 20v-6h4v6',plus:'M12 5v14M5 12h14',chart:'M5 20v-8M12 20V5M19 20v-12',list:'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01',
  gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
  chev:'M9 6l6 6-6 6',filter:'M3 5h18l-7 8v6l-4-2v-4L3 5z',grip:'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',bolt:'M13 2L4 14h7l-1 8 9-12h-7l1-8z',
  eyeoff:'M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A9.8 9.8 0 0 1 12 5c5 0 8.5 4 9.5 7a13 13 0 0 1-2.6 3.8M6.1 6.1A13 13 0 0 0 2.5 12c1 3 4.5 7 9.5 7a9.6 9.6 0 0 0 4.1-.9',
@@ -744,6 +744,8 @@ function renderSettings(){
    '<div class="tbl" style="margin-top:16px">'+row('rec','repeat','Pravidelné platby',nr?nr+' aktívnych':'Žiadne')+row('cat','tag','Kategórie',nc+' kategórií')+row('quick','bolt','Rýchly výber','Tlačidlá pri pridávaní záznamu')+'</div>'+
    '<h2 class="sech">Zobrazenie čísel</h2><div class="tbl"><div class="acc qs"><div class="qst"><b>Bez investícií a veľkých nákupov</b><span>Skryje z Prehľadu a Grafov výdavky v kategóriách označených „Mimo bežných výdavkov“. Platí na všetkých tvojich zariadeniach.</span></div><label class="switch"><input type="checkbox" data-big="1" aria-label="Bez investícií a veľkých nákupov"'+(S.hideBig?' checked':'')+'></label></div></div>'+
    '<h2 class="sech">Rýchly štart</h2><div class="tbl"><div class="acc qs"><div class="qst"><b>Otvoriť okamžite</b><span>Zapamätá si posledné údaje v tomto zariadení a ukáže ich hneď, kým sa načíta aktuálny stav. Po odhlásení sa vymažú.</span></div><label class="switch"><input type="checkbox" data-qs="1" aria-label="Rýchly štart"'+(cacheOn()?' checked':'')+'></label></div></div>'+
+   '<h2 class="sech">Zabezpečenie</h2><div class="tbl"><div class="acc qs"><div class="qst"><b>Zámok appky</b><span>'+(alSupported()?'Pri otvorení vypýta odtlačok alebo zámku telefónu. Chráni pred tým, aby ti niekto otvoril appku na odomknutom telefóne.':'Tento prehliadač zámok nepodporuje.')+'</span></div><label class="switch"><input type="checkbox" data-al="1" aria-label="Zámok appky"'+(alOn()?' checked':'')+(alSupported()?'':' disabled')+'></label></div>'+
+   (alOn()?'<div class="acc"><div class="qst"><b>Zamknúť</b><span>Po akej dobe mimo appky sa má zamknúť.</span></div><div class="seg sm" role="group" aria-label="Zamknúť po">'+[['0','Hneď'],['60','Po 1 min'],['300','Po 5 min']].map(function(x){return '<button data-a="aldelay" data-v="'+x[0]+'" class="'+(String(alDelay())===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div></div>':'')+'</div>'+
    '<h2 class="sech">Vzhľad</h2><div class="seg" role="group" aria-label="Vzhľad">'+[['','Podľa systému'],['light','Svetlý'],['dark','Tmavý']].map(function(x){return '<button data-a="theme" data-v="'+x[0]+'" class="'+((ls('theme')||'')===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>'+
    (se?'<h2 class="sech">Účet</h2><div class="tbl"><div class="acc"><div><b>'+esc(se.name||se.email)+'</b><span>'+esc(se.email)+'</span></div><button class="btn ghost" data-a="logout">Odhlásiť sa</button></div></div>':'');
 }
@@ -1012,6 +1014,7 @@ var ACT={
   newrule:function(){openRule(null)},
   cat:function(el){openCat(el.getAttribute('data-t'),el.getAttribute('data-v'))},
   theme:function(el){ls('theme',el.getAttribute('data-v'));applyTheme();renderSettings()},
+  aldelay:function(el){ls('aldelay',el.getAttribute('data-v'));render()},
   qtab:function(el){S.qt=el.getAttribute('data-v');var y=window.scrollY;render();window.scrollTo(0,y)},
   qnew:function(){openQuickItem(S.qt==='Príjem'?'Príjem':'Výdavok',-1)},
   qedit:function(el){if(Date.now()-(S.qdrag||0)<400)return;openQuickItem(S.qt==='Príjem'?'Príjem':'Výdavok',+el.getAttribute('data-i'))},
@@ -1030,6 +1033,12 @@ document.addEventListener('click',function(e){
 document.addEventListener('change',function(e){
   var t=e.target;
   if(t.matches('[data-qs]')){ls('quickstart',t.checked?'1':'0');if(t.checked)saveCache({records:S.recs,categories:S.cats,quick:S.quick,rules:S.rules,caps:S.caps||[],settings:{hideBig:S.hideBig?'1':'0'},today:S.today,title:document.title});else dropCache();toast(t.checked?'Rýchly štart zapnutý':'Rýchly štart vypnutý');return}
+  if(t.matches('[data-al]')){
+    t.disabled=true;
+    if(t.checked)alEnroll().then(function(){toast('Zámok appky zapnutý');render()}).catch(function(er){t.checked=false;t.disabled=false;toast('Zámok sa nepodarilo zapnúť. '+(er&&er.name==='NotAllowedError'?'Overenie bolo zrušené.':'Skontroluj, že máš v telefóne nastavený zámok obrazovky.'),{err:1})});
+    else alVerify().then(function(){ls('alcred','');toast('Zámok appky vypnutý');render()}).catch(function(){t.checked=true;t.disabled=false;toast('Na vypnutie zámku treba overenie.',{err:1})});
+    return;
+  }
   if(t.matches('[data-big]')){
     S.hideBig=t.checked;ls('hideBig',S.hideBig?'1':'0');
     run('saveSetting',{key:'hideBig',value:S.hideBig?'1':'0'}).catch(function(){toast('Nastavenie sa nepodarilo uložiť do tabuľky, platí zatiaľ len v tomto zariadení.',{err:1})});
@@ -1173,4 +1182,41 @@ function load(){
   document.addEventListener('touchcancel',function(){y0=null;if(ptr&&!busy){ptr.style.opacity=0}},{passive:true});
 })();
 
+/* ====================== zámok appky (odtlačok alebo zámka telefónu) ====================== */
+var AL={busy:false,at:0};
+function alOn(){return !!ls('alcred')}
+function alDelay(){var d=ls('aldelay');return d==null||d===''?60:+d}
+function alSupported(){return !!(window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext&&window.crypto)}
+function alB64(buf){return btoa(String.fromCharCode.apply(null,new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function alUn(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function alRnd(n){var u=new Uint8Array(n);crypto.getRandomValues(u);return u}
+function alWrap(p){AL.busy=true;return p.then(function(x){AL.busy=false;AL.at=0;return x},function(e){AL.busy=false;throw e})}
+function alEnroll(){
+  return alWrap(navigator.credentials.create({publicKey:{challenge:alRnd(32),rp:{name:'Domáce účtovníctvo'},user:{id:alRnd(16),name:'ucet',displayName:'Účtovníctvo'},
+    pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+    authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}}).then(function(c){ls('alcred',alB64(c.rawId))}));
+}
+function alVerify(){
+  return alWrap(navigator.credentials.get({publicKey:{challenge:alRnd(32),allowCredentials:[{type:'public-key',id:alUn(ls('alcred')),transports:['internal']}],userVerification:'required',timeout:60000}}));
+}
+function alHide(){var e=document.getElementById('alscr');if(e)e.remove()}
+function alShow(){
+  if(!alOn()||document.getElementById('alscr'))return;
+  var el=document.createElement('div');el.id='alscr';el.className='alscr';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Appka je zamknutá');
+  el.innerHTML='<div class="alin"><div class="alic">'+ic('lock')+'</div><h2>Appka je zamknutá</h2><p>Odomkni ju odtlačkom prsta alebo zámkou telefónu.</p><div class="err" id="alerr" role="alert"></div><button type="button" class="btn primary lg" id="algo">Odomknúť</button><button type="button" class="lnk act" id="alout">Odhlásiť sa</button></div>';
+  document.body.appendChild(el);
+  function go(){
+    if(AL.busy)return;
+    alVerify().then(function(){alHide()}).catch(function(er){var m=$('#alerr');if(m)m.textContent=er&&er.name==='NotAllowedError'?'Overenie sa nepodarilo alebo bolo zrušené.':'Odomknutie sa nepodarilo. Skús znova.'});
+  }
+  $('#algo').onclick=go;$('#alout').onclick=function(){lock('')};
+  setTimeout(go,150);
+}
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){if(!AL.busy)AL.at=Date.now();return}
+  if(AL.busy||!AL.at||!alOn()||!getSess())return;
+  if((Date.now()-AL.at)/1000>=alDelay())alShow();
+});
+
+if(alOn()&&getSess())alShow();
 if(getSess())load();else showLogin();
