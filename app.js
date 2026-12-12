@@ -280,7 +280,7 @@ function forecast(bl){
   if(bl&&bl.all>0){
     var ch=Math.round((proj-bl.all)/bl.all*100);
     if(Math.abs(ch)>=5)out+=', <span class="'+(ch>0?'more':'less')+'">o '+Math.abs(ch)+' % '+(ch>0?'viac':'menej')+'</span> ako obvykle';
-    else out+=', čo je približne obvyklých '+eur0(rnd5(bl.all));
+    else out+=', približne ako obvykle ('+eur0(rnd5(bl.all))+')';
   }
   return out+'.</span></span>';
 }
