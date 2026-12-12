@@ -26,6 +26,12 @@ Súkromná aplikácia na evidenciu príjmov a výdavkov.
 8. **Deploy > New deployment > Web app**: *Execute as* **Me**, *Who has access* **Anyone**. Skopíruj adresu končiacu na `/exec`.
 9. Ak máš staré nasadenie s prístupom „Only myself“, v **Deploy > Manage deployments** ho archivuj.
 
+#### Automatická mesačná záloha (voliteľné)
+1. V Apps Scripte cez **+ > Script** pridaj súbor **Backup** a vlož `backend/Backup.gs`.
+2. Vyber funkciu `setupBackup` a klikni **Run**. Povoľ prístup k Disku. Funkcia nastaví mesačné spúšťanie a hneď vytvorí prvú zálohu.
+3. Zálohy (kópie celej tabuľky) sú v priečinku **Domáce účtovníctvo – zálohy** na tvojom Disku. Ponechajú sa posledné 3 (`BACKUP_KEEP`), staršie idú do koša.
+4. Vypnutie: spusti `stopBackup`.
+
 ### 3. Nastavenie stránky
 V `config.js` vyplň `apiUrl` (adresa z kroku 2.8) a `clientId` (z kroku 1.5). Oba údaje sú verejné, nie sú to heslá.
 
