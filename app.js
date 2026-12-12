@@ -488,11 +488,21 @@ function breakdown(){
   if(!g.arr.length)return head+emptyState({sm:1,title:'Bez záznamov',text:'V tomto období nie sú žiadne '+(type==='Príjem'?'príjmy':'výdavky')+'.'});
   var arr=g.arr.slice(0,8),max=arr[0].v,col=type==='Príjem'?'var(--inc)':'var(--exp)';
   return head+arr.map(function(o,ix){
-    var m=by==='cat'?catMeta(type,o.name):catMeta(type,o.cat),mx=max;
-    return '<button class="brow" style="--i:'+ix+'" data-a="'+(by==='cat'?'fcat':'fitem')+'" data-v="'+esc(o.name)+'" data-t="'+type+'">'+tileH(m.icon)+'<span class="bm"><span class="bt"><span class="nm">'+esc(o.name)+'</span><span class="n">'+eur(o.v)+'</span></span>'+
+    var m=by==='cat'?catMeta(type,o.name):catMeta(type,o.cat),mx=max,key=type+'|'+by+'|'+o.name.toLowerCase(),open=S.bdOpen===key;
+    return '<div class="bwrap'+(open?' open':'')+'"><button class="brow" style="--i:'+ix+'" data-a="bopen" data-v="'+esc(o.name)+'" data-k="'+esc(key)+'" aria-expanded="'+(open?'true':'false')+'">'+tileH(m.icon)+'<span class="bm"><span class="bt"><span class="nm">'+esc(o.name)+'</span><span class="n">'+eur(o.v)+'</span></span>'+
      '<span class="track"><i style="width:'+Math.max(1,Math.round(o.v/mx*100))+'%;background:'+col+'"></i></span>'+
-     '<span class="bs"><span>'+o.n+'×</span><span>'+Math.round(o.v/g.tot*100)+' % z celku</span></span></span></button>';
+     '<span class="bs"><span>'+o.n+'×</span><span>'+Math.round(o.v/g.tot*100)+' % z celku</span></span></span><span class="bchev" aria-hidden="true">'+ic('chev')+'</span></button>'+(open?bpanel(type,by,o):'')+'</div>';
   }).join('');
+}
+/* rozbalené záznamy pod riadkom rozpisu (zostane sa v Grafoch) */
+function bpanel(type,by,o){
+  var nm=o.name.toLowerCase();
+  var a=sortRecs(S.recs).filter(function(r){
+    if(r.type!==type||!inPeriod(r)||!visible(r))return false;
+    return by==='cat'?r.cat.toLowerCase()===nm:(base(r.desc)||r.cat).toLowerCase()===nm});
+  return '<div class="bpanel"><div class="tbl">'+a.slice(0,5).map(txRow).join('')+'</div><div class="bacts">'+
+   (by==='cat'&&type==='Výdavok'?'<button class="btn ghost sm" data-a="bchart" data-v="'+esc(o.name)+'">Zobraziť v grafe po mesiacoch</button>':'')+
+   '<button class="btn ghost sm" data-a="'+(by==='cat'?'fcat':'fitem')+'" data-v="'+esc(o.name)+'" data-t="'+type+'" data-b="stats">'+(a.length>5?'Všetky záznamy ('+a.length+')':'Otvoriť v Záznamoch')+ic('chev')+'</button></div></div>';
 }
 
 /* ---- Hero karta ---- */
@@ -603,7 +613,7 @@ var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeou
 function renderList(){
   var f=S.flt,cats=S.cats.filter(function(c){return !f.type||c.type===f.type});
   var nact=(f.type?1:0)+(f.cat?1:0)+(S.mode!=='month'?1:0);
-  $('#app').innerHTML='<div class="head"><h1>Záznamy</h1>'+(S.mode==='all'?'':pnav())+'</div>'+
+  $('#app').innerHTML=(S.from==='stats'?'<button class="btn ghost sm back" data-a="tab" data-v="stats">'+ic('chev')+'Späť na Grafy</button>':'')+'<div class="head"><h1>Záznamy</h1>'+(S.mode==='all'?'':pnav())+'</div>'+
    '<div class="fbar"><div class="sbox">'+ic('search')+'<input class="inp" data-f="q" placeholder="Hľadať položku" aria-label="Hľadať položku" value="'+esc(f.q)+'"></div>'+
    '<button type="button" class="ibtn bd fbtn'+(S.fopen||nact?' on':'')+'" data-a="ftoggle" aria-expanded="'+(S.fopen?'true':'false')+'" aria-label="Filtre'+(nact?' (aktívne: '+nact+')':'')+'">'+ic('filter')+(nact?'<i class="fcnt">'+nact+'</i>':'')+'</button></div>'+
    '<div class="fpanel'+(S.fopen?' open':'')+'">'+
@@ -885,15 +895,17 @@ function recatLocal(type,from,to){
 /* ====================== akcie (delegované udalosti) ====================== */
 var ACT={
   add:function(){openAdd()},
-  tab:function(el){S.anim=true;S.tab=el.getAttribute('data-v');if(S.tab==='dash'&&S.mode!=='month')S.mode='month';S.limit=100;render();window.scrollTo(0,0)},
+  tab:function(el){S.from='';S.anim=true;S.tab=el.getAttribute('data-v');if(S.tab==='dash'&&S.mode!=='month')S.mode='month';S.limit=100;render();window.scrollTo(0,0)},
   pmode:function(el){S.anim=true;S.mode=el.getAttribute('data-v');S.limit=100;render()},
   pshift:function(el){S.anim=true;shift(+el.getAttribute('data-v'));S.limit=100;render()},
-  bd:function(el){S.bd[el.getAttribute('data-k')]=el.getAttribute('data-v');renderDash()},
+  bd:function(el){S.bd[el.getAttribute('data-k')]=el.getAttribute('data-v');S.bdOpen='';var y=window.scrollY;if(S.tab==='stats')renderStats();else renderDash();window.scrollTo(0,y)},
   tbl:function(){S.tbl=!S.tbl;renderStats()},
   edit:function(el){openEdit(el.getAttribute('data-v'))},
   del:function(el){askDelete(el.getAttribute('data-v'))},
-  fitem:function(el){S.flt={q:el.getAttribute('data-v'),type:el.getAttribute('data-t'),cat:''};S.tab='list';S.limit=100;render();window.scrollTo(0,0)},
-  fcat:function(el){S.flt={q:'',type:el.getAttribute('data-t'),cat:el.getAttribute('data-v')};S.tab='list';S.limit=100;render();window.scrollTo(0,0)},
+  bopen:function(el){var k=el.getAttribute('data-k');S.bdOpen=S.bdOpen===k?'':k;var y=window.scrollY;renderStats();window.scrollTo(0,y)},
+  bchart:function(el){S.chartCat=el.getAttribute('data-v');renderStats();window.scrollTo({top:0,behavior:'smooth'})},
+  fitem:function(el){S.from=el.getAttribute('data-b')||'';S.flt={q:el.getAttribute('data-v'),type:el.getAttribute('data-t'),cat:''};S.tab='list';S.limit=100;render();window.scrollTo(0,0)},
+  fcat:function(el){S.from=el.getAttribute('data-b')||'';S.flt={q:'',type:el.getAttribute('data-t'),cat:el.getAttribute('data-v')};S.tab='list';S.limit=100;render();window.scrollTo(0,0)},
   ftype:function(el){S.flt.type=el.getAttribute('data-v');S.flt.cat='';S.limit=100;renderList()},
   ftoggle:function(el){S.fopen=!S.fopen;var p=$('.fpanel');if(p)p.classList.toggle('open',S.fopen);el.classList.toggle('on',S.fopen);el.setAttribute('aria-expanded',S.fopen?'true':'false')},
   clr:function(){S.flt={q:'',type:'',cat:''};renderList()},
