@@ -688,6 +688,26 @@ button.done,button.done:disabled{background:var(--inc)!important;opacity:1!impor
 .ysum b{color:var(--ink);font-weight:800}
 .ysum i{font-style:normal;color:var(--ink);font-weight:700}
 .brow .bt .nm{white-space:normal;line-height:1.25}
+
+/* animácie v3 */
+@keyframes vgrow{from{transform:scaleY(0)}to{transform:none}}
+#yr.grow svg path{transform-box:fill-box;transform-origin:50% 100%;animation:vgrow .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--k,0)*45ms + 60ms)}
+@keyframes slidel{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes slider{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@keyframes tabin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#app.slidel{animation:slidel .28s cubic-bezier(.2,.8,.2,1)}
+#app.slider{animation:slider .28s cubic-bezier(.2,.8,.2,1)}
+#app.tabin{animation:tabin .26s ease-out}
+@keyframes rowin{from{opacity:0;transform:translateY(-10px);max-height:0}to{opacity:1;transform:none;max-height:140px}}
+.tx.flash{animation:rowin .36s cubic-bezier(.2,.8,.2,1),flashrow 1.5s ease-out}
+.tx{-webkit-touch-callout:none}
+@media (hover:none){.tx{-webkit-user-select:none;user-select:none}}
+.menu{display:flex;flex-direction:column;gap:6px}
+.menu .mi{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 16px;border:0;border-radius:16px;background:var(--paper-2);color:var(--ink);font:inherit;font-weight:600;font-size:15px;text-align:left;cursor:pointer}
+.menu .mi .ic{width:20px;height:20px;flex:none}
+.menu .mi.dng{color:var(--exp)}
+.qsub .btn.ghost{width:100%;margin-top:10px}
+@media (prefers-reduced-motion:reduce){#yr.grow svg path,#app.slidel,#app.slider,#app.tabin,.tx.flash{animation:none!important}}
 </style>
 </head>
 <body>
