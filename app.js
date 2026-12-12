@@ -545,7 +545,7 @@ function heroSec(c){
   var empty=any?'':'<div class="flow-leg"><span>Zatiaľ bez záznamov v tomto období</span></div>';
   /* prstenec: koľko z príjmov je odložené (zelená) a minuté (oranžová) */
   var R=46,C=2*Math.PI*R,sp=cur.inc>0?Math.min(1,cur.exp/cur.inc):(cur.exp>0?1:0),dash=(C*sp).toFixed(1);
-  return '<section class="hero hv1">'+heroTop(c)+'<div class="h1row"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="rt" cx="60" cy="60" r="'+R+'"'+(cur.inc>0?'':' style="stroke:var(--paper-2)"')+'/><circle class="rx" cx="60" cy="60" r="'+R+'" stroke-dasharray="'+dash+' '+C.toFixed(1)+'" style="--dash:'+dash+'" transform="rotate(-90 60 60)"/></svg><div class="rmi"><b class="n">'+(rate==null?'–':rate+' %')+'</b><span>odložené</span></div></div>'+
+  return '<section class="hero hv1">'+heroTop(c)+'<div class="h1row"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="rt" cx="60" cy="60" r="'+R+'" transform="rotate(-90 60 60)" style="--c:'+C.toFixed(1)+(cur.inc>0?'':';stroke:var(--paper-2)')+'"/><circle class="rx" cx="60" cy="60" r="'+R+'" stroke-dasharray="'+dash+' '+C.toFixed(1)+'" style="--dash:'+dash+';--c:'+C.toFixed(1)+'" transform="rotate(-90 60 60)"/></svg><div class="rc"><b class="n">'+(rate==null?'–':rate+' %')+'</b><span>odložené</span></div></div>'+
    '<div class="h1side"><div class="h1l">Bilancia</div>'+num+'<div class="h1rows"><div><i class="sw inc"></i>Príjmy<b class="n"'+cu('hi',cur.inc)+'>'+eur(cur.inc)+'</b></div><div><i class="sw exp"></i>Výdavky<b class="n"'+cu('he',cur.exp)+'>'+eur(cur.exp)+'</b></div></div></div></div>'+(dEx?'<div class="h1d">Výdavky: '+dEx+'</div>':'')+empty+'</section>';
 }
 function renderDash(){
