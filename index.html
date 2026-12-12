@@ -653,6 +653,11 @@ button.done,button.done:disabled{background:var(--inc)!important;opacity:1!impor
 .h1rows div{display:flex;align-items:center;font-size:13px;color:var(--ink-2);font-weight:600}
 .h1rows b{margin-left:auto;color:var(--ink);font-size:15px;font-weight:800}
 .h1d{margin-top:12px;font-size:13px;color:var(--ink-2)}
+
+.synctag{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);z-index:61;display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--paper);border-radius:999px;padding:7px 14px 7px 11px;font-size:13px;font-weight:700;box-shadow:0 10px 24px -8px rgba(0,0,0,.4);pointer-events:none;animation:fadein .2s ease both}
+.synctag[hidden]{display:none}
+.synctag .ic{width:16px;height:16px;animation:spin .9s linear infinite}
+@keyframes fadein{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}
 </style>
 </head>
 <body>
