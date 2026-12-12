@@ -813,7 +813,7 @@ function qSave(t,list){
     var src=S.qd[k]||(hasMyQuick(k)?qList(k):[]);
     src.forEach(function(x){var nm=cap(x.name);if(nm)items.push({type:k,name:nm,cat:x.cat||'',amt:x.amt})})});
   render();
-  return run('saveQuick',{items:items}).then(function(res){S.quick=res||{};S.qd={};render()}).catch(function(er){S.qd={};render();toast('Uloženie sa nepodarilo. '+errMsg(er),{err:1})});
+  return run('saveQuick',{items:items}).then(function(res){S.quick=res||{};S.qd={};render();mountPanel()}).catch(function(er){S.qd={};render();toast('Uloženie sa nepodarilo. '+errMsg(er),{err:1})});
 }
 function gotoQuick(type){
   var x=$('#layer .ov [data-x]');if(x)x.click();
