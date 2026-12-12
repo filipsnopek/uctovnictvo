@@ -563,8 +563,48 @@ function yearData(){
 function niceStep(x){var p=Math.pow(10,Math.floor(Math.log10(x||1))),n=x/p;return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p}
 function barPath(x,y,w,h,r){if(h<=0)return '';r=Math.min(r,h,w/2);return 'M'+x+','+(y+h)+'V'+(y+r)+'Q'+x+','+y+' '+(x+r)+','+y+'H'+(x+w-r)+'Q'+(x+w)+','+y+' '+(x+w)+','+(y+r)+'V'+(y+h)+'Z'}
 function short(v){return v>=1000?(Math.round(v/100)/10).toString().replace('.',',')+' tis.':String(Math.round(v))}
+function drawMonth(el){
+  var y=S.y,mi=S.m-1,nd=new Date(y,mi+1,0).getDate(),one=!!S.chartCat,pre=y+'-'+(mi<9?'0':'')+(mi+1)+'-';
+  var d=[];for(var i=0;i<nd;i++)d.push({inc:0,exp:0});
+  S.recs.forEach(function(r){
+    if(r.date.slice(0,7)!==pre.slice(0,7)||!visible(r))return;
+    if(S.chartCat&&(r.type!=='Výdavok'||r.cat!==S.chartCat))return;
+    var k=+r.date.slice(8,10)-1;if(r.type==='Príjem')d[k].inc+=r.amt;else d[k].exp+=r.amt});
+  var W=el.clientWidth||320,H=170,pl=42,pr=2,pt=8,pb=26,iw=W-pl-pr,ih=H-pt-pb;
+  var mx=Math.max.apply(null,d.map(function(x){return Math.max(x.inc,x.exp)}).concat([1]));
+  var step=niceStep(mx/3),top=Math.ceil(mx/step)*step,gw=iw/nd,bw=Math.max(2,gw*(one?.62:.38));
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+(one?'Výdavky v kategórii '+esc(S.chartCat)+' po dňoch':'Príjmy a výdavky po dňoch')+'">';
+  for(var v=0;v<=top+1e-9;v+=step){var yy=pt+ih-v/top*ih;
+    s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+yy+'" y2="'+yy+'" stroke="var(--line)"/><text x="'+(pl-8)+'" y="'+(yy+4)+'" text-anchor="end" font-size="12" fill="var(--ink-3)">'+short(v)+'</text>'}
+  for(var i=0;i<nd;i++){
+    var cx=pl+gw*i+gw/2,hi=d[i].inc/top*ih,he=d[i].exp/top*ih;
+    if(one)s+='<path d="'+barPath(cx-bw/2,pt+ih-he,bw,he,2)+'" fill="var(--exp)"/>';
+    else s+='<path d="'+barPath(cx-bw-.5,pt+ih-hi,bw,hi,2)+'" fill="var(--inc)"/><path d="'+barPath(cx+.5,pt+ih-he,bw,he,2)+'" fill="var(--exp)"/>';
+    if((i+1)%5===0||i===0)s+='<text x="'+cx+'" y="'+(H-8)+'" text-anchor="middle" font-size="12" fill="var(--ink-2)">'+(i+1)+'.</text>';
+    s+='<rect data-i="'+i+'" x="'+(pl+gw*i)+'" y="0" width="'+gw+'" height="'+H+'" fill="transparent"/>';
+  }
+  el.innerHTML=s+'</svg>';
+  var tip=document.createElement('div');tip.className='tip';tip.style.display='none';el.appendChild(tip);
+  function show(i,ev){
+    var x0=d[i],b=x0.inc-x0.exp;
+    tip.innerHTML='<b>'+(i+1)+'. '+MONTHS[mi]+'</b>'+(one?'':'<div><span>Príjmy</span><span class="n">'+eur(x0.inc)+'</span></div>')+'<div><span>Výdavky</span><span class="n">'+eur(x0.exp)+'</span></div>'+(one?'':'<div><span>Bilancia</span><span class="n">'+(b<0?'−':'+')+eur(b)+'</span></div>');
+    tip.style.display='block';var r=el.getBoundingClientRect(),x=ev.clientX-r.left+14;
+    if(x+tip.offsetWidth>W)x=ev.clientX-r.left-tip.offsetWidth-14;
+    tip.style.left=Math.max(0,x)+'px';tip.style.top='6px';
+  }
+  $$('rect[data-i]',el).forEach(function(r){
+    var i=+r.getAttribute('data-i');
+    r.addEventListener('pointermove',function(e){show(i,e)});
+    r.addEventListener('pointerdown',function(e){show(i,e)});
+    r.addEventListener('pointerleave',function(e){tip.style.display='none'});
+  });
+  var tot={inc:0,exp:0};d.forEach(function(x){tot.inc+=x.inc;tot.exp+=x.exp});
+  var ys=$('#ysum');if(ys)ys.innerHTML=(one?'':'<span>Príjmy <i class="n">'+eur(tot.inc)+'</i></span>')+'<span>Výdavky <i class="n">'+eur(tot.exp)+'</i></span>'+(one?'':'<span>Bilancia <i class="n">'+(tot.inc-tot.exp<0?'−':'+')+eur(tot.inc-tot.exp)+'</i></span>');
+  $('#ytbl').innerHTML=S.tbl?'<table class="t"><tr><th>Deň</th>'+(one?'':'<th>Príjmy</th>')+'<th>Výdavky</th></tr>'+d.map(function(x,i){return x.inc+x.exp>0?'<tr><td>'+(i+1)+'. '+MONTHS[mi]+'</td>'+(one?'':'<td class="n">'+eur(x.inc)+'</td>')+'<td class="n">'+eur(x.exp)+'</td></tr>':''}).join('')+'</table>':'';
+}
 function drawYear(){
-  var el=$('#yr');if(!el)return;var data=yearData(),one=!!S.chartCat;
+  var el=$('#yr');if(!el)return;
+  if(S.mode==='month')return drawMonth(el);var data=yearData(),one=!!S.chartCat;
   var first=-1,last=-1;data.forEach(function(d,i){if(d.inc+d.exp>0){if(first<0)first=i;last=i}});
   if(first<0){first=0;last=11}
   if(S.y===+S.today.slice(0,4))last=Math.max(last,+S.today.slice(5,7)-1);
