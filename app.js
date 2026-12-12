@@ -440,7 +440,7 @@ function dayLabel(d){
 function txRow(r){
   var m=catMeta(r.type,r.cat),inc=r.type==='Príjem',name=r.desc||r.cat;
   return '<div class="tx'+(S.flashId===r.id?' flash':'')+'" role="button" tabindex="0" data-a="edit" data-v="'+esc(r.id)+'" aria-label="Upraviť: '+esc(name)+'">'+
-   ''+tileH(m.icon)+'<span class="tx-m">'+esc(name)+(r.note?'<span class="nt" title="'+esc(r.note)+'"> · '+esc(r.note)+'</span>':'')+'</span><span class="tx-s">'+(r.note?'<span class="sn" style="display:block">'+esc(r.note)+'</span>':'')+'<span class="sc" style="display:block">'+esc(r.cat)+'</span></span>'+
+   ''+tileH(m.icon)+'<span class="tx-m">'+esc(name)+(r.note?'<span class="nt" title="'+esc(r.note)+'"> · '+esc(r.note)+'</span>':'')+'</span><span class="tx-s">'+(r.note?'<span class="sn" style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal">'+esc(r.note)+'</span>':'')+'<span class="sc" style="display:block">'+esc(r.cat)+'</span></span>'+
    '<span class="tx-c"><span class="pill">'+esc(r.cat)+'</span></span>'+
    '<span class="tx-a n'+(inc?' in':'')+'">'+(inc?'+':'−')+eur(r.amt)+'</span>'+
    '<span class="tx-act"><button class="ibtn sm" data-a="edit" data-v="'+esc(r.id)+'" aria-label="Upraviť">'+ic('edit')+'</button><button class="ibtn sm" data-a="del" data-v="'+esc(r.id)+'" aria-label="Zmazať">'+ic('trash')+'</button></span>'+
