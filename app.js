@@ -97,7 +97,7 @@ function nextN(){return S.recs.reduce(function(m,r){return Math.max(m,r.n||0)},0
 function addDays(s,n){var p=s.split('-'),d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+n));return d.toISOString().slice(0,10)}
 var mql=window.matchMedia('(min-width:1000px)');var isDesk=function(){return mql.matches};
 
-var P={home:'M3 11l9-8 9 8M5 9.5V20h14V9.5M10 20v-6h4v6',plus:'M12 5v14M5 12h14',chart:'M5 20v-8M12 20V5M19 20v-12',list:'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01',
+var P={copy:'M9 9h10v10H9zM5 15V5h10',home:'M3 11l9-8 9 8M5 9.5V20h14V9.5M10 20v-6h4v6',plus:'M12 5v14M5 12h14',chart:'M5 20v-8M12 20V5M19 20v-12',list:'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01',
  gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
  chev:'M9 6l6 6-6 6',filter:'M3 5h18l-7 8v6l-4-2v-4L3 5z',grip:'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',bolt:'M13 2L4 14h7l-1 8 9-12h-7l1-8z',
  eyeoff:'M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A9.8 9.8 0 0 1 12 5c5 0 8.5 4 9.5 7a13 13 0 0 1-2.6 3.8M6.1 6.1A13 13 0 0 0 2.5 12c1 3 4.5 7 9.5 7a9.6 9.6 0 0 0 4.1-.9',
@@ -269,7 +269,7 @@ function renderStats(){
    (one?'<button class="lnk act cfil" data-a="cclear">'+esc(S.chartCat)+ic('close')+'</button>':'<div class="legend"><span><i class="sw inc"></i>Príjmy</span><span><i class="sw exp"></i>Výdavky</span></div>')+
    '<div id="yr"></div><div id="ysum" class="ysum"></div><div id="ytbl"></div></section>'+
    (big.length?'<section class="sec"><div class="sec-h"><h2>Najväčšie výdavky</h2></div><div class="tbl">'+big.map(txRow).join('')+'</div></section>':'');
-  drawYear();
+  S.chartGrow=S.chartGrow||!!S.anim;drawYear();
 }
 
 /* ====================== dialógy a toast ====================== */
@@ -279,7 +279,7 @@ function openModal(title,build,o){
   $('#layer').appendChild(el);document.body.style.overflow='hidden';
   var prev=document.activeElement;
   function close(){if(!el.parentNode)return;el.remove();if(o.onClose)o.onClose();if(!$('#layer .ov'))document.body.style.overflow='';if(prev&&prev.focus&&document.contains(prev))try{prev.focus()}catch(e){}}
-  el.addEventListener('mousedown',function(e){if(e.target===el)close()});
+  var t0=Date.now();el.addEventListener('mousedown',function(e){if(o.guard&&Date.now()-t0<o.guard)return;if(e.target===el)close()});
   $('[data-x]',el).onclick=close;
   build($('.mb',el),close);
   var f=$('input:not([type=checkbox]),button.btn',$('.mb',el));if(f&&!o.small&&isDesk())f.focus();
@@ -420,6 +420,7 @@ function openEdit(id){
   var rec=S.recs.filter(function(r){return r.id===id})[0];if(!rec)return;
   openModal('Upraviť záznam',function(root,close){
     mountForm(root,{rec:rec,onDone:function(){close();render()},onDelete:function(){askDelete(id,close)}});
+    var dq=document.createElement('button');dq.type='button';dq.className='btn ghost';dq.innerHTML=ic('copy')+'Duplikovať s dnešným dátumom';dq.onclick=function(){dupNow(id,close)};var qs=$('.qsub',root);if(qs)qs.insertBefore(dq,qs.querySelector('[data-r="del"]'));
   });
 }
 function askDelete(id,after){
@@ -428,12 +429,39 @@ function askDelete(id,after){
     if(!ok)return;deleteNow(id,after);
   });
 }
+function collapseRows(id,cb){
+  var rows=$$('#app .tx').filter(function(r){return r.getAttribute('data-v')===id});
+  if(!rows.length||reduced()||!rows[0].animate){cb();return}
+  var n=rows.length;
+  rows.forEach(function(r){
+    var h=r.offsetHeight;r.style.overflow='hidden';
+    r.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0,paddingTop:'0px',paddingBottom:'0px'}],{duration:230,easing:'ease-in'}).onfinish=function(){if(--n===0)cb()}});
+}
+function dupNow(id,after){
+  var rec=S.recs.filter(function(r){return r.id===id})[0];if(!rec)return;
+  if(after)after();
+  var d={id:uid(),date:S.today,type:rec.type,cat:rec.cat,desc:rec.desc,amt:rec.amt,note:rec.note||'',n:nextN()};
+  S.recs.push(d);S.flashId=d.id;buildIdx();buzz(14);render();setTimeout(function(){S.flashId=null},1900);
+  run('addRecord',d).catch(function(er){S.recs=S.recs.filter(function(r){return r.id!==d.id});buildIdx();render();toast('Duplikovanie sa nepodarilo. '+errMsg(er),{err:1})});
+  toast('Duplikované s dnešným dátumom',{undo:function(){removeLocal(d.id);run('deleteRecord',d.id).catch(function(er){toast(errMsg(er),{err:1})})}});
+}
+function rowMenu(id){
+  var rec=S.recs.filter(function(r){return r.id===id})[0];if(!rec)return;
+  openModal(rec.desc||rec.cat,function(root,close){
+    root.innerHTML='<div class="menu">'+
+     '<button class="mi" data-k="e">'+ic('edit')+'Upraviť</button>'+
+     '<button class="mi" data-k="d">'+ic('copy')+'Duplikovať s dnešným dátumom</button>'+
+     '<button class="mi dng" data-k="x">'+ic('trash')+'Zmazať</button></div>';
+    root.addEventListener('click',function(e){var b=e.target.closest('[data-k]');if(!b)return;var k=b.getAttribute('data-k');
+      if(k==='e'){close();openEdit(id)}else if(k==='d'){dupNow(id,close)}else{close();askDelete(id)}});
+  },{small:true,guard:800});
+}
 function deleteNow(id,after){
   var rec=S.recs.filter(function(r){return r.id===id})[0];if(!rec)return;
   if(after)after();buzz(18);
-  var d=Object.assign({},rec);removeLocal(id);
+  var d=Object.assign({},rec);collapseRows(id,function(){removeLocal(id)});
   run('deleteRecord',id).catch(function(er){S.recs.push(d);buildIdx();render();toast('Zmazanie zlyhalo. '+errMsg(er),{err:1})});
-  toast('Záznam zmazaný',{undo:function(){S.recs.push(d);buildIdx();render();run('addRecord',d).catch(function(er){toast(errMsg(er),{err:1})})}});
+  toast('Záznam zmazaný',{undo:function(){S.recs.push(d);S.flashId=d.id;setTimeout(function(){S.flashId=null},1900);buildIdx();render();run('addRecord',d).catch(function(er){toast(errMsg(er),{err:1})})}});
 }
 
 /* ====================== spoločné komponenty ====================== */
@@ -451,7 +479,7 @@ function txRow(r){
    ''+tileH(m.icon)+'<span class="tx-m">'+esc(name)+(r.note?'<span class="nt" title="'+esc(r.note)+'"> · '+esc(r.note)+'</span>':'')+'</span><span class="tx-s">'+(r.note?'<span class="sn" style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal">'+esc(r.note)+'</span>':'')+'<span class="sc" style="display:block">'+esc(r.cat)+'</span></span>'+
    '<span class="tx-c"><span class="pill">'+esc(r.cat)+'</span></span>'+
    '<span class="tx-a n'+(inc?' in':'')+'">'+(inc?'+':'−')+eur(r.amt)+'</span>'+
-   '<span class="tx-act"><button class="ibtn sm" data-a="edit" data-v="'+esc(r.id)+'" aria-label="Upraviť">'+ic('edit')+'</button><button class="ibtn sm" data-a="del" data-v="'+esc(r.id)+'" aria-label="Zmazať">'+ic('trash')+'</button></span>'+
+   '<span class="tx-act"><button class="ibtn sm" data-a="dup" data-v="'+esc(r.id)+'" aria-label="Duplikovať" title="Duplikovať">'+ic('copy')+'</button><button class="ibtn sm" data-a="edit" data-v="'+esc(r.id)+'" aria-label="Upraviť">'+ic('edit')+'</button><button class="ibtn sm" data-a="del" data-v="'+esc(r.id)+'" aria-label="Zmazať">'+ic('trash')+'</button></span>'+
    '<i class="swr" aria-hidden="true">'+ic('edit')+'</i><i class="swl" aria-hidden="true">'+ic('trash')+'</i></div>';
 }
 
@@ -464,11 +492,12 @@ function renderNav(){
 }
 function render(){
   if(!S.loaded)return;
-  var ap=$('#app');if(S.anim){ap.classList.add('fresh');clearTimeout(S.animT);S.animT=setTimeout(function(){ap.classList.remove('fresh')},1500)}
+  var ap=$('#app');if(S.anim){ap.classList.remove('slidel','slider','tabin');void ap.offsetWidth;ap.classList.add('fresh',S.slide>0?'slidel':S.slide<0?'slider':'tabin');S.cuGo=true;clearTimeout(S.animT);S.animT=setTimeout(function(){ap.classList.remove('fresh','slidel','slider','tabin')},1500)}
+  S.slide=0;
   renderNav();
   (S.tab==='list'?renderList:S.tab==='rec'?renderRec:S.tab==='cat'?renderCats:S.tab==='set'?renderSettings:S.tab==='stats'?renderStats:renderDash)();
   if(S.tab==='rec'||S.tab==='cat')$('#app').insertAdjacentHTML('afterbegin','<button class="btn ghost sm back" data-a="tab" data-v="set">'+ic('left')+'Nastavenia</button>');
-  S.anim=false;
+  S.anim=false;runCu();
   if(isDesk()&&!$('#qaf .qf'))mountPanel();
 }
 mql.addEventListener&&mql.addEventListener('change',function(){if(S.loaded){mountPanel();render()}});
@@ -488,7 +517,7 @@ function breakdown(){
   var head='<div class="sec-h"><h2>'+(exp?'Výdavky':'Príjmy')+' podľa kategórií</h2><div class="seg sm" role="group" aria-label="Typ">'+[['Výdavok','Výdavky'],['Príjem','Príjmy']].map(function(x){return '<button data-a="bd" data-k="type" data-v="'+x[0]+'" class="'+(type===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div></div>';
   if(!g.arr.length)return head+emptyState({sm:1,title:'Bez záznamov',text:'V tomto období nie sú žiadne '+(exp?'výdavky':'príjmy')+'.'});
   var all=!!S.bdAll,arr=all?g.arr:g.arr.slice(0,6),max=arr[0].v,col=exp?'var(--exp)':'var(--inc)';
-  return head+'<div class="btot"><b class="n">'+eur(g.tot)+'</b><span>spolu v období</span></div>'+arr.map(function(o,ix){
+  return head+'<div class="btot"><b class="n"'+cu('bt'+type,g.tot)+'>'+eur(g.tot)+'</b><span>spolu v období</span></div>'+arr.map(function(o,ix){
     var m=catMeta(type,o.name),key=type+'|cat|'+o.name.toLowerCase(),open=S.bdOpen===key;
     return '<div class="bwrap'+(open?' open':'')+'"><button class="brow" style="--i:'+ix+'" data-a="bopen" data-v="'+esc(o.name)+'" data-k="'+esc(key)+'" aria-expanded="'+(open?'true':'false')+'">'+tileH(m.icon)+'<span class="bm"><span class="bt"><span class="nm">'+esc(o.name)+'</span><span class="n">'+eur(o.v)+'</span></span>'+
      '<span class="track"><i style="width:'+Math.max(1,Math.round(o.v/max*100))+'%;background:'+col+'"></i></span></span><span class="bpct n">'+Math.round(o.v/g.tot*100)+' %</span><span class="bchev" aria-hidden="true">'+ic('chev')+'</span></button>'+(open?bpanel(type,by,o):'')+'</div>';
@@ -512,12 +541,12 @@ function heroTop(c){
 }
 function heroSec(c){
   var cur=c.cur,bal=c.bal,any=c.any,rate=c.rate,dEx=c.dEx;
-  var num='<div class="hero-num n" id="hnum">'+(any?(bal<0?'−':'+'):'')+eur(bal)+'</div>';
+  var num='<div class="hero-num n" id="hnum"'+cu('hb',Math.abs(bal),any?(bal<0?'−':'+'):'')+'>'+(any?(bal<0?'−':'+'):'')+eur(bal)+'</div>';
   var empty=any?'':'<div class="flow-leg"><span>Zatiaľ bez záznamov v tomto období</span></div>';
   /* prstenec: koľko z príjmov je odložené (zelená) a minuté (oranžová) */
   var R=46,C=2*Math.PI*R,sp=cur.inc>0?Math.min(1,cur.exp/cur.inc):(cur.exp>0?1:0),dash=(C*sp).toFixed(1);
   return '<section class="hero hv1">'+heroTop(c)+'<div class="h1row"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="rt" cx="60" cy="60" r="'+R+'"'+(cur.inc>0?'':' style="stroke:var(--paper-2)"')+'/><circle class="rx" cx="60" cy="60" r="'+R+'" stroke-dasharray="'+dash+' '+C.toFixed(1)+'" style="--dash:'+dash+'" transform="rotate(-90 60 60)"/></svg><div class="rc"><b class="n">'+(rate==null?'–':rate+' %')+'</b><span>odložené</span></div></div>'+
-   '<div class="h1side"><div class="h1l">Bilancia</div>'+num+'<div class="h1rows"><div><i class="sw inc"></i>Príjmy<b class="n">'+eur(cur.inc)+'</b></div><div><i class="sw exp"></i>Výdavky<b class="n">'+eur(cur.exp)+'</b></div></div></div></div>'+(dEx?'<div class="h1d">Výdavky: '+dEx+'</div>':'')+empty+'</section>';
+   '<div class="h1side"><div class="h1l">Bilancia</div>'+num+'<div class="h1rows"><div><i class="sw inc"></i>Príjmy<b class="n"'+cu('hi',cur.inc)+'>'+eur(cur.inc)+'</b></div><div><i class="sw exp"></i>Výdavky<b class="n"'+cu('he',cur.exp)+'>'+eur(cur.exp)+'</b></div></div></div></div>'+(dEx?'<div class="h1d">Výdavky: '+dEx+'</div>':'')+empty+'</section>';
 }
 function renderDash(){
   var cur=sums(inPeriod),bal=cur.inc-cur.exp,any=S.recs.some(inPeriod);
@@ -535,12 +564,24 @@ function renderDash(){
 
    recentSec()+
    '<section class="sec topc">'+topCats()+'</section>';
-  if(S.anim&&any)animNum($('#hnum'),function(v){return (bal<0?'−':'+')+eur(v)},bal);
 }
-function animNum(el,fmt,val){
-  if(!el||!window.requestAnimationFrame||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches))return;
-  var t0=performance.now(),D=700;
-  (function f(t){var k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=fmt(val*e);if(k<1)requestAnimationFrame(f)})(t0);
+function reduced(){return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)}
+function animNum(el,fmt,val,from){
+  if(!el||!window.requestAnimationFrame||reduced())return;
+  from=from||0;var t0=performance.now(),D=650;
+  (function f(t){var k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=fmt(from+(val-from)*e);if(k<1)requestAnimationFrame(f)})(t0);
+}
+/* čísla s data-cu sa pri zmene obdobia plynulo prepočítajú z predošlej hodnoty */
+function cu(key,val,sg){return ' data-cu="'+key+'" data-cv="'+val+'" data-cs="'+(sg||'')+'"'}
+function runCu(){
+  S.cu=S.cu||{};
+  $$('[data-cu]').forEach(function(el){
+    var k=el.getAttribute('data-cu'),v=+el.getAttribute('data-cv'),sg=el.getAttribute('data-cs'),p=S.cu[k];
+    S.cu[k]=v;
+    if(!S.cuGo||p===v)return;
+    animNum(el,function(x){return sg+eur(Math.abs(x))},v,p==null?0:p);
+  });
+  S.cuGo=false;
 }
 function recentSec(){
   var a=sortRecs(S.recs).filter(function(r){return inPeriod(r)&&visible(r)}).slice(0,5);
@@ -578,8 +619,8 @@ function drawMonth(el){
     s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+yy+'" y2="'+yy+'" stroke="var(--line)"/><text x="'+(pl-8)+'" y="'+(yy+4)+'" text-anchor="end" font-size="12" fill="var(--ink-3)">'+short(v)+'</text>'}
   for(var i=0;i<nd;i++){
     var cx=pl+gw*i+gw/2,hi=d[i].inc/top*ih,he=d[i].exp/top*ih;
-    if(one)s+='<path d="'+barPath(cx-bw/2,pt+ih-he,bw,he,2)+'" fill="var(--exp)"/>';
-    else s+='<path d="'+barPath(cx-bw-.5,pt+ih-hi,bw,hi,2)+'" fill="var(--inc)"/><path d="'+barPath(cx+.5,pt+ih-he,bw,he,2)+'" fill="var(--exp)"/>';
+    if(one)s+='<path style="--k:'+i+'" d="'+barPath(cx-bw/2,pt+ih-he,bw,he,2)+'" fill="var(--exp)"/>';
+    else s+='<path style="--k:'+i+'" d="'+barPath(cx-bw-.5,pt+ih-hi,bw,hi,2)+'" fill="var(--inc)"/><path style="--k:'+i+'" d="'+barPath(cx+.5,pt+ih-he,bw,he,2)+'" fill="var(--exp)"/>';
     if((i+1)%5===0||i===0)s+='<text x="'+cx+'" y="'+(H-8)+'" text-anchor="middle" font-size="12" fill="var(--ink-2)">'+(i+1)+'.</text>';
     s+='<rect data-i="'+i+'" x="'+(pl+gw*i)+'" y="0" width="'+gw+'" height="'+H+'" fill="transparent"/>';
   }
@@ -604,6 +645,7 @@ function drawMonth(el){
 }
 function drawYear(){
   var el=$('#yr');if(!el)return;
+  el.classList.toggle('grow',!!S.chartGrow);S.chartGrow=false;
   if(S.mode==='month')return drawMonth(el);var data=yearData(),one=!!S.chartCat;
   var first=-1,last=-1;data.forEach(function(d,i){if(d.inc+d.exp>0){if(first<0)first=i;last=i}});
   if(first<0){first=0;last=11}
@@ -620,8 +662,8 @@ function drawYear(){
     var d=data[i],k=i-first,cx=pl+gw*k+gw/2,sel=S.mode==='month'&&S.m===i+1;
     if(sel)s+='<rect x="'+(pl+gw*k+1)+'" y="'+pt+'" width="'+(gw-2)+'" height="'+ih+'" rx="8" fill="var(--paper-2)"/>';
     var hi=d.inc/top*ih,he=d.exp/top*ih;
-    if(one)s+='<path d="'+barPath(cx-bw/2,pt+ih-he,bw,he,4)+'" fill="var(--exp)"/>';
-    else s+='<path d="'+barPath(cx-bw-1,pt+ih-hi,bw,hi,4)+'" fill="var(--inc)"/><path d="'+barPath(cx+1,pt+ih-he,bw,he,4)+'" fill="var(--exp)"/>';
+    if(one)s+='<path style="--k:'+k+'" d="'+barPath(cx-bw/2,pt+ih-he,bw,he,4)+'" fill="var(--exp)"/>';
+    else s+='<path style="--k:'+k+'" d="'+barPath(cx-bw-1,pt+ih-hi,bw,hi,4)+'" fill="var(--inc)"/><path style="--k:'+k+'" d="'+barPath(cx+1,pt+ih-he,bw,he,4)+'" fill="var(--exp)"/>';
     s+='<text x="'+cx+'" y="'+(H-8)+'" text-anchor="middle" font-size="12" fill="'+(sel?'var(--ink)':'var(--ink-2)')+'" font-weight="'+(sel?600:400)+'">'+MS[i]+'</text>';
     s+='<rect data-i="'+i+'" x="'+(pl+gw*k)+'" y="0" width="'+gw+'" height="'+H+'" fill="transparent" style="cursor:pointer"/>';
   }
@@ -937,15 +979,21 @@ var ACT={
   add:function(){openAdd()},
   tab:function(el){S.from='';S.anim=true;S.tab=el.getAttribute('data-v');if(S.tab==='dash'&&S.mode!=='month')S.mode='month';S.limit=100;render();window.scrollTo(0,0)},
   pmode:function(el){S.anim=true;S.mode=el.getAttribute('data-v');S.limit=100;render()},
-  pshift:function(el){S.anim=true;shift(+el.getAttribute('data-v'));S.limit=100;render()},
+  pshift:function(el){S.anim=true;S.slide=+el.getAttribute('data-v');shift(+el.getAttribute('data-v'));S.limit=100;render()},
   bd:function(el){S.bd[el.getAttribute('data-k')]=el.getAttribute('data-v');S.bdOpen='';S.bdAll=false;var y=window.scrollY;if(S.tab==='stats')renderStats();else renderDash();window.scrollTo(0,y)},
   tbl:function(){S.tbl=!S.tbl;renderStats()},
   edit:function(el){openEdit(el.getAttribute('data-v'))},
   del:function(el){askDelete(el.getAttribute('data-v'))},
-  bopen:function(el){var k=el.getAttribute('data-k');S.bdOpen=S.bdOpen===k?'':k;var y=window.scrollY;renderStats();window.scrollTo(0,y)},
+  dup:function(el){dupNow(el.getAttribute('data-v'))},
+  bopen:function(el){
+    var k=el.getAttribute('data-k'),was=S.bdOpen===k,wrap=el.closest('.bwrap'),pn=wrap&&$('.bpanel',wrap);
+    function apply(){S.bdOpen=was?'':k;var y=window.scrollY;renderStats();window.scrollTo(0,y);
+      if(!was&&!reduced()){var np=$('.bwrap.open .bpanel');if(np&&np.animate){var h=np.offsetHeight;np.style.overflow='hidden';np.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'}).onfinish=function(){np.style.overflow=''}}}}
+    if(was&&pn&&pn.animate&&!reduced()){pn.style.overflow='hidden';wrap.classList.remove('open');pn.animate([{height:pn.offsetHeight+'px',opacity:1},{height:'0px',opacity:0}],{duration:200,easing:'ease-in'}).onfinish=apply}
+    else apply()},
   ball:function(){S.bdAll=!S.bdAll;var y=window.scrollY;renderStats();window.scrollTo(0,y)},
   cclear:function(){S.chartCat='';renderStats()},
-  bchart:function(el){S.chartCat=el.getAttribute('data-v');renderStats();var c=$('#yr');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})},
+  bchart:function(el){S.chartCat=el.getAttribute('data-v');S.chartGrow=true;renderStats();var c=$('#yr');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})},
   fitem:function(el){S.from=el.getAttribute('data-b')||'';S.flt={q:el.getAttribute('data-v'),type:el.getAttribute('data-t'),cat:''};S.tab='list';S.limit=100;render();window.scrollTo(0,0)},
   fcat:function(el){S.from=el.getAttribute('data-b')||'';S.flt={q:'',type:el.getAttribute('data-t'),cat:el.getAttribute('data-v')};S.tab='list';S.limit=100;render();window.scrollTo(0,0)},
   ftype:function(el){S.flt.type=el.getAttribute('data-v');S.flt.cat='';S.limit=100;renderList()},
@@ -1041,7 +1089,7 @@ function load(){
 
 /* ====================== gestá: swipe na riadku, obnovenie ťahom, graf ====================== */
 (function(){
-  var st=null,blockUntil=0,TH=84;
+  var st=null,blockUntil=0,TH=84,lp=null,lpTouch=false;
   function reset(row,animate){
     if(!row)return;row.classList.remove('swp','sl','sr','hit');row.style.transform='';row.style.removeProperty('--sw');
   }
@@ -1049,10 +1097,15 @@ function load(){
     if(e.pointerType!=='touch')return;
     var row=e.target.closest('.tx');if(!row||row.closest('#layer')||e.target.closest('button'))return;
     st={row:row,x:e.clientX,y:e.clientY,id:e.pointerId,on:false,dx:0,hit:false};
+    clearTimeout(lp);var rid=row.getAttribute('data-v');
+    lp=setTimeout(function(){if(!st||st.on||st.row!==row)return;st=null;blockUntil=Date.now()+350;buzz(22);rowMenu(rid)},480);
   });
+  document.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('.tx')&&lpTouch)e.preventDefault()});
+  document.addEventListener('pointerdown',function(e){lpTouch=e.pointerType==='touch'},true);
   document.addEventListener('pointermove',function(e){
     if(!st||e.pointerId!==st.id)return;
     var dx=e.clientX-st.x,dy=e.clientY-st.y;
+    if(Math.abs(dx)>8||Math.abs(dy)>8)clearTimeout(lp);
     if(!st.on){
       if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){st=null;return}
       if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.4){st.on=true;st.row.classList.add('swp');try{st.row.setPointerCapture(e.pointerId)}catch(_){}}
@@ -1064,7 +1117,7 @@ function load(){
     var hit=Math.abs(d)>=TH;if(hit!==st.hit){st.hit=hit;st.row.classList.toggle('hit',hit);if(hit)buzz(12)}
   });
   function end(e,cancel){
-    if(!st||e.pointerId!==st.id)return;var s0=st;st=null;
+    clearTimeout(lp);if(!st||e.pointerId!==st.id)return;var s0=st;st=null;
     if(!s0.on)return;
     blockUntil=Date.now()+400;
     var id=s0.row.getAttribute('data-v'),row=s0.row;
