@@ -265,7 +265,7 @@ function renderStats(){
    '<div class="gbar"><div class="seg" role="group" aria-label="Obdobie">'+[['month','Mesiac'],['year','Rok'],['all','Všetko']].map(function(x){return '<button data-a="pmode" data-v="'+x[0]+'" class="'+(S.mode===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>'+
    (S.hideBig?'<button class="lnk act" data-a="tab" data-v="set" title="Zmeniť v Nastaveniach">'+ic('eyeoff')+'Bez investícií a veľkých nákupov</button>':'')+'</div>'+
    '<section class="sec">'+breakdown()+'</section>'+
-   '<section class="sec"><div class="sec-h"><h2>Vývoj v roku '+S.y+'</h2><button class="ibtn" data-a="tbl" aria-pressed="'+(S.tbl?'true':'false')+'" aria-label="'+(S.tbl?'Skryť tabuľku':'Zobraziť ako tabuľku')+'" title="'+(S.tbl?'Skryť tabuľku':'Zobraziť ako tabuľku')+'">'+ic(S.tbl?'chart':'list')+'</button></div>'+
+   '<section class="sec"><div class="sec-h"><h2>'+(S.mode==='month'?'Vývoj v mesiaci '+MONTHS[S.m-1]:'Vývoj v roku '+S.y)+'</h2><button class="ibtn" data-a="tbl" aria-pressed="'+(S.tbl?'true':'false')+'" aria-label="'+(S.tbl?'Skryť tabuľku':'Zobraziť ako tabuľku')+'" title="'+(S.tbl?'Skryť tabuľku':'Zobraziť ako tabuľku')+'">'+ic(S.tbl?'chart':'list')+'</button></div>'+
    (one?'<button class="lnk act cfil" data-a="cclear">'+esc(S.chartCat)+ic('close')+'</button>':'<div class="legend"><span><i class="sw inc"></i>Príjmy</span><span><i class="sw exp"></i>Výdavky</span></div>')+
    '<div id="yr"></div><div id="ysum" class="ysum"></div><div id="ytbl"></div></section>'+
    (big.length?'<section class="sec"><div class="sec-h"><h2>Najväčšie výdavky</h2></div><div class="tbl">'+big.map(txRow).join('')+'</div></section>':'');
