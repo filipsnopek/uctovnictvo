@@ -588,7 +588,7 @@ function heroTop(c){
 }
 function heroSec(c){
   var cur=c.cur,bal=c.bal,any=c.any,rate=c.rate,dEx=c.dEx;
-  var num='<div class="hero-num n" id="hnum"'+cu('hb',Math.abs(bal),any?(bal<0?'−':'+'):'')+'>'+(any?(bal<0?'−':'+'):'')+eur(bal)+'</div>';
+  var bls=(any?(bal<0?'−':'+'):'')+eur(bal),num='<div class="hero-num n'+(bls.length>=13?' xl':bls.length>=12?' lg':'')+'" id="hnum"'+cu('hb',Math.abs(bal),any?(bal<0?'−':'+'):'')+'>'+(any?(bal<0?'−':'+'):'')+eur(bal)+'</div>';
   var empty=any?'':'<div class="flow-leg"><span>Zatiaľ bez záznamov v tomto období</span></div>';
   /* prstenec: koľko z príjmov je odložené (zelená) a minuté (oranžová) */
   var R=46,C=2*Math.PI*R,sp=cur.inc>0?Math.min(1,cur.exp/cur.inc):(cur.exp>0?1:0),dash=(C*sp).toFixed(1);
