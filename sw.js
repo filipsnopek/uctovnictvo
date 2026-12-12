@@ -1,5 +1,5 @@
 /* Služba na pozadí: rýchly štart a vždy čerstvá verzia stránky. Údaje z tabuľky sa sem neukladajú. */
-var CACHE='uctovnictvo-shell-v16';
+var CACHE='uctovnictvo-shell-v17';
 var SHELL=['./','index.html','app.js','config.js','manifest.webmanifest','icon-192.png'];
 self.addEventListener('install',function(e){
   self.skipWaiting();
