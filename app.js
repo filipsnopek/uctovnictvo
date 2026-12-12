@@ -368,15 +368,14 @@ function mountForm(root,opt){
    '<div class="amountbox" data-r="abox"><input data-r="amt" inputmode="decimal" placeholder="0,00" autocomplete="off" aria-label="Suma v eurách"><span class="cur">€</span></div><div class="err" data-r="e-amt" role="alert"></div>'+
    (rec?'':'<div class="fld"><div class="lbl qlbl">Rýchly výber<button type="button" class="lnk act" data-eq="1">'+ic('edit')+'Upraviť</button></div><div class="picks" data-r="quick"></div></div>')+
    '<div class="fld"><label>Položka</label><input class="inp" data-r="desc" autocomplete="off" placeholder="Napr. Kaufland, obed, benzín"></div>'+
-   '<div class="fld"><div class="lbl">Kategória</div><div class="catrow" data-r="catrow"></div><div class="chips" data-r="cats" hidden style="margin-top:10px"></div><div class="newc" data-r="newc" hidden><input class="inp" data-r="nci" value="📌" maxlength="4" style="width:64px;text-align:center" aria-label="Ikona"><input class="inp" data-r="ncn" placeholder="Názov kategórie" aria-label="Názov kategórie"><button type="button" class="btn" data-nc="1">Pridať</button></div></div>'+
-   '<div class="fld"><button type="button" class="lnk act" data-r="notebtn">'+ic('plus')+'Poznámka</button><div data-r="notebox" hidden><label>Poznámka (nepovinné)</label><textarea class="inp" data-r="note" rows="2" maxlength="500" placeholder="Napr. darček pre Imi, splátka na 3 mesiace"></textarea></div></div>'+
+   '<div class="fld"><label>Poznámka <span class="opt">(nepovinné)</span></label><input class="inp" data-r="note" maxlength="500" autocomplete="off" placeholder="Napr. darček pre Imi, splátka na 3 mesiace"></div>'+
+   '<div class="fld"><div class="lbl qlbl">Kategória'+(rec?'':'<button type="button" class="lnk act" data-ec="1">'+ic('edit')+'Upraviť</button>')+'</div><div class="catrow" data-r="catrow"></div><div class="chips" data-r="cats" hidden style="margin-top:10px"></div><div class="newc" data-r="newc" hidden><input class="inp" data-r="nci" value="📌" maxlength="4" style="width:64px;text-align:center" aria-label="Ikona"><input class="inp" data-r="ncn" placeholder="Názov kategórie" aria-label="Názov kategórie"><button type="button" class="btn" data-nc="1">Pridať</button></div></div>'+
    '<div class="fld"><label>Dátum</label><div class="dates"><button type="button" class="chip" data-d="0">Dnes</button><button type="button" class="chip" data-d="-1">Včera</button><input class="inp" type="date" data-r="date" aria-label="Dátum"></div><div class="err" data-r="e-date" role="alert"></div></div>'+
    '<div class="qsub"><button class="btn primary lg" type="submit" data-r="submit"></button>'+
    (rec?'<button type="button" class="btn danger" data-r="del">'+ic('trash')+'Zmazať záznam</button>':'')+'</div></form>';
   var form=$('form',root),q=function(n){return $('[data-r="'+n+'"]',root)};
   var amt=q('amt'),desc=q('desc'),date=q('date');
-  if(rec){amt.value=String(rec.amt).replace('.',',');desc.value=rec.desc;if(rec.note){q('note').value=rec.note;q('notebox').hidden=false;q('notebtn').hidden=true}}
-  q('notebtn').addEventListener('click',function(){q('notebox').hidden=false;q('notebtn').hidden=true;q('note').focus()});
+  if(rec){amt.value=String(rec.amt).replace('.',',');desc.value=rec.desc;if(rec.note)q('note').value=rec.note}
   date.value=f.date;
   function drawType(){
     form.className='qf '+(f.type==='Príjem'?'t-inc':'t-exp');
@@ -392,7 +391,7 @@ function mountForm(root,opt){
   }
   function drawCats(){
     var cur=f.cat||fallbackCat(f.type),m=catMeta(f.type,cur);
-    q('catrow').innerHTML='<span class="cur-c">'+catIc(m.icon)+esc(cur)+'</span>'+(f.manual?'':'<span class="auto">vybrala sa sama</span>')+'<button type="button" class="lnk act" data-chg="1">'+(f.open?'Zavrieť':'Zmeniť')+'</button>';
+    q('catrow').innerHTML='<button type="button" class="cur-c" data-chg="1" aria-expanded="'+(f.open?'true':'false')+'" aria-label="Zmeniť kategóriu">'+catIc(m.icon)+esc(cur)+'<svg class="chv'+(f.open?' up':'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+(f.manual?'':'<span class="auto">vybrala sa sama</span>');
     q('cats').hidden=!f.open;q('newc').hidden=!f.newc;
     if(f.open)q('cats').innerHTML=catsOf(f.type).map(function(c){return '<button type="button" class="chip'+(c.name===cur?' on':'')+'" data-c="'+esc(c.name)+'">'+catIc(c.icon)+esc(c.name)+'</button>'}).join('')+'<button type="button" class="chip dash" data-new="1">+ Nová kategória</button>';
   }
@@ -407,6 +406,7 @@ function mountForm(root,opt){
       if(o.amt!=null)amt.value=String(o.amt).replace('.',',');
       drawCats();setErr('amt','');amt.focus();if(o.amt!=null)amt.select();return}
     if(e.target.closest('[data-eq]')){gotoQuick(f.type);return}
+    if(e.target.closest('[data-ec]')){gotoCats(f.type);return}
     if((b=e.target.closest('[data-c]'))){f.cat=b.getAttribute('data-c');f.manual=true;f.open=false;f.newc=false;drawCats();return}
     if(e.target.closest('[data-chg]')){f.open=!f.open;if(!f.open)f.newc=false;drawCats();return}
     if(e.target.closest('[data-new]')){f.newc=true;drawCats();q('ncn').focus();return}
@@ -865,6 +865,10 @@ function qSave(t,list){
     src.forEach(function(x){var nm=cap(x.name);if(nm)items.push({type:k,name:nm,cat:x.cat||'',amt:x.amt})})});
   render();
   return run('saveQuick',{items:items}).then(function(res){S.quick=res||{};S.qd={};render();mountPanel()}).catch(function(er){S.qd={};render();toast('Uloženie sa nepodarilo. '+errMsg(er),{err:1})});
+}
+function gotoCats(type){
+  var x=$('#layer .ov [data-x]');if(x)x.click();
+  S.from='';S.tab='cat';S.catTab=type==='Príjem'?'Príjem':'Výdavok';render();window.scrollTo(0,0);
 }
 function gotoQuick(type){
   var x=$('#layer .ov [data-x]');if(x)x.click();
