@@ -385,6 +385,9 @@ textarea.inp{resize:vertical;min-height:64px;margin-top:6px;font:inherit}
 .catrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .catrow .cur-c{display:inline-flex;align-items:center;gap:8px;background:var(--paper-2);border-radius:10px;padding:7px 12px;font-weight:500}
 .catrow .auto{color:var(--ink-3);font-size:13px}
+.catrow button.cur-c{border:0;font:inherit;font-weight:600;color:var(--ink);cursor:pointer}
+.catrow .cur-c .chv{width:16px;height:16px;fill:none;stroke:var(--ink-3);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}
+.catrow .cur-c .chv.up{transform:rotate(180deg)}
 .newc{display:flex;gap:8px;margin-top:10px}
 .newc .inp{min-height:40px;padding:8px 10px}
 .dates{display:flex;gap:8px;flex-wrap:wrap}
