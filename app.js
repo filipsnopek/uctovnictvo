@@ -30,6 +30,13 @@ function authErr(m){var e=new Error(m);e.auth=true;return e}
 function run(fn,arg){
   var s=getSess();
   if(!s){showLogin();return Promise.reject(authErr('Najprv sa prihlás.'))}
+  if(fn==='getInitialData')return runRaw(fn,arg,s);
+  /* zápis: pamätáme si, že prebieha, aby sa neprepísal staršími údajmi zo servera */
+  S.pend=(S.pend||0)+1;S.mutAt=Date.now();
+  function done(){S.pend=Math.max(0,(S.pend||1)-1);S.mutAt=Date.now()}
+  return runRaw(fn,arg,s).then(function(r){done();return r},function(e){done();throw e});
+}
+function runRaw(fn,arg,s){
   return fetch(CFG.apiUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,arg:arg,token:s.token}),redirect:'follow'})
     .catch(function(){throw netErr()})
     .then(function(r){return r.json().catch(function(){throw new Error('Server neodpovedal správne.')})})
@@ -934,7 +941,7 @@ function skeleton(){
 function cacheOn(){return ls('quickstart')==='1'}
 function saveCache(d){if(!cacheOn())return;try{localStorage.setItem('uc_cache',JSON.stringify({records:d.records,categories:d.categories,quick:d.quick||{},rules:d.rules||[],settings:d.settings||{},caps:d.caps||[],today:d.today,title:d.title}))}catch(e){}}
 function dropCache(){try{localStorage.removeItem('uc_cache')}catch(e){}}
-function syncBar(on){var b=$('#syncbar');if(!b){b=document.createElement('div');b.id='syncbar';b.className='syncbar';b.setAttribute('role','status');b.setAttribute('aria-label','Aktualizujem údaje');document.body.appendChild(b)}b.hidden=!on}
+function syncBar(on){var tg=$('#synctag');if(!tg){tg=document.createElement('div');tg.id='synctag';tg.className='synctag';tg.setAttribute('role','status');tg.innerHTML=ic('refresh')+'<span>Synchronizujem…</span>';document.body.appendChild(tg)}tg.hidden=!on;var b=$('#syncbar');if(!b){b=document.createElement('div');b.id='syncbar';b.className='syncbar';b.setAttribute('role','status');b.setAttribute('aria-label','Aktualizujem údaje');document.body.appendChild(b)}b.hidden=!on}
 function handleLaunch(){
   try{
     var u=new URL(location.href),n=u.searchParams.get('new');if(!n)return;
@@ -957,12 +964,20 @@ function boot(d,stale){
   if(first)handleLaunch();
   if(!stale&&d.createdCount)toast('Pridané pravidelné záznamy: '+d.createdCount);
 }
+/** Načíta údaje; ak sa počas načítavania niečo zapísalo, odpoveď môže byť staršia než zápis, preto sa načíta znova. */
+function getData(n){
+  var t0=Date.now();n=n||0;
+  return run('getInitialData').then(function(d){
+    if((S.pend>0||(S.mutAt||0)>=t0)&&n<5)return new Promise(function(res){setTimeout(function(){res(getData(n+1))},600)});
+    return d;
+  });
+}
 function load(){
   var cached=null;
   if(cacheOn()&&!S.loaded){try{cached=JSON.parse(localStorage.getItem('uc_cache')||'null')}catch(e){}}
   if(cached&&cached.records&&cached.categories&&cached.today){boot(cached,true);syncBar(true)}
   else skeleton();
-  run('getInitialData').then(function(d){syncBar(false);boot(d)}).catch(function(e){
+  getData().then(function(d){syncBar(false);boot(d)}).catch(function(e){
     syncBar(false);
     if(e&&e.auth)return;
     if(S.loaded){toast('Zobrazujem naposledy uložené údaje, aktualizácia sa nepodarila.',{err:1});return}
@@ -1032,7 +1047,7 @@ function load(){
       busy=true;buzz(10);p.classList.add('spin');p.style.opacity=1;p.style.transform='translate(-50%,28px)';
       syncBar(true);
       var done=function(){busy=false;syncBar(false);p.classList.remove('spin','rdy');p.style.opacity=0;p.style.transform='translate(-50%,-44px)'};
-      run('getInitialData').then(function(d){done();boot(d)}).catch(function(er){done();if(!(er&&er.auth))toast('Obnovenie sa nepodarilo. '+errMsg(er),{err:1})});
+      getData().then(function(d){done();boot(d)}).catch(function(er){done();if(!(er&&er.auth))toast('Obnovenie sa nepodarilo. '+errMsg(er),{err:1})});
     }else{p.classList.remove('rdy');p.style.opacity=0;p.style.transform='translate(-50%,-44px)'}
     pull=0;
   },{passive:true});
