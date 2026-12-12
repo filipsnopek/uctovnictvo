@@ -11,6 +11,8 @@ var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
 var eurF=new Intl.NumberFormat('sk-SK',{style:'currency',currency:'EUR'});
 var eur=function(v){return eurF.format(Math.abs(v||0))};
+var eurF0=new Intl.NumberFormat('sk-SK',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+var eur0=function(v){return eurF0.format(Math.abs(v||0))};
 var sgn=function(v){return (v<0?'−':'+')+eur(v)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
@@ -97,7 +99,7 @@ function nextN(){return S.recs.reduce(function(m,r){return Math.max(m,r.n||0)},0
 function addDays(s,n){var p=s.split('-'),d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+n));return d.toISOString().slice(0,10)}
 var mql=window.matchMedia('(min-width:1000px)');var isDesk=function(){return mql.matches};
 
-var P={lock:'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',pause:'M9 5v14M15 5v14',copy:'M9 9h10v10H9zM5 15V5h10',home:'M3 11l9-8 9 8M5 9.5V20h14V9.5M10 20v-6h4v6',plus:'M12 5v14M5 12h14',chart:'M5 20v-8M12 20V5M19 20v-12',list:'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01',
+var P={trendup:'M3 17l6-6 4 4 8-8M15 7h6v6',lock:'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',pause:'M9 5v14M15 5v14',copy:'M9 9h10v10H9zM5 15V5h10',home:'M3 11l9-8 9 8M5 9.5V20h14V9.5M10 20v-6h4v6',plus:'M12 5v14M5 12h14',chart:'M5 20v-8M12 20V5M19 20v-12',list:'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01',
  gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
  chev:'M9 6l6 6-6 6',filter:'M3 5h18l-7 8v6l-4-2v-4L3 5z',grip:'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',bolt:'M13 2L4 14h7l-1 8 9-12h-7l1-8z',
  eyeoff:'M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A9.8 9.8 0 0 1 12 5c5 0 8.5 4 9.5 7a13 13 0 0 1-2.6 3.8M6.1 6.1A13 13 0 0 0 2.5 12c1 3 4.5 7 9.5 7a9.6 9.6 0 0 0 4.1-.9',
@@ -242,18 +244,63 @@ function periodBar(){
   return '<div class="pbar"><div class="seg" role="group" aria-label="Obdobie">'+[['month','Mesiac'],['year','Rok'],['all','Všetko']].map(function(x){return '<button data-a="pmode" data-v="'+x[0]+'" class="'+(S.mode===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>'+pnav()+'</div>';
 }
 
-function topCats(){
+/* ---- obvyklé výdavky a odhad konca mesiaca ---- */
+function mkey(y,m){return y+'-'+(m<10?'0':'')+m}
+/* priemer výdavkov z (najviac) troch mesiacov pred daným mesiacom, mesiace bez záznamov sa preskočia */
+function baseline(y,m){
+  var tot={};
+  S.recs.forEach(function(r){
+    if(r.type!=='Výdavok'||!visible(r))return;
+    var k=r.date.slice(0,7),o=tot[k]||(tot[k]={all:0,cats:{}});o.all+=r.amt;o.cats[r.cat]=(o.cats[r.cat]||0)+r.amt});
+  var cur=mkey(y,m),keys=Object.keys(tot).filter(function(k){return k<cur}).sort().slice(-3);
+  if(keys.length<2)return null;
+  var a={all:0,cats:{},n:keys.length};
+  keys.forEach(function(k){a.all+=tot[k].all;for(var c in tot[k].cats)a.cats[c]=(a.cats[c]||0)+tot[k].cats[c]});
+  a.all/=keys.length;for(var c in a.cats)a.cats[c]/=keys.length;
+  return a;
+}
+function rnd5(v){return v>=1000?Math.round(v/50)*50:Math.round(v/10)*10}
+/* odhad výdavkov do konca aktuálneho mesiaca: na začiatku mesiaca sa opiera o priemer, ku koncu o skutočné tempo */
+function forecast(bl){
+  var t=S.today.split('-'),y=+t[0],m=+t[1],d=+t[2];
+  if(!(S.mode==='month'&&S.y===y&&S.m===m))return '';
+  var dim=new Date(y,m,0).getDate(),E=0,k=mkey(y,m);
+  S.recs.forEach(function(r){if(r.type==='Výdavok'&&visible(r)&&r.date.slice(0,7)===k)E+=r.amt});
+  if(E<=0)return '';
+  var up=0;
+  S.rules.forEach(function(r){
+    if(!r.active||r.type!=='Výdavok'||(S.hideBig&&catMeta(r.type,r.cat).big))return;
+    var nd=new Date(nextDue(r).t);if(nd.getFullYear()===y&&nd.getMonth()+1===m&&nd.getDate()>d)up+=r.amt});
+  var pace=E/d*dim,w=d/dim,proj;
+  if(bl)proj=w*pace+(1-w)*Math.max(bl.all,E);
+  else if(d>=7)proj=pace;
+  else return '';
+  proj=Math.max(proj,E+up);
+  var out='<span class="fc">'+ic('trendup')+'<span>Pri tomto tempe minieš do konca mesiaca asi <b class="n">'+eur0(rnd5(proj))+'</b>';
+  if(bl&&bl.all>0){
+    var ch=Math.round((proj-bl.all)/bl.all*100);
+    if(Math.abs(ch)>=5)out+=', <span class="'+(ch>0?'more':'less')+'">o '+Math.abs(ch)+' % '+(ch>0?'viac':'menej')+'</span> ako obvykle';
+    else out+=', približne ako obvykle ('+eur0(rnd5(bl.all))+')';
+  }
+  return out+'.</span></span>';
+}
+function topCats(bl){
   var g=groups('Výdavok','cat');
   var head='<div class="sec-h"><h2>Kam išli peniaze</h2></div>';
   if(!g.arr.length)return head+emptyState({sm:1,title:'Zatiaľ bez výdavkov',text:'Keď pridáš výdavok, uvidíš tu, na čo sa míňa najviac.'});
-  return head+topCatsB(g);
+  return head+topCatsB(g,bl);
 }
 /* vodorovne posúvaný rad kariet */
-function topCatsB(g){
-  var max=g.arr[0].v;
+function usualLine(v,avg,inCur){
+  if(!(avg>0))return '<span class="hc-u">nová kategória</span>';
+  var over=inCur?v>avg:v>avg*1.1,under=!inCur&&v<avg*.9;
+  return '<span class="hc-u'+(over?' over':under?' under':'')+'">'+(over?'↑ ':under?'↓ ':'')+'obvykle '+eur0(rnd5(avg))+'</span>';
+}
+function topCatsB(g,bl){
+  var max=g.arr[0].v,inCur=S.mode==='month'&&S.today.slice(0,7)===mkey(S.y,S.m);
   var cards=g.arr.slice(0,15).map(function(o){
     var m=catMeta('Výdavok',o.name);
-    return '<button class="hcard" data-a="fcat" data-v="'+esc(o.name)+'" data-t="Výdavok">'+tileH(m.icon)+'<span class="hc-n">'+esc(o.name)+'</span><span class="hc-v n">'+eur(o.v)+'</span><span class="track"><i style="width:'+Math.max(4,Math.round(o.v/max*100))+'%;background:var(--exp)"></i></span></button>'}).join('');
+    return '<button class="hcard" data-a="fcat" data-v="'+esc(o.name)+'" data-t="Výdavok">'+tileH(m.icon)+'<span class="hc-n">'+esc(o.name)+'</span><span class="hc-v n">'+eur(o.v)+'</span>'+(bl?usualLine(o.v,bl.cats[o.name],inCur):'')+'<span class="track"><i style="width:'+Math.max(4,Math.round(o.v/max*100))+'%;background:var(--exp)"></i></span></button>'}).join('');
   return '<div class="hscroll">'+cards+(g.arr.length>3?'<button class="hcard hmore" data-a="tab" data-v="stats">'+ic('chev')+'<span class="hc-n">Všetky</span></button>':'')+'</div>';
 }
 function renderStats(){
@@ -546,9 +593,10 @@ function heroSec(c){
   /* prstenec: koľko z príjmov je odložené (zelená) a minuté (oranžová) */
   var R=46,C=2*Math.PI*R,sp=cur.inc>0?Math.min(1,cur.exp/cur.inc):(cur.exp>0?1:0),dash=(C*sp).toFixed(1);
   return '<section class="hero hv1">'+heroTop(c)+'<div class="h1row"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="rt" cx="60" cy="60" r="'+R+'" transform="rotate(-90 60 60)" style="--c:'+C.toFixed(1)+(cur.inc>0?'':';stroke:var(--paper-2)')+'"/><circle class="rx" cx="60" cy="60" r="'+R+'" stroke-dasharray="'+dash+' '+C.toFixed(1)+'" style="--dash:'+dash+';--c:'+C.toFixed(1)+'" transform="rotate(-90 60 60)"/></svg><div class="rc"><b class="n">'+(rate==null?'–':rate+' %')+'</b><span>odložené</span></div></div>'+
-   '<div class="h1side"><div class="h1l">Bilancia</div>'+num+'<div class="h1rows"><div><i class="sw inc"></i>Príjmy<b class="n"'+cu('hi',cur.inc)+'>'+eur(cur.inc)+'</b></div><div><i class="sw exp"></i>Výdavky<b class="n"'+cu('he',cur.exp)+'>'+eur(cur.exp)+'</b></div></div></div></div>'+(dEx?'<div class="h1d">Výdavky: '+dEx+'</div>':'')+empty+'</section>';
+   '<div class="h1side"><div class="h1l">Bilancia</div>'+num+'<div class="h1rows"><div><i class="sw inc"></i>Príjmy<b class="n"'+cu('hi',cur.inc)+'>'+eur(cur.inc)+'</b></div><div><i class="sw exp"></i>Výdavky<b class="n"'+cu('he',cur.exp)+'>'+eur(cur.exp)+'</b></div></div></div></div>'+(dEx?'<div class="h1d">Výdavky: '+dEx+'</div>':'')+(c.fc?'<div class="h1d fcl">'+c.fc+'</div>':'')+empty+'</section>';
 }
 function renderDash(){
+  var bl=S.mode==='month'?baseline(S.y,S.m):null;
   var cur=sums(inPeriod),bal=cur.inc-cur.exp,any=S.recs.some(inPeriod);
   var rate=cur.inc>0?Math.round(bal/cur.inc*100):null,pv=prevSums(),dEx='';
   if(pv&&pv.s.exp>0){
@@ -560,10 +608,10 @@ function renderDash(){
   var leg=cur.exp>cur.inc?'<span><i class="sw exp"></i>Výdavky prevyšujú príjmy o <b class="n">'+eur(cur.exp-cur.inc)+'</b></span>':'<span><i class="sw exp"></i>Minuté <b class="n">'+eur(cur.exp)+'</b></span><span><i class="sw inc"></i>Ostalo <b class="n">'+eur(Math.max(0,bal))+'</b></span>';
   $('#app').innerHTML=
    '<div class="head"><div><h1>Prehľad</h1></div>'+pnav()+'</div>'+
-   heroSec({cur:cur,bal:bal,any:any,rate:rate,dEx:dEx})+
+   heroSec({cur:cur,bal:bal,any:any,rate:rate,dEx:dEx,fc:forecast(bl)})+
 
    recentSec()+
-   '<section class="sec topc">'+topCats()+'</section>';
+   '<section class="sec topc">'+topCats(bl)+'</section>';
 }
 function reduced(){return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)}
 function animNum(el,fmt,val,from){
