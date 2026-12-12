@@ -889,10 +889,11 @@ function catUse(type,name){
 function isFallbackCat(type,name){return name===fallbackCat(type)}
 function offBadge(){return '<i class="offb" role="img" title="Mimo bežných výdavkov" aria-label="Mimo bežných výdavkov">'+ic('eyeoff')+'</i>'}
 function renderCats(){
+  S.catTab=S.catTab==='Príjem'?'Príjem':'Výdavok';
   function group(type,title){
     var list=catsOf(type);
     var legend=list.some(function(c){return c.big})?'<div class="sub offleg">'+offBadge()+'Mimo bežných výdavkov. Pri zapnutom prepínači „Bez investícií a veľkých nákupov“ sa nezapočítavajú.</div>':'';
-    return '<h2 class="sech">'+title+'</h2>'+legend+(list.length?'<div class="tbl">'+list.map(function(c){
+    return legend+(list.length?'<div class="tbl">'+list.map(function(c){
       var u=catUse(type,c.name),bits=[u.recs+' '+(u.recs===1?'záznam':u.recs>=2&&u.recs<=4?'záznamy':'záznamov')];
       return '<div class="rl" role="button" tabindex="0" data-a="cat" data-t="'+esc(type)+'" data-v="'+esc(c.name)+'" aria-label="Upraviť kategóriu: '+esc(c.name)+'">'+
        ''+tileH(c.icon)+'<span class="rm">'+esc(c.name)+(c.big?offBadge():'')+'</span><span class="rs">'+esc(bits.join(' · '))+'</span>'+
@@ -900,7 +901,8 @@ function renderCats(){
      :'<div class="sub">Zatiaľ žiadne kategórie.</div>');
   }
   $('#app').innerHTML='<div class="head"><div><h1>Kategórie</h1><div class="sub">Pridaj, premenuj alebo zmaž kategórie. Premenovanie sa prepíše aj v histórii.</div></div><button class="btn primary" data-a="newcat">'+ic('plus')+'Pridať kategóriu</button></div>'+
-   group('Výdavok','Výdavky')+group('Príjem','Príjmy');
+   '<div class="seg catseg" role="group" aria-label="Typ">'+[['Výdavok','Výdavky'],['Príjem','Príjmy']].map(function(x){return '<button data-a="cattab" data-v="'+x[0]+'" class="'+(S.catTab===x[0]?'on':'')+'">'+x[1]+' <span class="cn">'+catsOf(x[0]).length+'</span></button>'}).join('')+'</div>'+
+   group(S.catTab,'');
 }
 function openCat(type,name){
   var cat=name?catMeta(type,name):null,f={type:cat?cat.type:(type||'Výdavok'),icon:cat?(iconKey(cat.icon)||cat.icon):'pin'},fb=cat&&isFallbackCat(cat.type,cat.name);
@@ -1005,7 +1007,8 @@ var ACT={
   cat:function(el){openCat(el.getAttribute('data-t'),el.getAttribute('data-v'))},
   theme:function(el){ls('theme',el.getAttribute('data-v'));applyTheme();renderSettings()},
   quickset:function(){openQuick('Výdavok',render)},
-  newcat:function(){openCat(null,null)},
+  newcat:function(){openCat(S.catTab,null)},
+  cattab:function(el){S.catTab=el.getAttribute('data-v');var y=window.scrollY;render();window.scrollTo(0,y)},
   none:function(){},
   retry:function(){load()},
   logout:function(){lock('')}
