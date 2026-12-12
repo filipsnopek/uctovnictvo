@@ -368,15 +368,14 @@ function mountForm(root,opt){
    '<div class="amountbox" data-r="abox"><input data-r="amt" inputmode="decimal" placeholder="0,00" autocomplete="off" aria-label="Suma v eurách"><span class="cur">€</span></div><div class="err" data-r="e-amt" role="alert"></div>'+
    (rec?'':'<div class="fld"><div class="lbl qlbl">Rýchly výber<button type="button" class="lnk act" data-eq="1">'+ic('edit')+'Upraviť</button></div><div class="picks" data-r="quick"></div></div>')+
    '<div class="fld"><label>Položka</label><input class="inp" data-r="desc" autocomplete="off" placeholder="Napr. Kaufland, obed, benzín"></div>'+
+   '<div class="fld"><label>Poznámka <span class="opt">(nepovinné)</span></label><textarea class="inp" data-r="note" rows="2" maxlength="500" placeholder="Napr. darček pre Imi, splátka na 3 mesiace"></textarea></div>'+
    '<div class="fld"><div class="lbl">Kategória</div><div class="catrow" data-r="catrow"></div><div class="chips" data-r="cats" hidden style="margin-top:10px"></div><div class="newc" data-r="newc" hidden><input class="inp" data-r="nci" value="📌" maxlength="4" style="width:64px;text-align:center" aria-label="Ikona"><input class="inp" data-r="ncn" placeholder="Názov kategórie" aria-label="Názov kategórie"><button type="button" class="btn" data-nc="1">Pridať</button></div></div>'+
-   '<div class="fld"><button type="button" class="lnk act" data-r="notebtn">'+ic('plus')+'Poznámka</button><div data-r="notebox" hidden><label>Poznámka (nepovinné)</label><textarea class="inp" data-r="note" rows="2" maxlength="500" placeholder="Napr. darček pre Imi, splátka na 3 mesiace"></textarea></div></div>'+
    '<div class="fld"><label>Dátum</label><div class="dates"><button type="button" class="chip" data-d="0">Dnes</button><button type="button" class="chip" data-d="-1">Včera</button><input class="inp" type="date" data-r="date" aria-label="Dátum"></div><div class="err" data-r="e-date" role="alert"></div></div>'+
    '<div class="qsub"><button class="btn primary lg" type="submit" data-r="submit"></button>'+
    (rec?'<button type="button" class="btn danger" data-r="del">'+ic('trash')+'Zmazať záznam</button>':'')+'</div></form>';
   var form=$('form',root),q=function(n){return $('[data-r="'+n+'"]',root)};
   var amt=q('amt'),desc=q('desc'),date=q('date');
-  if(rec){amt.value=String(rec.amt).replace('.',',');desc.value=rec.desc;if(rec.note){q('note').value=rec.note;q('notebox').hidden=false;q('notebtn').hidden=true}}
-  q('notebtn').addEventListener('click',function(){q('notebox').hidden=false;q('notebtn').hidden=true;q('note').focus()});
+  if(rec){amt.value=String(rec.amt).replace('.',',');desc.value=rec.desc;if(rec.note)q('note').value=rec.note}
   date.value=f.date;
   function drawType(){
     form.className='qf '+(f.type==='Príjem'?'t-inc':'t-exp');
