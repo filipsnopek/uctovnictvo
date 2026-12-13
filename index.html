@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Domáce účtovníctvo</title>
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f3f5f7">
+<meta name="theme-color" content="#ecf6f1">
 <script>try{var __t=localStorage.getItem('theme');if(__t==='dark'||__t==='light')document.documentElement.setAttribute('data-theme',__t)}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* =====================================================================
    VIZUÁLNY SYSTÉM
@@ -785,6 +785,50 @@ button.done,button.done:disabled{background:var(--inc)!important;opacity:1!impor
 .btn,.btn.lg,.btn.sm,.btn.more,.ibtn,.fbtn,.side nav button{border-radius:999px}
 .inp{border-radius:14px}
 .toast{border-radius:18px}
+/* dizajn D: mäkké zelené bubliny */
+:root{--paper:#ecf6f1;--paper-2:#dcece4;--surface:#fff;--line:#e0efe8;--line-2:#c3ddd0;
+ --ink:#10241c;--ink-2:#41594e;--ink-3:#5a7266;--pine:#0f9d6e;--on-pine:#fff;--pine-soft:#d7f3e6;
+ --inc:#12b27a;--inc-soft:#d3f5ea;--inc-ink:#0b7f5c;--exp:#ff7a45;--exp-soft:#ffe6d9;--exp-ink:#b04c1a;
+ --danger:#e03a50;--focus:#0f9d6e;--sh:0 18px 36px -20px rgba(15,157,110,.35);--sh-up:0 14px 30px -10px rgba(15,157,110,.4);
+ --bd:#d3e6dc;--hbd:#c3ddd0;--glass:rgba(255,255,255,.9);--fld:#f1f7f4;--ibg:#fff;--segbg:rgba(15,157,110,.09);--segon:#fff;
+ --serif:"Plus Jakarta Sans","DM Sans",system-ui,sans-serif;--sans:"Plus Jakarta Sans","DM Sans",system-ui,sans-serif}
+body{background:var(--paper) radial-gradient(520px 360px at 100% -40px,rgba(15,157,110,.16),transparent 70%),radial-gradient(420px 320px at -60px 55%,rgba(255,160,90,.12),transparent 70%)}
+h1,h2,h3,.hero-num{font-weight:800;letter-spacing:-.035em}
+.sec,.tbl,.summ,.hc{border:0;border-radius:32px;box-shadow:var(--sh)}
+.tbl{box-shadow:none;border-radius:22px}
+.hero{background:linear-gradient(145deg,#1fae80,#0a7a55 75%);border:1.5px solid var(--hbd);border-radius:34px;box-shadow:0 20px 36px -20px rgba(6,106,76,.7);--ink:#fff;--ink-2:rgba(255,255,255,.92);--ink-3:rgba(255,255,255,.8);--inc-ink:#d9fff0;--exp-ink:#ffe1cf;color:#fff}
+.hero .ring circle:first-child{stroke:rgba(255,255,255,.22)}
+.hero .rt{stroke:#c9fbe5}.hero .rx{stroke:#ffb98f}
+.hero .sw.inc{background:#c9fbe5}.hero .sw.exp{background:#ffb98f}
+.hero .badge{background:#fff;color:#06693f;box-shadow:0 2px 6px -2px rgba(0,0,0,.25)}
+.hero .badge.neg{color:#a32a0a}
+.dh{background:transparent;color:var(--ink-2);font-weight:700;border-top:0}
+.tx{border-top:1.5px solid var(--line)}
+.tile[class*="hue-"]{border-radius:50%;box-shadow:0 10px 18px -8px color-mix(in srgb,var(--h) 80%,transparent)}
+.tabbar{border:0;background:var(--glass);box-shadow:0 16px 34px -10px rgba(15,157,110,.45)}
+.tabbar button.on{background:var(--pine);color:var(--on-pine)}
+.fab{background:linear-gradient(135deg,#1fbf8a,#0b8a5f);color:#fff;box-shadow:0 16px 28px -10px rgba(15,157,110,.8)}
+.btn.primary{background:linear-gradient(135deg,#1fbf8a,#0b8a5f);color:#fff}
+.seg{background:var(--segbg)}
+.seg button.on{background:var(--segon);color:var(--pine);box-shadow:0 4px 10px -4px rgba(15,157,110,.4)}
+.inp{background:var(--fld)}
+.inp:focus{background:var(--surface)}
+
+.sec,.summ,.hc,.hcard{border:1.5px solid var(--bd)}
+.tbl{border:1.5px solid var(--bd)}
+.tabbar{border:1.5px solid var(--bd)}
+.seg{border:1.5px solid var(--bd)}
+.inp{border:1.5px solid var(--bd)}
+.chip{border:1.5px solid var(--bd)}
+.btn:not(.primary):not(.dangerfill){border:1.5px solid var(--bd)}
+.ibtn,.fbtn{border:1.5px solid var(--bd);background:var(--ibg)}
+.tile[class*="hue-"]{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--h) 35%,#fff),0 10px 18px -8px color-mix(in srgb,var(--h) 80%,transparent)}
+
+
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bd:#26382f;--hbd:#2f6b57;--glass:rgba(18,25,33,.9);--fld:#16222a;--ibg:#16222a;--segbg:rgba(79,209,171,.1);--segon:#22313b;--sh:0 18px 36px -20px rgba(0,0,0,.7);--sh-up:0 14px 30px -10px rgba(0,0,0,.7)}
+:root:not([data-theme=light]) body{background:var(--paper) radial-gradient(520px 360px at 100% -40px,rgba(79,209,171,.1),transparent 70%)}}
+:root[data-theme=dark]{--bd:#26382f;--hbd:#2f6b57;--glass:rgba(18,25,33,.9);--fld:#16222a;--ibg:#16222a;--segbg:rgba(79,209,171,.1);--segon:#22313b;--sh:0 18px 36px -20px rgba(0,0,0,.7);--sh-up:0 14px 30px -10px rgba(0,0,0,.7)}
+:root[data-theme=dark] body{background:var(--paper) radial-gradient(520px 360px at 100% -40px,rgba(79,209,171,.1),transparent 70%)}
 </style>
 </head>
 <body>
