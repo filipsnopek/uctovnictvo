@@ -871,6 +871,19 @@ h1,h2,h3,.hero-num{font-weight:800;letter-spacing:-.035em}
 .hz-b .h1rows div+div .sw{left:10px}
 @media (min-width:1000px){.hz-t{padding:18px 28px}.hz-b{padding:12px 28px}.hz-t .hero-top:not(:has(.hero-sw)){right:28px}}
 
+/* doladenie vizuálu */
+.dh.today span:first-child{display:inline-flex;align-items:center;gap:8px;color:var(--pine)}
+.dh.today span:first-child::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--pine);box-shadow:0 0 0 3px color-mix(in srgb,var(--pine) 22%,transparent)}
+.rl>.tile:not([class*="hue-"]){border-radius:50%;background:var(--pine-soft);color:var(--pine)}
+.sech{color:var(--pine);font-weight:800}
+.hero.hv1:has(.badge.neg) .hz-t{background:linear-gradient(150deg,#d4553a,#a8321f)}
+.hero.hv1:has(.badge.neg) .hz-t .rt{stroke:#ffe1c9}
+.hero.hv1:has(.badge.neg) .hz-t .rx{stroke:#fff}
+.hero.hv1:has(.badge.neg) .hz-t .badge{color:#a32a0a}
+#yr svg line{stroke-dasharray:2 6;stroke-linecap:round}
+.empty .em-i{width:72px;height:72px;border-radius:50%;box-shadow:0 0 0 8px color-mix(in srgb,var(--pine) 10%,transparent)}
+.empty .em-i .ic{width:30px;height:30px}
+.ring .rx[stroke-dasharray^="0.0 "]{display:none}
 </style>
 </head>
 <body>

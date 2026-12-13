@@ -638,7 +638,7 @@ function recentSec(){
   var out='',last='',tot={};
   a.forEach(function(r){tot[r.date]=(tot[r.date]||0)+(r.type==='Príjem'?r.amt:-r.amt)});
   a.forEach(function(r){
-    if(r.date!==last){last=r.date;out+='<div class="dh"><span>'+dayLabel(r.date)+'</span><span class="n">'+(tot[r.date]<0?'−':'+')+eur(tot[r.date])+'</span></div>'}
+    if(r.date!==last){last=r.date;out+='<div class="dh'+(r.date===S.today?' today':'')+'"><span>'+dayLabel(r.date)+'</span><span class="n">'+(tot[r.date]<0?'−':'+')+eur(tot[r.date])+'</span></div>'}
     out+=txRow(r)});
   return '<section class="sec"><div class="sec-h"><h2>Posledné záznamy</h2></div><div class="tbl">'+out+'</div><button class="btn ghost more" data-a="tab" data-v="list"><span>Všetky záznamy</span>'+ic('chev')+'</button></section>';
 }
@@ -770,7 +770,7 @@ function drawList(){
     var last='',shown=a.slice(0,S.limit),dayTot={};
     a.forEach(function(r){dayTot[r.date]=(dayTot[r.date]||0)+(r.type==='Príjem'?r.amt:-r.amt)});
     shown.forEach(function(r){
-      if(r.date!==last){last=r.date;out+='<div class="dh"><span>'+dayLabel(r.date)+'</span><span class="n">'+(dayTot[r.date]<0?'−':'+')+eur(dayTot[r.date])+'</span></div>'}
+      if(r.date!==last){last=r.date;out+='<div class="dh'+(r.date===S.today?' today':'')+'"><span>'+dayLabel(r.date)+'</span><span class="n">'+(dayTot[r.date]<0?'−':'+')+eur(dayTot[r.date])+'</span></div>'}
       out+=txRow(r);
     });
     out+='</div>';
