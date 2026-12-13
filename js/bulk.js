@@ -29,6 +29,18 @@ export function seqRun(items,fn){
   var bad=[];
   return items.reduce(function(p,it){return p.then(function(){return fn(it).catch(function(){bad.push(it)})})},Promise.resolve()).then(function(){return bad});
 }
+/* hromadná operácia jedným volaním; ak backend ešte nemá bulkRecords, spadne späť na jednotlivé volania. Vráti zoznam položiek, ktoré zlyhali. */
+export function bulkRun(op,items,single){
+  if(!items.length)return Promise.resolve([]);
+  if(S.noBulk)return seqRun(items,single);
+  return run('bulkRecords',{op:op,items:items}).then(function(r){
+    var f={};((r&&r.failed)||[]).forEach(function(i){f[i]=1});
+    return items.filter(function(d){return f[d.id]});
+  },function(e){
+    if(/Neznáma funkcia/.test(e&&e.message||'')){S.noBulk=1;return seqRun(items,single)}
+    return items.slice();
+  });
+}
 export function bulkCat(){
   var ids=selIds(),recs=S.recs.filter(function(r){return S.sel[r.id]});if(!recs.length)return;
   var types={};recs.forEach(function(r){types[r.type]=1});
@@ -42,12 +54,12 @@ export function bulkCat(){
       S.selOn=false;S.sel={};
       if(!ch.length){render();toast('Všetky vybrané záznamy už v tejto kategórii sú.');return}
       var old=ch.map(recPick);ch.forEach(function(r){r.cat=to});buildIdx();render();buzz(14);
-      seqRun(ch.map(recPick),function(d){return run('updateRecord',d)}).then(function(bad){
+      bulkRun('update',ch.map(recPick),function(d){return run('updateRecord',d)}).then(function(bad){
         if(bad.length){var bi={};bad.forEach(function(d){bi[d.id]=1});old.forEach(function(o){if(bi[o.id]){var r=S.recs.filter(function(x){return x.id===o.id})[0];if(r)r.cat=o.cat}});buildIdx();render();toast('Nepodarilo sa presunúť '+bad.length+' z '+ch.length+' záznamov.',{err:1})}
       });
       toast('Presunuté do „'+to+'“: '+ch.length+(ch.length===1?' záznam':ch.length<=4?' záznamy':' záznamov'),{undo:function(){
         old.forEach(function(o){var r=S.recs.filter(function(x){return x.id===o.id})[0];if(r)r.cat=o.cat});buildIdx();render();
-        seqRun(old,function(d){return run('updateRecord',d)}).then(function(bad){if(bad.length)toast('Vrátenie sa nepodarilo pri '+bad.length+' záznamoch.',{err:1})});
+        bulkRun('update',old,function(d){return run('updateRecord',d)}).then(function(bad){if(bad.length)toast('Vrátenie sa nepodarilo pri '+bad.length+' záznamoch.',{err:1})});
       }});
     });
   });
@@ -59,12 +71,12 @@ export function bulkDel(){
     if(!ok)return;
     var del=recs.map(recPick),gone={};del.forEach(function(d){gone[d.id]=1});
     S.selOn=false;S.sel={};S.recs=S.recs.filter(function(r){return !gone[r.id]});buildIdx();render();buzz(18);
-    seqRun(del,function(d){return run('deleteRecord',d.id)}).then(function(bad){
+    bulkRun('delete',del,function(d){return run('deleteRecord',d.id)}).then(function(bad){
       if(bad.length){bad.forEach(function(d){S.recs.push(d)});buildIdx();render();toast('Nepodarilo sa zmazať '+bad.length+' z '+del.length+' záznamov.',{err:1})}
     });
     toast('Zmazané záznamy: '+del.length,{undo:function(){
       del.forEach(function(d){if(!S.recs.some(function(r){return r.id===d.id}))S.recs.push(Object.assign({},d))});buildIdx();render();
-      seqRun(del,function(d){return run('addRecord',d)}).then(function(bad){if(bad.length)toast('Obnovenie sa nepodarilo pri '+bad.length+' záznamoch.',{err:1})});
+      bulkRun('add',del,function(d){return run('addRecord',d)}).then(function(bad){if(bad.length)toast('Obnovenie sa nepodarilo pri '+bad.length+' záznamoch.',{err:1})});
     }});
   });
 }
