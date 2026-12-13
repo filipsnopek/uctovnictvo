@@ -363,7 +363,7 @@ function confirmDlg(o){
   return new Promise(function(res){
     var done=false;
     openModal(o.title,function(root,close){
-      root.innerHTML='<p>'+esc(o.text)+'</p><div class="acts"><button class="btn ghost" data-k="0">Zrušiť</button><button class="btn '+(o.danger?'dangerfill':'primary')+'" data-k="1">'+esc(o.ok)+'</button></div>';
+      root.innerHTML=(o.html||'<p>'+esc(o.text)+'</p>')+'<div class="acts"><button class="btn ghost" data-k="0">Zrušiť</button><button class="btn '+(o.danger?'dangerfill':'primary')+'" data-k="1">'+esc(o.ok)+'</button></div>';
       root.addEventListener('click',function(e){var b=e.target.closest('[data-k]');if(!b)return;done=true;close();res(b.getAttribute('data-k')==='1')});
       $('[data-k="1"]',root).focus();
     },{small:true,onClose:function(){if(!done)res(false)}});
@@ -471,7 +471,7 @@ function mountForm(root,opt){
       if(same.length){
         var s0=same[0],sign=d.type==='Príjem'?'+':'−';
         q('submit').disabled=true;
-        confirmDlg({title:'Možný duplikát',text:(same.length>1?'V ten istý deň už máš '+same.length+' rovnaké záznamy':'V ten istý deň už je zapísaný rovnaký záznam')+': '+(s0.desc||s0.cat)+', '+sign+eur(s0.amt)+' ('+s0.cat+'). Pridať aj tak?',ok:'Pridať aj tak'}).then(function(ok){
+        confirmDlg({title:'Možný duplikát',html:'<p class="dup-t">'+(same.length>1?'V ten istý deň už máš '+same.length+' rovnaké záznamy:':'V ten istý deň už je zapísaný rovnaký záznam:')+'</p><p class="dup-r"><b>'+esc((s0.desc||s0.cat)+', '+sign+eur(s0.amt)+' ('+s0.cat+')')+'</b></p><p class="dup-q">Pridať aj tak?</p>',ok:'Pridať aj tak'}).then(function(ok){
           q('submit').disabled=false;
           if(ok)commit(d);else try{amt.focus()}catch(e){}
         });
