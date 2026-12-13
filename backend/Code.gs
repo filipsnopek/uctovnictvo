@@ -242,6 +242,50 @@ function deleteRecord(id) {
   } finally { lock.releaseLock(); }
 }
 
+/** Hromadná operácia nad záznamami v jednom volaní: {op:'add'|'update'|'delete', items:[záznamy]}. Vráti {failed:[id]}. */
+function bulkRecords(a) {
+  const op = a && a.op, items = (a && a.items) || [];
+  if (['add', 'update', 'delete'].indexOf(op) < 0) throw new Error('Neznáma operácia.');
+  if (!items.length) return { failed: [] };
+  if (items.length > 500) throw new Error('Príliš veľa záznamov naraz.');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const sh = ensureSheets_();
+    const tz = sh.ss.getSpreadsheetTimeZone();
+    const failed = [];
+    const last = sh.data.getLastRow();
+    const rowOf = {};
+    if (last >= 2) {
+      sh.data.getRange(2, 1, last - 1, 1).getValues().forEach(function (v, i) { rowOf[String(v[0])] = i + 2; });
+    }
+    if (op === 'delete') {
+      const rows = [];
+      items.forEach(function (r) { const row = rowOf[String(r.id)]; if (row) rows.push(row); });
+      rows.sort(function (x, y) { return y - x; }).forEach(function (row) { sh.data.deleteRow(row); });
+      return { failed: [] };
+    }
+    items.forEach(function (r) {
+      try {
+        const rec = clean_(r, tz);
+        if (op === 'update') {
+          const row = rowOf[String(r.id)];
+          if (!row) throw new Error('Záznam sa nenašiel.');
+          sh.data.getRange(row, 2, 1, 6).setValues([[Utilities.parseDate(rec.date, tz, 'yyyy-MM-dd'), rec.type, rec.cat, rec.desc, rec.amt, rec.note]]);
+          sh.data.getRange(row, 2).setNumberFormat('yyyy-mm-dd');
+        } else {
+          rec.id = r.id || 'r' + Utilities.getUuid().slice(0, 11);
+          const row = sh.data.getLastRow() + 1;
+          sh.data.getRange(row, 1, 1, 7).setValues([[rec.id, Utilities.parseDate(rec.date, tz, 'yyyy-MM-dd'), rec.type, rec.cat, rec.desc, rec.amt, rec.note]]);
+          sh.data.getRange(row, 2).setNumberFormat('yyyy-mm-dd');
+          sh.data.getRange(row, 6).setNumberFormat('#,##0.00');
+        }
+      } catch (err) { failed.push(String(r.id)); }
+    });
+    return { failed: failed };
+  } finally { lock.releaseLock(); }
+}
+
 function addCategory(c) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);

@@ -44,7 +44,7 @@ function doPost(e) {
 function apiFuncs_() {
   return {
     getInitialData: getInitialData,
-    addRecord: addRecord, updateRecord: updateRecord, deleteRecord: deleteRecord,
+    addRecord: addRecord, updateRecord: updateRecord, deleteRecord: deleteRecord, bulkRecords: bulkRecords,
     addCategory: addCategory, updateCategory: updateCategory, saveQuick: saveQuick, deleteCategory: deleteCategory, saveSetting: saveSetting,
     saveRecurring: saveRecurring, deleteRecurring: deleteRecurring
   };
