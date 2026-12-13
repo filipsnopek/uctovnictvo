@@ -465,6 +465,22 @@ function mountForm(root,opt){
     if(!date.value){setErr('date','Vyber dátum.');if(!bad)date.focus();bad=true}
     if(bad)return;
     var d={id:rec?rec.id:uid(),date:date.value,type:f.type,cat:f.cat||fallbackCat(f.type),desc:cap(desc.value),amt:a,note:cap(q('note').value)};
+    if(!rec){
+      var key=(d.desc||d.cat).toLowerCase(),cents=Math.round(a*100);
+      var same=S.recs.filter(function(r){return r.type===d.type&&r.date===d.date&&Math.round(r.amt*100)===cents&&(r.desc||r.cat).toLowerCase()===key});
+      if(same.length){
+        var s0=same[0],sign=d.type==='Príjem'?'+':'−';
+        q('submit').disabled=true;
+        confirmDlg({title:'Možný duplikát',text:(same.length>1?'V ten istý deň už máš '+same.length+' rovnaké záznamy':'V ten istý deň už je zapísaný rovnaký záznam')+': '+(s0.desc||s0.cat)+', '+sign+eur(s0.amt)+' ('+s0.cat+'). Pridať aj tak?',ok:'Pridať aj tak'}).then(function(ok){
+          q('submit').disabled=false;
+          if(ok)commit(d);else try{amt.focus()}catch(e){}
+        });
+        return;
+      }
+    }
+    commit(d);
+  }
+  function commit(d){
     q('submit').disabled=true;
     if(rec){
       var old=Object.assign({},rec);Object.assign(rec,d);buildIdx();opt.onDone(rec,false);
@@ -475,7 +491,7 @@ function mountForm(root,opt){
       var sb=q('submit');if(sb){sb.classList.add('done');sb.innerHTML='<svg class="ic ck" viewBox="0 0 24 24" aria-hidden="true"><path d="'+P.check+'" pathLength="1"/></svg>'}
       setTimeout(function(){opt.onDone(d,true)},sb?330:0);setTimeout(function(){S.flashId=null},1900);
       run('addRecord',d).catch(function(er){S.recs=S.recs.filter(function(r){return r.id!==d.id});buildIdx();render();toast('Záznam sa neuložil. '+errMsg(er),{err:1})});
-      toast((f.type==='Príjem'?'Príjem pridaný: ':'Výdavok pridaný: ')+eur(a)+(d.desc?' ('+d.desc+')':''),{undo:function(){removeLocal(d.id);run('deleteRecord',d.id).catch(function(er){toast(errMsg(er),{err:1})})}});
+      toast((d.type==='Príjem'?'Príjem pridaný: ':'Výdavok pridaný: ')+eur(d.amt)+(d.desc?' ('+d.desc+')':''),{undo:function(){removeLocal(d.id);run('deleteRecord',d.id).catch(function(er){toast(errMsg(er),{err:1})})}});
     }
   }
 }
