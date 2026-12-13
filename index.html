@@ -776,19 +776,25 @@ button.done,button.done:disabled{background:var(--inc)!important;opacity:1!impor
 .btn.more{margin-top:12px}
 }
 .fld label .opt{font-weight:500;color:var(--ink-3)}
-/* vyšší kontrast prvkov (jemný) */
-:root{--paper:#e9edf2;--paper-2:#dde3ea;--line:#d9dfe6;--line-2:#bcc6d1;--ink:#0a1118;--ink-2:#46525e;--ink-3:#5a6672;--pine:#077a5b;--pine-soft:#dcf2e9}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--line:#25313e;--line-2:#3d4d5e;--ink-2:#aebbc7}}
-:root[data-theme=dark]{--line:#25313e;--line-2:#3d4d5e;--ink-2:#aebbc7}
+/* jemný kontrast + zaoblené prvky */
+:root{--paper:#ecf0f4;--paper-2:#e2e7ed;--line:#dde3e9;--line-2:#c9d1da;--ink:#0d141b;--ink-2:#4a5662;--ink-3:#5c6874;--pine:#077a5b;--pine-soft:#dff3eb}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--line:#222d39;--line-2:#364555;--ink-2:#aab7c3}}
+:root[data-theme=dark]{--line:#222d39;--line-2:#364555;--ink-2:#aab7c3}
 .sec,.summ,.hero,.tbl,.hc{border:1px solid var(--line-2)}
-.hero{background:color-mix(in srgb,var(--pine) 8%,var(--surface));border-color:color-mix(in srgb,var(--pine) 45%,var(--line-2))}
+.hero{background:color-mix(in srgb,var(--pine) 6%,var(--surface));border-color:color-mix(in srgb,var(--pine) 35%,var(--line-2))}
 .dh{background:var(--paper-2);color:var(--ink);font-weight:700}
-.seg{border:1px solid var(--line-2)}
+.tile[class*="hue-"]{box-shadow:0 0 0 1px color-mix(in srgb,var(--h) 45%,#000),0 7px 14px -6px color-mix(in srgb,var(--h) 80%,transparent)}
+.seg{border:1px solid var(--line-2);border-radius:999px}
+.seg button{border-radius:999px}
 .seg button.on{font-weight:700}
-.btn{border-color:var(--line-2)}
-.inp,.chip{border-color:var(--line-2)}
-.tabbar{border:1px solid var(--line-2)}
-.tile[class*="hue-"]{box-shadow:0 0 0 1px color-mix(in srgb,var(--h) 55%,#000),0 7px 14px -6px color-mix(in srgb,var(--h) 80%,transparent)}
+.tabbar{border:1px solid var(--line-2);border-radius:999px;padding:5px}
+.tabbar button{border-radius:999px}
+.fab{border-radius:999px}
+.btn{border-radius:16px;border-color:var(--line-2)}
+.btn.sm{border-radius:999px}
+.inp{border-radius:14px;border-color:var(--line-2)}
+.chip{border-color:var(--line-2)}
+.toast{border-radius:18px}
 </style>
 </head>
 <body>
