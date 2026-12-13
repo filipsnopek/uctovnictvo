@@ -776,6 +776,27 @@ button.done,button.done:disabled{background:var(--inc)!important;opacity:1!impor
 .btn.more{margin-top:12px}
 }
 .fld label .opt{font-weight:500;color:var(--ink-3)}
+/* vyšší kontrast prvkov */
+:root{--paper:#e3e8ee;--paper-2:#d6dde5;--line:#c9d1da;--line-2:#9aa6b3;--ink:#050a10;--ink-2:#36424f;--ink-3:#4d5966;--pine:#06694f;--pine-soft:#cdeee1}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--line:#2c3947;--line-2:#4d5f72;--ink-2:#b8c4d0;--paper-2:#202c38}}
+:root[data-theme=dark]{--line:#2c3947;--line-2:#4d5f72;--ink-2:#b8c4d0;--paper-2:#202c38}
+.sec,.summ,.hero{border:1.5px solid var(--line-2)}
+.tbl{border:1.5px solid var(--line-2)}
+.hero{background:color-mix(in srgb,var(--pine) 13%,var(--surface));border-color:var(--pine)}
+.dh{background:var(--paper-2);color:var(--ink);font-weight:700;border-top:1.5px solid var(--line-2)}
+.tx{border-top:1px solid var(--line-2)}
+.tabbar{border:1.5px solid var(--line-2)}
+.tabbar button.on{background:var(--pine);color:var(--on-pine)}
+.seg{background:var(--paper-2);border:1.5px solid var(--line-2)}
+.seg button.on{background:var(--ink);color:var(--surface);box-shadow:none;font-weight:700}
+.btn{border-color:var(--line-2)}
+.btn.primary{border-color:var(--pine)}
+.inp{border:1.5px solid var(--line-2)}
+.chip{border:1.5px solid var(--line-2)}
+.fab{box-shadow:0 12px 24px -8px color-mix(in srgb,var(--pine) 80%,transparent),0 0 0 2px var(--surface)}
+.tile[class*="hue-"]{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--h) 70%,#000),0 7px 14px -6px color-mix(in srgb,var(--h) 80%,transparent)}
+.summ .sc+.sc{border-left:1.5px solid var(--line-2)}
+.hc{border:1.5px solid var(--line-2)}
 </style>
 </head>
 <body>
