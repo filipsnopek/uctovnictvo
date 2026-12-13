@@ -1157,6 +1157,7 @@ function recatLocal(type,from,to){
 }
 
 /* ====================== akcie (delegované udalosti) ====================== */
+function applyTheme(){var t=ls('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme')}
 var ACT={
   add:function(){openAdd()},
   tab:function(el){S.from='';S.anim=true;S.tab=el.getAttribute('data-v');if(S.tab==='dash'&&S.mode!=='month')S.mode='month';S.limit=100;render();window.scrollTo(0,0)},
