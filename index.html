@@ -894,6 +894,10 @@ h1,h2,h3,.hero-num{font-weight:800;letter-spacing:-.035em}
 .cm-acts{position:sticky;bottom:-24px;margin:8px 0 0;padding:12px 0 calc(16px + env(safe-area-inset-bottom));background:var(--surface);z-index:3}
 .ov.center .cm-acts{bottom:-20px}
 .cm-acts .btn{flex:1}
+/* záhlavie dňa: text na stred pásu, súčet dňa v jednej osi so sumami riadkov */
+.dh{align-items:center;padding:9px 16px}
+@media (min-width:760px){.dh>span:last-child{margin-right:90px}}
+@media (min-width:1000px) and (max-width:1499px){.dh>span:last-child{margin-right:74px}}
 </style>
 </head>
 <body>
