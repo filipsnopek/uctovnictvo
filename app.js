@@ -465,13 +465,15 @@ function mountForm(root,opt){
     if(!date.value){setErr('date','Vyber dátum.');if(!bad)date.focus();bad=true}
     if(bad)return;
     var d={id:rec?rec.id:uid(),date:date.value,type:f.type,cat:f.cat||fallbackCat(f.type),desc:cap(desc.value),amt:a,note:cap(q('note').value)};
-    if(!rec){
-      var key=(d.desc||d.cat).toLowerCase(),cents=Math.round(a*100);
-      var same=S.recs.filter(function(r){return r.type===d.type&&r.date===d.date&&Math.round(r.amt*100)===cents&&(r.desc||r.cat).toLowerCase()===key});
+    var key=(d.desc||d.cat).toLowerCase(),cents=Math.round(a*100);
+    /* pri úprave sa kontroluje len keď sa zmenil deň, typ, suma alebo položka */
+    var changed=!rec||rec.date!==d.date||rec.type!==d.type||Math.round(rec.amt*100)!==cents||(rec.desc||rec.cat).toLowerCase()!==key;
+    if(changed){
+      var same=S.recs.filter(function(r){return (!rec||r.id!==rec.id)&&r.type===d.type&&r.date===d.date&&Math.round(r.amt*100)===cents&&(r.desc||r.cat).toLowerCase()===key});
       if(same.length){
         var s0=same[0],sign=d.type==='Príjem'?'+':'−';
         q('submit').disabled=true;
-        confirmDlg({title:'Možný duplikát',html:'<p class="dup-t">'+(same.length>1?'V ten istý deň už máš '+same.length+' rovnaké záznamy:':'V ten istý deň už je zapísaný rovnaký záznam:')+'</p><p class="dup-r"><b>'+esc((s0.desc||s0.cat)+', '+sign+eur(s0.amt)+' ('+s0.cat+')')+'</b></p><p class="dup-q">Pridať aj tak?</p>',ok:'Pridať aj tak'}).then(function(ok){
+        confirmDlg({title:'Možný duplikát',html:'<p class="dup-t">'+(same.length>1?'V ten istý deň už máš '+same.length+' rovnaké záznamy:':'V ten istý deň už je zapísaný rovnaký záznam:')+'</p><p class="dup-r"><b>'+esc((s0.desc||s0.cat)+', '+sign+eur(s0.amt)+' ('+s0.cat+')')+'</b></p><p class="dup-q">'+(rec?'Uložiť aj tak?':'Pridať aj tak?')+'</p>',ok:rec?'Uložiť aj tak':'Pridať aj tak'}).then(function(ok){
           q('submit').disabled=false;
           if(ok)commit(d);else try{amt.focus()}catch(e){}
         });
