@@ -1,6 +1,6 @@
 /* Služba na pozadí: rýchly štart a vždy čerstvá verzia stránky. Údaje z tabuľky sa sem neukladajú. */
-var CACHE='uctovnictvo-shell-v33';
-var SHELL=['./','index.html','app.js','config.js','manifest.webmanifest','icon-192.png'];
+var CACHE='uctovnictvo-shell-v34';
+var SHELL=['./','index.html','styles.css','app.js','config.js','manifest.webmanifest','icon-192.png'];
 self.addEventListener('install',function(e){
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(function(c){return Promise.all(SHELL.map(function(u){return c.add(new Request(u,{cache:'reload'})).catch(function(){})}))}));
