@@ -898,6 +898,23 @@ h1,h2,h3,.hero-num{font-weight:800;letter-spacing:-.035em}
 .dh{align-items:center;padding:9px 16px}
 @media (min-width:760px){.dh>span:last-child{margin-right:90px}}
 @media (min-width:1000px) and (max-width:1499px){.dh>span:last-child{margin-right:74px}}
+/* Hromadný výber */
+.selbtn2.on{background:var(--pine-soft);color:var(--pine);border-color:var(--pine)}
+.selm .tx{cursor:pointer}
+.selm .tx .tx-act,.selm .tx .swl,.selm .tx .swr{display:none!important}
+.tx.sel{background:var(--pine-soft)}
+.selm .tx .tile{position:relative;overflow:visible}
+.selm .tx .tile::after{content:"";position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;box-sizing:border-box;border-radius:50%;background:var(--surface);border:2px solid var(--line-2,#c9d6cf);transition:background .15s,border-color .15s}
+.selm .tx.sel .tile::after{background:var(--pine) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/12px no-repeat;border-color:var(--surface)}
+body.selmode .fab{display:none}
+#selbar{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:6px;padding:7px 8px 7px 6px;border-radius:999px;background:var(--surface);border:1.5px solid var(--bd);box-shadow:var(--sh-up);animation:up .2s ease-out;max-width:600px;margin:0 auto}
+#selbar .sb-i{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+#selbar .sb-n{font-size:14px;font-weight:700;white-space:nowrap}
+#selbar .sb-i .lnk{align-self:flex-start;font-size:12.5px;padding:0;min-height:0;white-space:nowrap}
+#selbar .btn.sm{flex:none;padding:6px 12px}
+#selbar .btn:disabled{opacity:.45}
+@media (min-width:1000px){#selbar{left:236px;right:376px;bottom:24px}}
+@media (prefers-reduced-motion:reduce){#selbar{animation:none}}
 </style>
 </head>
 <body>
