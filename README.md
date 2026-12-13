@@ -2,7 +2,7 @@
 
 Súkromná aplikácia na evidenciu príjmov a výdavkov.
 
-- **Aplikácia** (`index.html`, `app.js`) beží na GitHub Pages. Je verejne dostupná, ale bez prihlásenia ukáže len prihlasovaciu obrazovku.
+- **Aplikácia** (`index.html`, `js/`) beží na GitHub Pages. Je verejne dostupná, ale bez prihlásenia ukáže len prihlasovaciu obrazovku.
 - **Dáta** sú len v tvojej Google tabuľke (hárky „Záznamy“, „Kategórie“, „Pravidelné“). V repozitári nie sú nikdy.
 - **API** (`backend/`) beží v Apps Scripte pod tvojím účtom. Pri každom volaní overí podpísaný prístupový kľúč a zoznam povolených e-mailov. Bez platného kľúča nevráti žiadne dáta.
 
