@@ -88,7 +88,7 @@ function onCred(resp){
 }
 function renderAcct(){
   var s=getSess();if(!s){$('#acct').innerHTML='';return}
-  $('#acct').innerHTML='<b title="'+esc(s.email)+'">'+esc(s.name||s.email)+'</b><span>'+esc(s.email)+'</span>';
+  $('#acct').innerHTML='<b title="'+esc(s.email)+'">'+esc(s.name||s.email)+'</b><span>'+esc(s.email)+'</span><button type="button" class="lnk act" data-a="logout">'+ic('logout')+'Odhlásiť sa</button>';
 }
 function buzz(n){try{if(navigator.vibrate)navigator.vibrate(n)}catch(e){}}
 function uid(){return 'r'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()).replace(/-/g,'').slice(0,11)}
@@ -99,7 +99,7 @@ function nextN(){return S.recs.reduce(function(m,r){return Math.max(m,r.n||0)},0
 function addDays(s,n){var p=s.split('-'),d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+n));return d.toISOString().slice(0,10)}
 var mql=window.matchMedia('(min-width:1000px)');var isDesk=function(){return mql.matches};
 
-var P={checks:'M4 5h16v14H4zM8 12.5l3 3 5-6',trendup:'M3 17l6-6 4 4 8-8M15 7h6v6',lock:'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',pause:'M9 5v14M15 5v14',copy:'M9 9h10v10H9zM5 15V5h10',home:'M3 11l9-8 9 8M5 9.5V20h14V9.5M10 20v-6h4v6',plus:'M12 5v14M5 12h14',chart:'M5 20v-8M12 20V5M19 20v-12',list:'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01',
+var P={logout:'M10 4H5v16h5M15 8l4 4-4 4M19 12H9',checks:'M4 5h16v14H4zM8 12.5l3 3 5-6',trendup:'M3 17l6-6 4 4 8-8M15 7h6v6',lock:'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',pause:'M9 5v14M15 5v14',copy:'M9 9h10v10H9zM5 15V5h10',home:'M3 11l9-8 9 8M5 9.5V20h14V9.5M10 20v-6h4v6',plus:'M12 5v14M5 12h14',chart:'M5 20v-8M12 20V5M19 20v-12',list:'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01',
  gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
  chev:'M9 6l6 6-6 6',filter:'M3 5h18l-7 8v6l-4-2v-4L3 5z',grip:'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',bolt:'M13 2L4 14h7l-1 8 9-12h-7l1-8z',
  eyeoff:'M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A9.8 9.8 0 0 1 12 5c5 0 8.5 4 9.5 7a13 13 0 0 1-2.6 3.8M6.1 6.1A13 13 0 0 0 2.5 12c1 3 4.5 7 9.5 7a9.6 9.6 0 0 0 4.1-.9',
@@ -908,7 +908,7 @@ function renderSettings(){
    '<h2 class="sech">Zobrazenie čísel</h2><div class="tbl"><div class="acc qs"><div class="qst"><b>Bez investícií a veľkých nákupov</b><span>Skryje z Prehľadu a Grafov výdavky v kategóriách označených „Mimo bežných výdavkov“. Platí na všetkých tvojich zariadeniach.</span></div><label class="switch"><input type="checkbox" data-big="1" aria-label="Bez investícií a veľkých nákupov"'+(S.hideBig?' checked':'')+'></label></div></div>'+
    '<h2 class="sech">Rýchly štart</h2><div class="tbl"><div class="acc qs"><div class="qst"><b>Otvoriť okamžite</b><span>Zapamätá si posledné údaje v tomto zariadení a ukáže ich hneď, kým sa načíta aktuálny stav. Po odhlásení sa vymažú.</span></div><label class="switch"><input type="checkbox" data-qs="1" aria-label="Rýchly štart"'+(cacheOn()?' checked':'')+'></label></div></div>'+
    '<h2 class="sech">Zabezpečenie</h2><div class="tbl"><div class="acc qs"><div class="qst"><b>Zámok appky</b><span>'+(alSupported()?'Pri otvorení vypýta odtlačok alebo zámku telefónu. Chráni pred tým, aby ti niekto otvoril appku na odomknutom telefóne.':'Tento prehliadač zámok nepodporuje.')+'</span></div><label class="switch"><input type="checkbox" data-al="1" aria-label="Zámok appky"'+(alOn()?' checked':'')+(alSupported()?'':' disabled')+'></label></div>'+
-   (alOn()?'<div class="acc al2"><div class="qst"><b>Zamknúť</b><span>Po akej dobe mimo appky sa má zamknúť.</span></div><div class="seg sm" role="group" aria-label="Zamknúť po">'+[['0','Hneď'],['60','Po 1 min'],['300','Po 5 min']].map(function(x){return '<button data-a="aldelay" data-v="'+x[0]+'" class="'+(String(alDelay())===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div></div>':'')+'</div>'+
+   (alOn()?'<div class="acc qs"><div class="qst"><b>Zamknúť</b><span>Po akej dobe mimo appky sa má zamknúť.</span></div><select class="inp" data-aldelay="1" aria-label="Zamknúť po">'+[['0','Hneď'],['60','Po 1 minúte'],['300','Po 5 minútach']].map(function(x){return '<option value="'+x[0]+'"'+(String(alDelay())===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></div>':'')+'</div>'+
    '<h2 class="sech">Vzhľad</h2><div class="seg" role="group" aria-label="Vzhľad">'+[['','Podľa systému'],['light','Svetlý'],['dark','Tmavý']].map(function(x){return '<button data-a="theme" data-v="'+x[0]+'" class="'+((ls('theme')||'')===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>'+
    (se?'<h2 class="sech">Účet</h2><div class="tbl"><div class="acc"><div><b>'+esc(se.name||se.email)+'</b><span>'+esc(se.email)+'</span></div><button class="btn ghost" data-a="logout">Odhlásiť sa</button></div></div>':'');
 }
@@ -1204,6 +1204,7 @@ document.addEventListener('click',function(e){
 });
 document.addEventListener('change',function(e){
   var t=e.target;
+  if(t.matches('[data-aldelay]')){ls('aldelay',t.value);return}
   if(t.matches('[data-qs]')){ls('quickstart',t.checked?'1':'0');if(t.checked)saveCache({records:S.recs,categories:S.cats,quick:S.quick,rules:S.rules,caps:S.caps||[],settings:{hideBig:S.hideBig?'1':'0'},today:S.today,title:document.title});else dropCache();toast(t.checked?'Rýchly štart zapnutý':'Rýchly štart vypnutý');return}
   if(t.matches('[data-al]')){
     t.disabled=true;
