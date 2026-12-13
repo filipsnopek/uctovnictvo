@@ -17,6 +17,7 @@ import { openRule, saveRule } from './recurring.js';
 import { renderSettings } from './settings.js';
 import { renderStats } from './stats.js';
 
+function applyTheme(){var t=ls('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme')}
 export var ACT={
   add:function(){openAdd()},
   tab:function(el){S.from='';S.anim=true;S.tab=el.getAttribute('data-v');if(S.tab==='dash'&&S.mode!=='month')S.mode='month';S.limit=100;render();window.scrollTo(0,0)},
