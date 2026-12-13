@@ -82,13 +82,18 @@ function onCred(resp){
     .then(function(r){return r.json().catch(function(){throw new Error('Server neodpovedal správne.')})})
     .then(function(j){
       if(!j.ok)throw new Error(j.error||'Prihlásenie zlyhalo.');
+      try{var pl=JSON.parse(decodeURIComponent(escape(atob(resp.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))));if(pl.picture&&/^https:\/\//.test(pl.picture))j.data.pic=pl.picture}catch(_){}
       setSess(j.data);$('#login').hidden=true;$('#lerr').textContent='';load();
     })
     .catch(function(e){var m=errMsg(e);$('#lerr').textContent=m==='Failed to fetch'?netErr().message:m});
 }
+function avatar(s){
+  var ini=(s.name||s.email||'?').trim().charAt(0).toLocaleUpperCase('sk');
+  return '<i class="av" aria-hidden="true">'+esc(ini)+(s.pic?'<img src="'+esc(s.pic)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'</i>';
+}
 function renderAcct(){
   var s=getSess();if(!s){$('#acct').innerHTML='';return}
-  $('#acct').innerHTML='<b title="'+esc(s.email)+'">'+esc(s.name||s.email)+'</b><span>'+esc(s.email)+'</span><button type="button" class="lnk act" data-a="logout">'+ic('logout')+'Odhlásiť sa</button>';
+  $('#acct').innerHTML='<div class="acct-r">'+avatar(s)+'<div class="acct-t"><b title="'+esc(s.email)+'">'+esc(s.name||s.email)+'</b><span>'+esc(s.email)+'</span></div></div><button type="button" class="lnk act" data-a="logout">'+ic('logout')+'Odhlásiť sa</button>';
 }
 function buzz(n){try{if(navigator.vibrate)navigator.vibrate(n)}catch(e){}}
 function uid(){return 'r'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()).replace(/-/g,'').slice(0,11)}
@@ -910,7 +915,7 @@ function renderSettings(){
    '<h2 class="sech">Zabezpečenie</h2><div class="tbl"><div class="acc qs"><div class="qst"><b>Zámok appky</b><span>'+(alSupported()?'Pri otvorení vypýta odtlačok alebo zámku telefónu. Chráni pred tým, aby ti niekto otvoril appku na odomknutom telefóne.':'Tento prehliadač zámok nepodporuje.')+'</span></div><label class="switch"><input type="checkbox" data-al="1" aria-label="Zámok appky"'+(alOn()?' checked':'')+(alSupported()?'':' disabled')+'></label></div>'+
    (alOn()?'<div class="acc qs"><div class="qst"><b>Zamknúť</b><span>Po akej dobe mimo appky sa má zamknúť.</span></div><select class="inp" data-aldelay="1" aria-label="Zamknúť po">'+[['0','Hneď'],['60','Po 1 minúte'],['300','Po 5 minútach']].map(function(x){return '<option value="'+x[0]+'"'+(String(alDelay())===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></div>':'')+'</div>'+
    '<h2 class="sech">Vzhľad</h2><div class="seg" role="group" aria-label="Vzhľad">'+[['','Podľa systému'],['light','Svetlý'],['dark','Tmavý']].map(function(x){return '<button data-a="theme" data-v="'+x[0]+'" class="'+((ls('theme')||'')===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>'+
-   (se?'<h2 class="sech">Účet</h2><div class="tbl"><div class="acc"><div><b>'+esc(se.name||se.email)+'</b><span>'+esc(se.email)+'</span></div><button class="btn ghost" data-a="logout">Odhlásiť sa</button></div></div>':'');
+   (se?'<h2 class="sech">Účet</h2><div class="tbl"><div class="acc"><div class="acc-w">'+avatar(se)+'<div><b>'+esc(se.name||se.email)+'</b><span>'+esc(se.email)+'</span></div></div><button class="btn ghost" data-a="logout">Odhlásiť sa</button></div></div>':'');
 }
 function renderRec(){
   var ex=0,inc=0;S.rules.forEach(function(r){if(!r.active)return;if(r.type==='Príjem')inc+=r.amt;else ex+=r.amt});
