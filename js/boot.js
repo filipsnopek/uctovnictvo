@@ -16,7 +16,7 @@ export function skeleton(){
    '<div class="skrow3"><div>'+r(12,'60%',8)+r(22,'80%')+'</div><div>'+r(12,'60%',8)+r(22,'80%')+'</div><div>'+r(12,'60%',8)+r(22,'80%')+'</div></div>'+
    '<div style="margin:30px 0 14px">'+r(22,'190px')+'</div>'+row+row+row+row;
 }
-export function cacheOn(){return ls('quickstart')==='1'}
+export function cacheOn(){return ls('quickstart')!=='0'}
 export function saveCache(d){if(!cacheOn())return;try{localStorage.setItem('uc_cache',JSON.stringify({records:d.records,categories:d.categories,quick:d.quick||{},rules:d.rules||[],settings:d.settings||{},caps:d.caps||[],today:d.today,title:d.title}))}catch(e){}}
 export function dropCache(){try{localStorage.removeItem('uc_cache')}catch(e){}}
 export function syncBar(on){var tg=$('#synctag');if(!tg){tg=document.createElement('div');tg.id='synctag';tg.className='synctag';tg.setAttribute('role','status');tg.innerHTML=ic('refresh')+'<span>Synchronizujem…</span>';document.body.appendChild(tg)}tg.hidden=!on;var b=$('#syncbar');if(!b){b=document.createElement('div');b.id='syncbar';b.className='syncbar';b.setAttribute('role','status');b.setAttribute('aria-label','Aktualizujem údaje');document.body.appendChild(b)}b.hidden=!on}
