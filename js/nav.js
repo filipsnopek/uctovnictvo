@@ -3,6 +3,7 @@ import { selUpdate } from './bulk.js';
 import { renderCats } from './cats.js';
 import { $, S, esc, isDesk, mql } from './core.js';
 import { mountPanel } from './form.js';
+import { h, raw } from './html.js';
 import { ic } from './icons.js';
 import { renderList } from './list.js';
 import { renderDash, runCu } from './overview.js';
@@ -13,11 +14,11 @@ import { renderStats } from './stats.js';
 
 export function avatar(s){
   var ini=(s.name||s.email||'?').trim().charAt(0).toLocaleUpperCase('sk');
-  return '<i class="av" aria-hidden="true">'+esc(ini)+(s.pic?'<img src="'+esc(s.pic)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'</i>';
+  return h`<i class="av" aria-hidden="true">${ini}${s.pic?h`<img src="${s.pic}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</i>`.toString();
 }
 export function renderAcct(){
   var s=getSess();if(!s){$('#acct').innerHTML='';return}
-  $('#acct').innerHTML='<div class="acct-r">'+avatar(s)+'<div class="acct-t"><b title="'+esc(s.email)+'">'+esc(s.name||s.email)+'</b><span>'+esc(s.email)+'</span></div></div><button type="button" class="lnk act" data-a="logout">'+ic('logout')+'Odhlásiť sa</button>';
+  $('#acct').innerHTML=h`<div class="acct-r">${raw(avatar(s))}<div class="acct-t"><b title="${s.email}">${s.name||s.email}</b><span>${s.email}</span></div></div><button type="button" class="lnk act" data-a="logout">${raw(ic('logout'))}Odhlásiť sa</button>`.toString();
 }
 export var NAV=[['dash','home','Prehľad'],['list','list','Záznamy'],['stats','chart','Grafy'],['set','gear','Nastavenia']];
 export function renderNav(){
