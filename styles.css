@@ -3159,3 +3159,15 @@ body.selmode .fab { display: none; }
   align-items: center;
   gap: 12px;
 }
+
+/* rýchly výber vo formulári: menšie čipy, aby sa ich zmestilo viac */
+.picks[data-r="quick"] { gap: 6px; }
+.picks[data-r="quick"] .chip.q {
+  padding: 5px 10px;
+  gap: 5px;
+  font-size: 13px;
+}
+.picks[data-r="quick"] .chip.q .ci {
+  width: 15px;
+  height: 15px;
+}
