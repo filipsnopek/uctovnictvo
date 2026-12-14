@@ -3171,3 +3171,30 @@ body.selmode .fab { display: none; }
   width: 15px;
   height: 15px;
 }
+
+/* výber kategórie vo formulári: rovnako menšie čipy */
+.chips[data-r="cats"] { gap: 6px; }
+.chips[data-r="cats"] .chip {
+  padding: 5px 10px;
+  gap: 5px;
+  font-size: 13px;
+}
+.chips[data-r="cats"] .chip .ci {
+  width: 15px;
+  height: 15px;
+}
+.catrow { gap: 8px; }
+.catrow button.cur-c {
+  padding: 5px 10px;
+  gap: 6px;
+  font-size: 13px;
+}
+.catrow .cur-c .ci {
+  width: 16px;
+  height: 16px;
+}
+.catrow .cur-c .chv {
+  width: 14px;
+  height: 14px;
+}
+.catrow .auto { font-size: 12px; }
