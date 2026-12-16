@@ -3198,3 +3198,35 @@ body.selmode .fab { display: none; }
   height: 14px;
 }
 .catrow .auto { font-size: 12px; }
+
+/* Hero karta na širokom desktope: zelený ľavý panel, vpravo neutrálny panel s príjmami, výdavkami a odhadom */
+@media (min-width:1500px) {
+  .hero.hv1 {
+    display: grid;
+    grid-template-columns: minmax(400px,34%) 1fr;
+  }
+  .hero.hv1 .hz-t {
+    padding: 26px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .hero.hv1 .hz-b {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 22px 36px;
+  }
+  .hero.hv1 .hz-b .h1rows div { font-size: 13px; }
+  .hero.hv1 .hz-b .h1rows b { font-size: 22px; }
+  .hero.hv1 .hz-b .sw { top: 5px; }
+  .hero.hv1 .hz-t .hero-top:not(:has(.hero-sw)) {
+    right: 20px;
+    top: 16px;
+  }
+  .hero.hv1 .hz-t .hero-sw {
+    font-size: 12px;
+    padding: 7px 11px;
+    align-self: flex-start;
+  }
+}
