@@ -3244,23 +3244,12 @@ body.selmode .fab { display: none; }
   left: calc(var(--sp) + 50px);
   right: var(--sp);
 }
-/* čiara medzi riadkami zostáva rovnako úzka ako predtým, hoci riadok je teraz širší */
-.sec>.tbl .tx {
-  border-top-color: transparent;
-  background-image: linear-gradient(var(--line),var(--line));
-  background-repeat: no-repeat;
-  background-origin: border-box;
-  background-size: calc(100% - 2 * (var(--sp) - 8px)) 1.5px;
-  background-position: center top;
-}
-.sec>.tbl .tx:hover {
-  background-color: color-mix(in srgb,var(--paper) 70%,var(--surface));
-  background-image: linear-gradient(var(--line),var(--line));
-}
-.sec>.tbl .dh+.tx,
-.sec>.tbl .dh+.tx:hover {
-  background-image: none;
-}
+/* jedna čiara medzi riadkami cez celú šírku riadku (border), bez druhej čiary ::before */
+.tx+.tx::before, .tx+.rl::before, .rl+.rl::before { display: none; }
+.tbl .tx { border-top-color: var(--line); }
+.tbl .dh+.tx { border-top-width: 0; }
+.sec>.tbl .tx { border-top-width: 1.5px; }
+.sec>.tbl .dh+.tx { border-top-width: 0; }
 
 /* stĺpec s tlačidlami pri hoveri (duplikovať, upraviť, zmazať) je dosť široký, aby neprekrýval sumu */
 @media (min-width:1000px) and (max-width:1499px) {
