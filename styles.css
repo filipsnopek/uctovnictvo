@@ -3267,3 +3267,5 @@ body.selmode .fab { display: none; }
 @media (min-width:1000px) {
   .dh>span:last-child { margin-right: 110px; }
 }
+/* tieň ikony v riadku nesmie zasahovať do čiary pod riadkom (čiara pôsobila vyblednuto) */
+.tx .tile[class*="hue-"] { box-shadow: 0 0 0 1.5px color-mix(in srgb,var(--h) 35%,#fff),0 6px 10px -6px color-mix(in srgb,var(--h) 80%,transparent); }
