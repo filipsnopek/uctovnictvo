@@ -3271,3 +3271,10 @@ body.selmode .fab { display: none; }
 .tx .tile[class*="hue-"] { box-shadow: 0 0 0 1.5px color-mix(in srgb,var(--h) 35%,#fff),0 6px 10px -6px color-mix(in srgb,var(--h) 80%,transparent); }
 /* odkazy vyzerajú ako tlačidlá (Zálohy: Otvoriť, Otvoriť priečinok) */
 a.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+/* úprava záznamu: Duplikovať a Zmazať vedľa seba, aby pripnutá lišta nezakrývala dátum */
+.qsub.ed { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.qsub.ed > [data-r="submit"] { grid-column: 1 / -1; }
+.qsub.ed .btn.ghost { margin-top: 0; width: auto; }
+.qsub.ed .btn:not(.primary) { min-width: 0; padding-left: 10px; padding-right: 10px; }
+.qsub.ed { align-items: stretch; }
+.qsub.ed > .btn:not(.primary) { height: auto; }
