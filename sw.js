@@ -1,5 +1,5 @@
 /* Služba na pozadí: rýchly štart a vždy čerstvá verzia stránky. Údaje z tabuľky sa sem neukladajú. */
-var CACHE='uctovnictvo-shell-v41';
+var CACHE='uctovnictvo-shell-v42';
 var SHELL=['./','index.html','styles.css','js/actions.js','js/api.js','js/applock.js','js/boot.js','js/bulk.js','js/calc.js','js/catpick.js','js/cats.js','js/components.js','js/core.js','js/data.js','js/dialogs.js','js/form.js','js/gestures.js','js/html.js','js/icons.js','js/list.js','js/main.js','js/nav.js','js/overview.js','js/period.js','js/quick.js','js/records.js','js/recurring.js','js/settings.js','js/stats.js','config.js','manifest.webmanifest','icon-192.png'];
 self.addEventListener('install',function(e){
   self.skipWaiting();
