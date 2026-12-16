@@ -29,10 +29,24 @@ export function handleLaunch(){
     openAdd();
   }catch(e){}
 }
+/** Dnešný dátum podľa hodín zariadenia (yyyy-mm-dd). */
+export function localToday(){
+  var n=new Date(),p=function(x){return (x<10?'0':'')+x};
+  return n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate());
+}
+/** Ak sa od načítania zmenil deň (appka ostala otvorená cez polnoc), obnoví dátum a dotiahne nové údaje. */
+export function newDayCheck(){
+  if(!S.loaded||S.pend>0)return;
+  var t=localToday();
+  if(t===S.dayChk)return;
+  S.dayChk=t;S.today=t;render();
+  getData().then(function(d){boot(d)}).catch(function(){});
+}
+var dayWatch=false;
 export function boot(d,stale){
   var first=!S.loaded;
   if(first&&!stale)S.anim=true;
-  S.recs=d.records;S.cats=d.categories;S.quick=d.quick||{};S.rules=d.rules||[];S.caps=d.caps||[];S.today=d.today;S.loaded=true;S.stale=!!stale;
+  S.recs=d.records;S.cats=d.categories;S.quick=d.quick||{};S.rules=d.rules||[];S.caps=d.caps||[];S.today=stale?localToday():d.today;S.dayChk=localToday();S.loaded=true;S.stale=!!stale;
   S.hideBig=(d.settings&&d.settings.hideBig!=null)?d.settings.hideBig==='1':ls('hideBig')==='1';
   if(d.settings&&d.settings.hideBig!=null)ls('hideBig',d.settings.hideBig);
   if(first){var t=d.today.split('-');S.y=+t[0];S.m=+t[1]}
@@ -51,6 +65,7 @@ export function getData(n){
   });
 }
 export function load(){
+  if(!dayWatch){dayWatch=true;document.addEventListener('visibilitychange',function(){if(!document.hidden)newDayCheck()});setInterval(newDayCheck,60000)}
   var cached=null;
   if(cacheOn()&&!S.loaded){try{cached=JSON.parse(localStorage.getItem('uc_cache')||'null')}catch(e){}}
   if(cached&&cached.records&&cached.categories&&cached.today){boot(cached,true);syncBar(true)}
