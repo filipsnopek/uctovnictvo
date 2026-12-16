@@ -3261,3 +3261,20 @@ body.selmode .fab { display: none; }
 .sec>.tbl .dh+.tx:hover {
   background-image: none;
 }
+
+/* stĺpec s tlačidlami pri hoveri (duplikovať, upraviť, zmazať) je dosť široký, aby neprekrýval sumu */
+@media (min-width:1000px) and (max-width:1499px) {
+  .th,
+  .tx {
+    grid-template-columns: 42px minmax(0,1fr) 104px 96px;
+  }
+}
+@media (min-width:1500px) {
+  .th,
+  .tx {
+    grid-template-columns: 42px minmax(0,1fr) 200px 110px 96px;
+  }
+}
+@media (min-width:1000px) {
+  .dh>span:last-child { margin-right: 110px; }
+}
