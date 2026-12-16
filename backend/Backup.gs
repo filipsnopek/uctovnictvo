@@ -1,17 +1,19 @@
 /**
- * Automatická mesačná záloha.
- * Raz mesiac (1. dňa, okolo 3:00) vytvorí kópiu celej tabuľky na tvojom Google Disku v priečinku
- * "Domáce účtovníctvo – zálohy". Ponechá posledné BACKUP_KEEP zálohy, staršie dá do koša
- * (z koša sa dajú ešte 30 dní vrátiť).
+ * Automatické zálohy tabuľky na tvojom Google Disku, v priečinku "Domáce účtovníctvo – zálohy".
+ * Denná záloha (každú noc okolo 3:00), ponechá sa posledných BACKUP_DAILY_KEEP dní.
+ * (Staršie mesačné zálohy "Záloha – …" zostávajú na Disku, v appke sa nezobrazujú a nové sa už nevytvárajú.)
+ * Staršie zálohy sa dajú do koša (z koša sa dajú ešte 30 dní vrátiť).
  *
  * Zapnutie: v editore Apps Script vyber funkciu setupBackup a klikni na Spustiť (jednorazovo).
- * Pri prvom spustení Google vypýta povolenie na prístup k Disku.
- * Funkcie nie sú v Api.gs, takže sa nedajú zavolať z appky ani zvonka.
+ * Pri prvom spustení Google vypýta povolenie na prístup k Disku. Opätovné spustenie je bezpečné
+ * (staré spúšťače sa nahradia, nič sa nezdvojí).
+ * Z appky (Nastavenia > Zálohy) sa volá len backupInfo; je v apiFuncs_ v Api.gs a vyžaduje prihlásenie.
+ * Ostatné funkcie z tohto súboru sa z appky ani zvonka zavolať nedajú.
  */
 
 const BACKUP_FOLDER = 'Domáce účtovníctvo – zálohy';
-const BACKUP_PREFIX = 'Záloha – Domáce účtovníctvo – ';
-const BACKUP_KEEP = 3; // koľko záloh sa ponechá (1 = vždy len posledná)
+const BACKUP_DAILY_PREFIX = 'Denná záloha – Domáce účtovníctvo – ';
+const BACKUP_DAILY_KEEP = 30; // koľko denných záloh sa ponechá
 const BACKUP_TZ = 'Europe/Bratislava';
 
 function backupFolder_() {
@@ -19,42 +21,68 @@ function backupFolder_() {
   return it.hasNext() ? it.next() : DriveApp.createFolder(BACKUP_FOLDER);
 }
 
-function runMonthlyBackup() {
+// Vytvorí kópiu tabuľky s daným názvom (rovnomenná sa nahradí) a ponechá len `keep` najnovších s týmto prefixom.
+function backupRun_(prefix, stamp, keep) {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
     const src = DriveApp.getFileById(ss_().getId());
     const folder = backupFolder_();
-    const name = BACKUP_PREFIX + Utilities.formatDate(new Date(), BACKUP_TZ, 'yyyy-MM');
-    // ak záloha pre tento mesiac už existuje (napr. pri opakovanom spustení), nahradí sa
+    const name = prefix + Utilities.formatDate(new Date(), BACKUP_TZ, stamp);
     const same = folder.getFilesByName(name);
     while (same.hasNext()) same.next().setTrashed(true);
     src.makeCopy(name, folder);
-    // staršie zálohy nad limit
     const all = [];
     const it = folder.getFiles();
     while (it.hasNext()) {
       const f = it.next();
-      if (f.getName().indexOf(BACKUP_PREFIX) === 0) all.push(f);
+      if (f.getName().indexOf(prefix) === 0) all.push(f);
     }
-    all.sort(function (a, b) { return a.getName() < b.getName() ? 1 : -1; }); // najnovšie prvé (názov končí rokom a mesiacom)
-    all.slice(Math.max(1, BACKUP_KEEP)).forEach(function (f) { f.setTrashed(true); });
+    all.sort(function (a, b) { return a.getName() < b.getName() ? 1 : -1; }); // najnovšie prvé (názov končí dátumom)
+    all.slice(Math.max(1, keep)).forEach(function (f) { f.setTrashed(true); });
   } finally { lock.releaseLock(); }
 }
 
-// Spusti jednorazovo: nastaví mesačné spúšťanie a hneď vytvorí prvú zálohu.
-function setupBackup() {
-  ScriptApp.getProjectTriggers().forEach(function (t) {
-    if (t.getHandlerFunction() === 'runMonthlyBackup') ScriptApp.deleteTrigger(t);
+function runDailyBackup() { backupRun_(BACKUP_DAILY_PREFIX, 'yyyy-MM-dd', BACKUP_DAILY_KEEP); }
+
+function backupTriggers_() {
+  return ScriptApp.getProjectTriggers().filter(function (t) {
+    const n = t.getHandlerFunction();
+    return n === 'runMonthlyBackup' || n === 'runDailyBackup';
   });
-  ScriptApp.newTrigger('runMonthlyBackup').timeBased().onMonthDay(1).atHour(3).inTimezone(BACKUP_TZ).create();
-  runMonthlyBackup();
-  return 'Hotovo. Záloha sa bude vytvárať 1. dňa v mesiaci. Prvú nájdeš v priečinku "' + BACKUP_FOLDER + '" na Google Disku.';
+}
+
+// Spusti jednorazovo: nastaví dennú zálohu (starý mesačný spúšťač zruší) a hneď vytvorí prvú zálohu.
+function setupBackup() {
+  backupTriggers_().forEach(function (t) { ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('runDailyBackup').timeBased().everyDays(1).atHour(3).inTimezone(BACKUP_TZ).create();
+  runDailyBackup();
+  return 'Hotovo. Záloha sa bude vytvárať každú noc (ponechá sa ' + BACKUP_DAILY_KEEP + ' dní). Nájdeš ich v priečinku "' + BACKUP_FOLDER + '" na Google Disku.';
 }
 
 // Vypne automatické zálohovanie (existujúce zálohy zostanú na Disku).
 function stopBackup() {
-  ScriptApp.getProjectTriggers().forEach(function (t) {
-    if (t.getHandlerFunction() === 'runMonthlyBackup') ScriptApp.deleteTrigger(t);
-  });
+  backupTriggers_().forEach(function (t) { ScriptApp.deleteTrigger(t); });
+}
+
+/** Zoznam záloh pre Nastavenia v appke (najnovšie prvé). */
+function backupInfo() {
+  const folder = backupFolder_();
+  const items = [];
+  const it = folder.getFiles();
+  while (it.hasNext()) {
+    const f = it.next();
+    const n = f.getName();
+    if (n.indexOf(BACKUP_DAILY_PREFIX) !== 0) continue;
+    items.push({ ts: f.getDateCreated().getTime(), url: f.getUrl() });
+  }
+  items.sort(function (a, b) { return b.ts - a.ts; });
+  let daily = false;
+  try {
+    daily = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'runDailyBackup'; });
+  } catch (e) { /* bez práva na spúšťače sa stav nezistí */ }
+  return {
+    daily: daily, folderUrl: folder.getUrl(), items: items.slice(0, 10),
+    keepDaily: BACKUP_DAILY_KEEP
+  };
 }

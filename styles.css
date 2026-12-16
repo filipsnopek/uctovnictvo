@@ -3269,3 +3269,5 @@ body.selmode .fab { display: none; }
 }
 /* tieň ikony v riadku nesmie zasahovať do čiary pod riadkom (čiara pôsobila vyblednuto) */
 .tx .tile[class*="hue-"] { box-shadow: 0 0 0 1.5px color-mix(in srgb,var(--h) 35%,#fff),0 6px 10px -6px color-mix(in srgb,var(--h) 80%,transparent); }
+/* odkazy vyzerajú ako tlačidlá (Zálohy: Otvoriť, Otvoriť priečinok) */
+a.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
