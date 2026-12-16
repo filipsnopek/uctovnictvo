@@ -18,8 +18,8 @@ export function mountForm(root,opt){
    '<div class="fld"><label>Poznámka <span class="opt">(nepovinné)</span></label><input class="inp" data-r="note" maxlength="500" autocomplete="off" placeholder="Napr. darček pre Imi, splátka na 3 mesiace"></div>'+
    '<div class="fld"><div class="lbl qlbl">Kategória'+(rec?'':'<button type="button" class="lnk act" data-ec="1">'+ic('edit')+'Upraviť</button>')+'</div><div class="catrow" data-r="catrow"></div><div class="chips" data-r="cats" hidden style="margin-top:10px"></div><div class="newc" data-r="newc" hidden><input class="inp" data-r="nci" value="📌" maxlength="4" style="width:64px;text-align:center" aria-label="Ikona"><input class="inp" data-r="ncn" placeholder="Názov kategórie" aria-label="Názov kategórie"><button type="button" class="btn" data-nc="1">Pridať</button></div></div>'+
    '<div class="fld"><label>Dátum</label><div class="dates"><button type="button" class="chip" data-d="0">Dnes</button><button type="button" class="chip" data-d="-1">Včera</button><input class="inp" type="date" data-r="date" aria-label="Dátum"></div><div class="err" data-r="e-date" role="alert"></div></div>'+
-   '<div class="qsub"><button class="btn primary lg" type="submit" data-r="submit"></button>'+
-   (rec?'<button type="button" class="btn danger" data-r="del">'+ic('trash')+'Zmazať záznam</button>':'')+'</div></form>';
+   '<div class="qsub'+(rec?' ed':'')+'"><button class="btn primary lg" type="submit" data-r="submit"></button>'+
+   (rec?'<button type="button" class="btn danger" data-r="del">'+ic('trash')+'Zmazať</button>':'')+'</div></form>';
   var form=$('form',root),q=function(n){return $('[data-r="'+n+'"]',root)};
   var amt=q('amt'),desc=q('desc'),date=q('date');
   if(rec){amt.value=String(rec.amt).replace('.',',');desc.value=rec.desc;if(rec.note)q('note').value=rec.note}
@@ -130,6 +130,6 @@ export function openEdit(id){
   var rec=S.recs.filter(function(r){return r.id===id})[0];if(!rec)return;
   openModal('Upraviť záznam',function(root,close){
     mountForm(root,{rec:rec,onDone:function(){close();render()},onDelete:function(){askDelete(id,close)}});
-    var dq=document.createElement('button');dq.type='button';dq.className='btn ghost';dq.innerHTML=ic('copy')+'Duplikovať s dnešným dátumom';dq.onclick=function(){dupNow(id,close)};var qs=$('.qsub',root);if(qs)qs.insertBefore(dq,qs.querySelector('[data-r="del"]'));
+    var dq=document.createElement('button');dq.type='button';dq.className='btn ghost';dq.innerHTML=ic('copy')+'Duplikovať';dq.title='Duplikovať s dnešným dátumom';dq.setAttribute('aria-label','Duplikovať s dnešným dátumom');dq.onclick=function(){dupNow(id,close)};var qs=$('.qsub',root);if(qs)qs.insertBefore(dq,qs.querySelector('[data-r="del"]'));
   });
 }
