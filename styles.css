@@ -3230,3 +3230,34 @@ body.selmode .fab { display: none; }
     align-self: flex-start;
   }
 }
+
+/* podfarbenie riadku pri hoveri ide po celej šírke karty, rovnako ako pás s dátumom */
+.sec>.tbl .tx,
+.sec>.tbl .rl {
+  margin-left: calc(8px - var(--sp));
+  margin-right: calc(8px - var(--sp));
+  padding-left: var(--sp);
+  padding-right: var(--sp);
+}
+.sec>.tbl .tx::before,
+.sec>.tbl .rl::before {
+  left: calc(var(--sp) + 50px);
+  right: var(--sp);
+}
+/* čiara medzi riadkami zostáva rovnako úzka ako predtým, hoci riadok je teraz širší */
+.sec>.tbl .tx {
+  border-top-color: transparent;
+  background-image: linear-gradient(var(--line),var(--line));
+  background-repeat: no-repeat;
+  background-origin: border-box;
+  background-size: calc(100% - 2 * (var(--sp) - 8px)) 1.5px;
+  background-position: center top;
+}
+.sec>.tbl .tx:hover {
+  background-color: color-mix(in srgb,var(--paper) 70%,var(--surface));
+  background-image: linear-gradient(var(--line),var(--line));
+}
+.sec>.tbl .dh+.tx,
+.sec>.tbl .dh+.tx:hover {
+  background-image: none;
+}
