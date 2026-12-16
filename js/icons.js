@@ -1,3 +1,5 @@
+import { GL } from './glyphs.js';
+
 export var P={logout:'M10 4H5v16h5M15 8l4 4-4 4M19 12H9',checks:'M4 5h16v14H4zM8 12.5l3 3 5-6',trendup:'M3 17l6-6 4 4 8-8M15 7h6v6',lock:'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',pause:'M9 5v14M15 5v14',copy:'M9 9h10v10H9zM5 15V5h10',home:'M3 11l9-8 9 8M5 9.5V20h14V9.5M10 20v-6h4v6',plus:'M12 5v14M5 12h14',chart:'M5 20v-8M12 20V5M19 20v-12',list:'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01',
  gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
  chev:'M9 6l6 6-6 6',filter:'M3 5h18l-7 8v6l-4-2v-4L3 5z',grip:'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',bolt:'M13 2L4 14h7l-1 8 9-12h-7l1-8z',
@@ -42,12 +44,19 @@ export var CI={
  users:{e:['👨\u200d👩\u200d👧','👪'],g:'health',d:'<circle cx="9" cy="8" r="3.2"/><path d="M2.8 20v-1.2a5 5 0 0 1 5-5h2.4a5 5 0 0 1 5 5V20M16 4.9a3.2 3.2 0 0 1 0 6.2M18.5 14.2a5 5 0 0 1 2.7 4.6V20"/>'},
  repeat:{e:['🔁','🔄'],g:'money',d:'<path d="M17 3l3.5 3.5L17 10M3.5 11V9.5A3 3 0 0 1 6.5 6.5h14M7 21l-3.5-3.5L7 14M20.5 13v1.5a3 3 0 0 1-3 3h-14"/>'},
  trenddown:{e:['📉'],g:'money',d:'<path d="M3 7l6 6 4-4 8 8M15 17h6v-6"/>'},
+ euro:{e:['💶','€'],g:'money',d:'<circle cx="12" cy="12" r="9"/><path d="M15.5 9a4 4 0 1 0 0 6M7.5 11h6M7.5 13.2h6"/>'},
  pin:{e:['📌'],g:'other',d:'<path d="M12 16.5V22M8.5 3h7l-1 6.2 3 3.3v1.5h-11v-1.5l3-3.3z"/>'}
 };
 export var E2K={};
 export function iconKey(v){return CI[v]?v:(E2K[v]||E2K[String(v||'').replace(/\uFE0F/g,'')]||null)}
-export function catIc(v){var k=iconKey(v);return k?'<svg class="ci" viewBox="0 0 24 24" aria-hidden="true">'+CI[k].d+'</svg>':'<svg class="ci" viewBox="0 0 24 24" aria-hidden="true">'+CI.pin.d+'</svg>'}
-export function tileH(v){var k=iconKey(v);return '<span class="tile hue-'+(k?CI[k].g:'other')+'">'+catIc(v)+'</span>'}
+function glyphSvg(k,vb){var g=GL[k];return '<svg class="ci" viewBox="'+vb+'" aria-hidden="true">'+(g?'<path d="'+g.d+'" fill="currentColor" fill-rule="evenodd" stroke="none"/>':CI[k].d)+'</svg>'}
+/** Samotný symbol (bez dlaždice), napr. v čipoch. */
+export function catIc(v){var k=iconKey(v)||'pin';return glyphSvg(k,GL[k]?'4 4 16 16':'0 0 24 24')}
+/** Symbol na celú dlaždicu (viewBox celého kruhu) a jej farba. */
+export function tileGlyph(k){return glyphSvg(k,'0 0 24 24')}
+export function tileHue(k){var g=GL[k];return g?'--h:'+g.c:''}
+/** Farebná dlaždica s ikonou kategórie. */
+export function tileH(v){var k=iconKey(v),kk=k||'pin',g=GL[kk];return '<span class="tile hue-'+(k?CI[k].g:'other')+'"'+(g?' style="--h:'+g.c+'"':'')+'>'+glyphSvg(kk,g?'0 0 24 24':'0 0 24 24')+'</span>'}
 export function iconTxt(v){var k=iconKey(v);return k?CI[k].e[0]:(v||'📌')}
 
 export function initIcons() {

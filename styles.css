@@ -616,8 +616,8 @@ table.t th {
   color: #fff;
 }
 .tile[class*="hue-"] .ci {
-  width: 24px;
-  height: 24px;
+  width: 100%;
+  height: 100%;
   stroke-width: 1.8;
 }
 .chip .ci {
@@ -638,8 +638,8 @@ table.t th {
   transition: transform .12s,border-color .12s;
 }
 .chips .ipk .ci {
-  width: 23px;
-  height: 23px;
+  width: 100%;
+  height: 100%;
 }
 .chips .ipk:hover { transform: translateY(-1px); }
 .chips .ipk.on {

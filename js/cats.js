@@ -2,7 +2,7 @@ import { run } from './api.js';
 import { $, $$, S, cap, errMsg, esc } from './core.js';
 import { buildIdx, catMeta, catsOf, fallbackCat } from './data.js';
 import { confirmDlg, openModal, toast } from './dialogs.js';
-import { CI, catIc, ic, iconKey, tileH } from './icons.js';
+import { CI, catIc, ic, iconKey, tileGlyph, tileH, tileHue } from './icons.js';
 import { render } from './nav.js';
 
 export var EMOJIS_OLD=['🛒','🍽️','🚗','🏠','🔧','📦','👕','💊','💇','📱','🎟️','✈️','👶','🎁','🛡️','📈','🏷️','🐾','📚','⚽','💼','💰','↩️','📌'];
@@ -42,7 +42,7 @@ export function openCat(type,name){
      '<button class="btn primary lg" type="submit" data-r="save">'+(cat?'Uložiť zmeny':'Pridať kategóriu')+'</button>'+
      (cat&&!fb&&(S.caps||[]).indexOf('merge')>=0&&catsOf(cat.type).length>1?'<button type="button" class="btn quiet" data-r="mrg">Zlúčiť s inou kategóriou</button><div class="fld" data-r="mrgl" hidden><label>Presunúť všetko do</label><div class="chips" data-r="mrgc"></div></div>':'')+(cat&&!fb?'<button type="button" class="btn danger" data-r="del">'+ic('trash')+'Zmazať kategóriu</button>':'')+'</form>';
     var form=$('form',root),q=function(n){return $('[data-r="'+n+'"]',root)};
-    function drawEmo(){q('emo').innerHTML=Object.keys(CI).map(function(k){return '<button type="button" class="ipk tile hue-'+CI[k].g+(k===f.icon?' on':'')+'" data-e="'+k+'" aria-label="Ikona: '+k+'" aria-pressed="'+(k===f.icon)+'">'+catIc(k)+'</button>'}).join('')}
+    function drawEmo(){q('emo').innerHTML=Object.keys(CI).map(function(k){return '<button type="button" class="ipk tile hue-'+CI[k].g+(k===f.icon?' on':'')+'" style="'+tileHue(k)+'" data-e="'+k+'" aria-label="Ikona: '+k+'" aria-pressed="'+(k===f.icon)+'">'+tileGlyph(k)+'</button>'}).join('')}
     function draw(){
       form.className='qf '+(f.type==='Príjem'?'t-inc':'t-exp');
       $$('.seg button',root).forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===f.type)});
