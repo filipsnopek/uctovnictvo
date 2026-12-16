@@ -1,6 +1,7 @@
 import { lock, run } from './api.js';
 import { alEnroll, alVerify } from './applock.js';
 import { dropCache, load, saveCache } from './boot.js';
+import { reloadBackups, toggleBackups } from './backup.js';
 import { bulkCat, bulkDel, selUpdate, togSel } from './bulk.js';
 import { cselCats } from './catpick.js';
 import { openCat } from './cats.js';
@@ -59,6 +60,8 @@ export var ACT={
   qauto:function(){var t=S.qt==='Príjem'?'Príjem':'Výdavok';confirmDlg({title:'Obnoviť automatický výber?',text:'Tvoj vlastný zoznam sa zmaže a výber sa znova zloží sám z najčastejších položiek.',ok:'Obnoviť',danger:true}).then(function(ok){if(ok)qSave(t,[])})},
   newcat:function(){openCat(S.catTab,null)},
   cattab:function(el){S.catTab=el.getAttribute('data-v');var y=window.scrollY;render();window.scrollTo(0,y)},
+  bkreload:function(){reloadBackups()},
+  bkall:function(){toggleBackups()},
   none:function(){},
   retry:function(){load()},
   logout:function(){lock('')}
