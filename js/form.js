@@ -1,6 +1,6 @@
 import { run } from './api.js';
 import { $, $$, S, addDays, buzz, cap, errMsg, esc, eur, isDesk, nextN, parseAmt, uid } from './core.js';
-import { buildIdx, catMeta, catTree, childrenOf, fallbackCat, suggest, topOf, topQuick } from './data.js';
+import { buildIdx, catMeta, catsOf, fallbackCat, suggest, topQuick } from './data.js';
 import { confirmDlg, openModal, toast } from './dialogs.js';
 import { P, catIc, ic } from './icons.js';
 import { render } from './nav.js';
@@ -16,7 +16,7 @@ export function mountForm(root,opt){
    (rec?'':'<div class="fld"><div class="lbl qlbl">Rýchly výber<button type="button" class="lnk act" data-eq="1">'+ic('edit')+'Upraviť</button></div><div class="picks" data-r="quick"></div></div>')+
    '<div class="fld"><label>Položka</label><input class="inp" data-r="desc" autocomplete="off" placeholder="Napr. Kaufland, obed, benzín"></div>'+
    '<div class="fld"><label>Poznámka <span class="opt">(nepovinné)</span></label><input class="inp" data-r="note" maxlength="500" autocomplete="off" placeholder="Napr. darček pre Imi, splátka na 3 mesiace"></div>'+
-   '<div class="fld"><div class="lbl qlbl">Kategória'+(rec?'':'<button type="button" class="lnk act" data-ec="1">'+ic('edit')+'Upraviť</button>')+'</div><div class="catrow" data-r="catrow"></div><div class="chips" data-r="cats" hidden style="margin-top:10px"></div><div class="subrow" data-r="subs" hidden></div><div class="newc" data-r="newc" hidden><input class="inp" data-r="nci" value="📌" maxlength="4" style="width:64px;text-align:center" aria-label="Ikona"><input class="inp" data-r="ncn" placeholder="Názov kategórie" aria-label="Názov kategórie"><button type="button" class="btn" data-nc="1">Pridať</button></div></div>'+
+   '<div class="fld"><div class="lbl qlbl">Kategória'+(rec?'':'<button type="button" class="lnk act" data-ec="1">'+ic('edit')+'Upraviť</button>')+'</div><div class="catrow" data-r="catrow"></div><div class="chips" data-r="cats" hidden style="margin-top:10px"></div><div class="newc" data-r="newc" hidden><input class="inp" data-r="nci" value="📌" maxlength="4" style="width:64px;text-align:center" aria-label="Ikona"><input class="inp" data-r="ncn" placeholder="Názov kategórie" aria-label="Názov kategórie"><button type="button" class="btn" data-nc="1">Pridať</button></div></div>'+
    '<div class="fld"><label>Dátum</label><div class="dates"><button type="button" class="chip" data-d="0">Dnes</button><button type="button" class="chip" data-d="-1">Včera</button><input class="inp" type="date" data-r="date" aria-label="Dátum"></div><div class="err" data-r="e-date" role="alert"></div></div>'+
    '<div class="qsub'+(rec?' ed':'')+'"><button class="btn primary lg" type="submit" data-r="submit"></button>'+
    (rec?'<button type="button" class="btn danger" data-r="del">'+ic('trash')+'Zmazať</button>':'')+'</div></form>';
@@ -37,12 +37,10 @@ export function mountForm(root,opt){
       return '<button type="button" class="chip q" data-q="'+i+'">'+catIc(catMeta(f.type,o.cat).icon)+esc(o.name)+'</button>'}).join('')||'<span class="muted">Po prvých záznamoch sa tu objavia tvoje najčastejšie položky.</span>';
   }
   function drawCats(){
-    var cur=f.cat||fallbackCat(f.type),m=catMeta(f.type,cur),mainN=topOf(f.type,cur),kids=childrenOf(f.type,mainN);
-    q('catrow').innerHTML='<button type="button" class="cur-c" data-chg="1" aria-expanded="'+(f.open?'true':'false')+'" aria-label="Zmeniť kategóriu">'+catIc(m.icon)+(mainN!==cur?'<span class="cpar">'+esc(mainN)+' ›</span>':'')+esc(cur)+'<svg class="chv'+(f.open?' up':'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+(f.manual?'':'<span class="auto">vybrala sa sama</span>');
+    var cur=f.cat||fallbackCat(f.type),m=catMeta(f.type,cur);
+    q('catrow').innerHTML='<button type="button" class="cur-c" data-chg="1" aria-expanded="'+(f.open?'true':'false')+'" aria-label="Zmeniť kategóriu">'+catIc(m.icon)+esc(cur)+'<svg class="chv'+(f.open?' up':'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+(f.manual?'':'<span class="auto">vybrala sa sama</span>');
     q('cats').hidden=!f.open;q('newc').hidden=!f.newc;
-    if(f.open)q('cats').innerHTML=catTree(f.type).filter(function(c){return !c.depth}).map(function(c){return '<button type="button" class="chip'+(c.name===mainN?' on':'')+'" data-c="'+esc(c.name)+'">'+catIc(c.icon)+esc(c.name)+'</button>'}).join('')+'<button type="button" class="chip dash" data-new="1">+ Nová kategória</button>';
-    q('subs').hidden=!kids.length;
-    q('subs').innerHTML=kids.length?'<div class="subl">Podkategória <span class="opt">(nepovinné)</span></div><div class="chips">'+kids.map(function(c){return '<button type="button" class="chip'+(c.name===cur?' on':'')+'" data-s="'+esc(c.name)+'" aria-pressed="'+(c.name===cur)+'">'+catIc(c.icon)+esc(c.name)+'</button>'}).join('')+'</div>':'';
+    if(f.open)q('cats').innerHTML=catsOf(f.type).map(function(c){return '<button type="button" class="chip'+(c.name===cur?' on':'')+'" data-c="'+esc(c.name)+'">'+catIc(c.icon)+esc(c.name)+'</button>'}).join('')+'<button type="button" class="chip dash" data-new="1">+ Nová kategória</button>';
   }
   drawType();drawQuick();drawCats();drawDates();
   function setErr(n,msg){q('e-'+n).textContent=msg||'';if(n==='amt')q('abox').classList.toggle('bad',!!msg)}
@@ -57,7 +55,6 @@ export function mountForm(root,opt){
     if(e.target.closest('[data-eq]')){gotoQuick(f.type);return}
     if(e.target.closest('[data-ec]')){gotoCats(f.type);return}
     if((b=e.target.closest('[data-c]'))){f.cat=b.getAttribute('data-c');f.manual=true;f.open=false;f.newc=false;drawCats();return}
-    if((b=e.target.closest('[data-s]'))){var sn=b.getAttribute('data-s');f.cat=f.cat===sn?topOf(f.type,sn):sn;f.manual=true;f.newc=false;drawCats();return}
     if(e.target.closest('[data-chg]')){f.open=!f.open;if(!f.open)f.newc=false;drawCats();return}
     if(e.target.closest('[data-new]')){f.newc=true;drawCats();q('ncn').focus();return}
     if(e.target.closest('[data-nc]')){newCat();return}

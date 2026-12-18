@@ -3278,6 +3278,7 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 .qsub.ed .btn:not(.primary) { min-width: 0; padding-left: 10px; padding-right: 10px; }
 .qsub.ed { align-items: stretch; }
 .qsub.ed > .btn:not(.primary) { height: auto; }
+<<<<<<< HEAD
 
 /* podkategórie */
 .rl.sub { padding-left: 44px; position: relative; }
@@ -3303,3 +3304,5 @@ form.wait > :not(.btn.primary) { opacity: .55; transition: opacity .15s; }
 @keyframes spin { to { transform: rotate(360deg) } }
 @media (prefers-reduced-motion: reduce) { .btn.busy::before { animation-duration: 1.6s } }
 .btn.busy:disabled { opacity: 1; }
+=======
+>>>>>>> parent of 1733cb6 (Podkategorie: vlastna ikona, farba rodica, vyber vo formulari, strom v Kategoriach, rozpis v Grafoch, backend stlpec Nadradena)

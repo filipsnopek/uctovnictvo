@@ -1,6 +1,6 @@
 import { emptyState } from './components.js';
 import { MS, S, base, esc, eur, eur0, r2, sortRecs } from './core.js';
-import { catMeta, topOf } from './data.js';
+import { catMeta } from './data.js';
 import { ic, tileH } from './icons.js';
 import { inPeriod, visible } from './period.js';
 import { nextDue } from './recurring.js';
@@ -18,7 +18,7 @@ export function baseline(y,m){
   var tot={};
   S.recs.forEach(function(r){
     if(r.type!=='Výdavok'||!visible(r))return;
-    var k=r.date.slice(0,7),o=tot[k]||(tot[k]={all:0,cats:{}});o.all+=r.amt;var tc=topOf(r.type,r.cat);o.cats[tc]=(o.cats[tc]||0)+r.amt});
+    var k=r.date.slice(0,7),o=tot[k]||(tot[k]={all:0,cats:{}});o.all+=r.amt;o.cats[r.cat]=(o.cats[r.cat]||0)+r.amt});
   var cur=mkey(y,m),keys=Object.keys(tot).filter(function(k){return k<cur}).sort().slice(-3);
   if(keys.length<2)return null;
   var a={all:0,cats:{},n:keys.length};
@@ -67,14 +67,14 @@ export function topCatsB(g,bl){
   var max=g.arr[0].v,inCur=S.mode==='month'&&S.today.slice(0,7)===mkey(S.y,S.m);
   var cards=g.arr.slice(0,15).map(function(o){
     var m=catMeta('Výdavok',o.name);
-    return '<button class="hcard" data-a="fcat" data-v="'+esc(o.name)+'" data-t="Výdavok">'+tileH(m.icon,m.hue)+'<span class="hc-n">'+esc(o.name)+'</span><span class="hc-v n">'+eur(o.v)+'</span>'+(bl?usualLine(o.v,bl.cats[o.name],inCur):'')+'<span class="track"><i style="width:'+Math.max(4,Math.round(o.v/max*100))+'%;background:var(--exp)"></i></span></button>'}).join('');
+    return '<button class="hcard" data-a="fcat" data-v="'+esc(o.name)+'" data-t="Výdavok">'+tileH(m.icon)+'<span class="hc-n">'+esc(o.name)+'</span><span class="hc-v n">'+eur(o.v)+'</span>'+(bl?usualLine(o.v,bl.cats[o.name],inCur):'')+'<span class="track"><i style="width:'+Math.max(4,Math.round(o.v/max*100))+'%;background:var(--exp)"></i></span></button>'}).join('');
   return '<div class="hscroll">'+cards+(g.arr.length>3?'<button class="hcard hmore" data-a="tab" data-v="stats">'+ic('chev')+'<span class="hc-n">Všetky</span></button>':'')+'</div>';
 }
 export function groups(type,by){
   var g={},tot=0;
   sortRecs(S.recs).forEach(function(r){
     if(r.type!==type||!inPeriod(r)||!visible(r))return;
-    var name=by==='cat'?topOf(r.type,r.cat):(base(r.desc)||r.cat),k=name.toLowerCase();
+    var name=by==='cat'?r.cat:(base(r.desc)||r.cat),k=name.toLowerCase();
     var o=g[k]||(g[k]={name:name,v:0,n:0,cat:r.cat});o.v+=r.amt;o.n++;tot+=r.amt});
   return {arr:Object.keys(g).map(function(k){return g[k]}).sort(function(a,b){return b.v-a.v}),tot:tot};
 }

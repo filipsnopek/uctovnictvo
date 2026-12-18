@@ -1,7 +1,7 @@
 import { run } from './api.js';
 import { emptyState } from './components.js';
 import { $, S, errMsg, isDesk, ls } from './core.js';
-import { buildIdx, normCats } from './data.js';
+import { buildIdx } from './data.js';
 import { toast } from './dialogs.js';
 import { mountPanel, openAdd } from './form.js';
 import { ic } from './icons.js';
@@ -52,7 +52,7 @@ export function boot(d,stale){
   if(first){var t=d.today.split('-');S.y=+t[0];S.m=+t[1]}
   if(d.title)document.title=d.title;
   if(!stale)saveCache(d);
-  normCats();buildIdx();renderAcct();render();
+  buildIdx();renderAcct();render();
   if(first)handleLaunch();
   if(!stale&&d.createdCount)toast('Pridané pravidelné záznamy: '+d.createdCount);
 }

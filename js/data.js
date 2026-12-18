@@ -4,37 +4,6 @@ export function catMeta(type,name){
   for(var i=0;i<S.cats.length;i++){var c=S.cats[i];if(c.type===type&&c.name===name)return c}
   return {type:type,name:name,icon:'pin',big:false};
 }
-/** Doplní podkategóriám farbu a „mimo bežných“ od nadradenej a zostaví mapu nadradených. Volá sa pri každom vykreslení. */
-export function normCats(){
-  var top={},par={};
-  S.cats.forEach(function(c){if(!c.parent)top[c.type+'|'+c.name]=c});
-  S.cats.forEach(function(c){
-    var p=c.parent?top[c.type+'|'+c.parent]:null;
-    if(c.parent&&!p){c.parent='';}
-    if(p){par[c.type+'|'+c.name]=p.name;c.hue=p.icon;c.big=!!p.big}else{delete c.hue}
-  });
-  S.par=par;
-}
-/** Hlavná kategória: pre podkategóriu jej nadradená, inak sama. */
-export function topOf(type,name){return (S.par||{})[type+'|'+name]||name}
-/** „Doprava › Palivo“ pre podkategóriu, inak len názov. */
-export function catLabel(type,name){var p=(S.par||{})[type+'|'+name];return p?p+' › '+name:name}
-export function childrenOf(type,name){return catsOf(type).filter(function(c){return c.parent===name})}
-/** Kategórie ako plochý strom: hlavná a hneď za ňou jej podkategórie (depth 1). Radené podľa používania. */
-export function catTree(type){
-  var cnt={};S.recs.forEach(function(r){if(r.type===type)cnt[r.cat]=(cnt[r.cat]||0)+1});
-  var all=S.cats.filter(function(c){return c.type===type}),kids={},tot={};
-  all.forEach(function(c){if(c.parent)(kids[c.parent]=kids[c.parent]||[]).push(c)});
-  var tops=all.filter(function(c){return !c.parent});
-  tops.forEach(function(c){tot[c.name]=(cnt[c.name]||0)+(kids[c.name]||[]).reduce(function(a,k){return a+(cnt[k.name]||0)},0)});
-  tops.sort(function(a,b){return tot[b.name]-tot[a.name]});
-  var out=[];
-  tops.forEach(function(c){
-    out.push(Object.assign({},c,{depth:0,total:tot[c.name]}));
-    (kids[c.name]||[]).sort(function(a,b){return (cnt[b.name]||0)-(cnt[a.name]||0)}).forEach(function(k){out.push(Object.assign({},k,{depth:1,total:cnt[k.name]||0}))});
-  });
-  return out;
-}
 export function fallbackCat(t){return t==='Príjem'?'Ostatné príjmy':'Ostatné'}
 export function catsOf(type){
   var cnt={};S.recs.forEach(function(r){if(r.type===type)cnt[r.cat]=(cnt[r.cat]||0)+1});
