@@ -9,6 +9,7 @@ export var P={logout:'M10 4H5v16h5M15 8l4 4-4 4M19 12H9',checks:'M4 5h16v14H4zM8
  trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.5-4.5',
  close:'M6 6l12 12M18 6L6 18',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',inbox:'M3 13l3-8h12l3 8M3 13v6h18v-6M3 13h5l1 3h6l1-3h5',tag:'M3 12V4h8l10 10-8 8L3 12zM7.5 8h.01',wifi:'M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01'};
 export function ic(n){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="'+P[n]+'"/></svg>'}
+export var GN={food:'Jedlo a nákupy',move:'Doprava',home:'Domov a služby',health:'Zdravie a rodina',fun:'Voľný čas',money:'Peniaze',other:'Oblečenie a ostatné'};
 export var CI={
  cart:{e:['🛒'],g:'food',d:'<path d="M3 4h2.2l2.3 11h10.3l1.9-7.5H6"/><circle cx="9.5" cy="19.2" r="1.3"/><circle cx="16.8" cy="19.2" r="1.3"/>'},
  grocery:{e:['🧺'],g:'food',d:''},

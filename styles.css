@@ -3305,3 +3305,7 @@ form.wait > :not(.btn.primary) { opacity: .55; transition: opacity .15s; }
 .chips .iig .ipk, .iig .igrid .ipk { width: 40px; height: 40px; border-radius: 50%; border: 2px solid transparent; padding: 4px; box-shadow: none; }
 .iig .igrid .ipk.on { border-color: var(--pine); box-shadow: 0 0 0 2px color-mix(in srgb,var(--pine) 25%,transparent); }
 .iig .irst { margin-top: 10px; background: none; border: 0; padding: 4px 0; color: var(--pine); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.chips.iemo { display: block; }
+.iemo .ihd { margin: 14px 0 8px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.iemo .ihd:first-child { margin-top: 2px; }
+.iemo .igrid { display: flex; flex-wrap: wrap; gap: 8px; }
