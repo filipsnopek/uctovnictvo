@@ -372,7 +372,7 @@ function catClean_(c) {
   if (!name) throw new Error('Chýba názov kategórie.');
   if (name.length > 40) throw new Error('Názov kategórie je príliš dlhý.');
   const type = c.type === 'Príjem' ? 'Príjem' : 'Výdavok';
-  return { type: type, name: name, icon: String(c.icon || '').trim().slice(0, 8) || '📌', big: type === 'Výdavok' && !!c.big };
+  return { type: type, name: name, icon: String(c.icon || '').trim().slice(0, 32) || '📌', big: type === 'Výdavok' && !!c.big };
 }
 
 function catRow_(sh, type, name) {

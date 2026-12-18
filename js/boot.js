@@ -49,7 +49,7 @@ export function boot(d,stale){
   S.recs=d.records;S.cats=d.categories;S.quick=d.quick||{};S.itemIcons=mapItemIcons(d.itemIcons);S.rules=d.rules||[];S.caps=d.caps||[];S.today=stale?localToday():d.today;S.dayChk=localToday();S.loaded=true;S.stale=!!stale;
   S.hideBig=(d.settings&&d.settings.hideBig!=null)?d.settings.hideBig==='1':ls('hideBig')==='1';
   if(d.settings&&d.settings.hideBig!=null)ls('hideBig',d.settings.hideBig);
-  if(first){var t=d.today.split('-');S.y=+t[0];S.m=+t[1]}
+  if(first){var t=S.today.split('-');S.y=+t[0];S.m=+t[1]}
   if(d.title)document.title=d.title;
   if(!stale)saveCache(d);
   buildIdx();renderAcct();render();
