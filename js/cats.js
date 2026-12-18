@@ -75,7 +75,7 @@ export function openCat(type,name){
           run('deleteCategory',{type:cat.type,name:cat.name}).then(function(res){
             S.cats=S.cats.filter(function(c){return !(c.type===cat.type&&c.name===cat.name)});
             if(res.fallbackAdded)S.cats.push(res.fallbackAdded);
-            recatLocal(cat.type,cat.name,res.movedTo);
+            recatLocal(cat.type,cat.name,res.movedTo);recatQuickLocal(cat.type,cat.name,res.movedTo);
             close();buildIdx();render();toast('Kategória zmazaná')}).catch(function(er){toast(errMsg(er),{err:1})})});
       }
     });
@@ -89,12 +89,15 @@ export function openCat(type,name){
       run(cat?'updateCategory':'addCategory',d).then(function(res){
         if(cat){
           S.cats=S.cats.map(function(c){return c.type===cat.type&&c.name===cat.name?{type:res.type,name:res.name,icon:res.icon,big:res.big}:c});
-          if(res.name!==cat.name){recatLocal(cat.type,cat.name,res.name);buildIdx()}
+          if(res.name!==cat.name){recatLocal(cat.type,cat.name,res.name);recatQuickLocal(cat.type,cat.name,res.name);buildIdx()}
         }else S.cats.push({type:res.type,name:res.name,icon:res.icon,big:res.big});
         close();render();toast(cat?'Kategória uložená':'Kategória pridaná');
       }).catch(function(er){q('save').disabled=false;q('err').textContent=errMsg(er)});
     });
   });
+}
+export function recatQuickLocal(type,from,to){
+  [S.quick,S.qd].forEach(function(o){((o||{})[type]||[]).forEach(function(x){if(x.cat===from)x.cat=to})});
 }
 export function recatLocal(type,from,to){
   S.recs.forEach(function(r){if(r.type===type&&r.cat===from)r.cat=to});

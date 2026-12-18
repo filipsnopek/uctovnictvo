@@ -1,6 +1,6 @@
 import { baseline, forecast, prevSums, sums, topCats } from './calc.js';
 import { dayLabel, txRow } from './components.js';
-import { $, $$, S, eur, reduced, sortRecs } from './core.js';
+import { $, $$, S, eur, r2, reduced, sortRecs } from './core.js';
 import { ic } from './icons.js';
 import { inPeriod, pnav, visible } from './period.js';
 
@@ -21,7 +21,7 @@ export function heroSec(c){
 }
 export function renderDash(){
   var bl=S.mode==='month'?baseline(S.y,S.m):null;
-  var cur=sums(inPeriod),bal=cur.inc-cur.exp,any=S.recs.some(inPeriod);
+  var cur=sums(inPeriod),bal=r2(cur.inc-cur.exp),any=S.recs.some(inPeriod);
   var rate=cur.inc>0?Math.round(bal/cur.inc*100):null,pv=prevSums(),dEx='';
   if(pv&&pv.s.exp>0){
     var inCur=S.mode==='month'&&S.y===+S.today.slice(0,4)&&S.m===+S.today.slice(5,7);
@@ -59,6 +59,7 @@ export function recentSec(){
   if(!a.length)return '';
   var out='',last='',tot={};
   a.forEach(function(r){tot[r.date]=(tot[r.date]||0)+(r.type==='Príjem'?r.amt:-r.amt)});
+  Object.keys(tot).forEach(function(k){tot[k]=r2(tot[k])});
   a.forEach(function(r){
     if(r.date!==last){last=r.date;out+='<div class="dh'+(r.date===S.today?' today':'')+'"><span>'+dayLabel(r.date)+'</span><span class="n">'+(tot[r.date]<0?'−':'+')+eur(tot[r.date])+'</span></div>'}
     out+=txRow(r)});

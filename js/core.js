@@ -16,7 +16,14 @@ export var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,functi
 export function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 export function buzz(n){try{if(navigator.vibrate)navigator.vibrate(n)}catch(e){}}
 export function uid(){return 'r'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()).replace(/-/g,'').slice(0,11)}
-export function parseAmt(s){var n=parseFloat(String(s).replace(/\s/g,'').replace(',','.'));return isNaN(n)?0:Math.round(n*100)/100}
+export function parseAmt(s){
+  var t=String(s).replace(/[\s\u00a0]/g,''),c=t.lastIndexOf(','),d=t.lastIndexOf('.');
+  if(c>=0&&d>=0)t=c>d?t.replace(/\./g,'').replace(',','.'):t.replace(/,/g,'');
+  else if(c>=0)t=(t.match(/,/g)||[]).length>1?t.replace(/,/g,''):t.replace(',','.');
+  var n=parseFloat(t);return isNaN(n)?0:Math.round(n*100)/100;
+}
+/** Zaokrúhli na centy (súčty desatinných čísel dávali napr. −0,00 € namiesto 0,00 €). */
+export function r2(v){return Math.round(v*100)/100}
 export function sortRecs(a){return a.slice().sort(function(x,y){return x.date<y.date?1:x.date>y.date?-1:(y.n||0)-(x.n||0)})}
 export function errMsg(e){return (e&&e.message?e.message:String(e)).replace(/^Error:\s*/,'')}
 export function nextN(){return S.recs.reduce(function(m,r){return Math.max(m,r.n||0)},0)+1}

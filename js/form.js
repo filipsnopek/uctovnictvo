@@ -81,7 +81,10 @@ export function mountForm(root,opt){
   function save(){
     var a=parseAmt(amt.value),bad=false;
     if(!(a>0)){setErr('amt','Zadaj sumu väčšiu ako 0.');amt.focus();bad=true}
+    if(a>1e9){setErr('amt','Suma je príliš vysoká.');amt.focus();bad=true}
+    var yr=+(date.value||'0').slice(0,4);
     if(!date.value){setErr('date','Vyber dátum.');if(!bad)date.focus();bad=true}
+    else if(yr<2000||yr>2100){setErr('date','Skontroluj rok dátumu.');if(!bad)date.focus();bad=true}
     if(bad)return;
     var d={id:rec?rec.id:uid(),date:date.value,type:f.type,cat:f.cat||fallbackCat(f.type),desc:cap(desc.value),amt:a,note:cap(q('note').value)};
     var key=(d.desc||d.cat).toLowerCase(),cents=Math.round(a*100);

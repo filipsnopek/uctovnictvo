@@ -152,8 +152,12 @@ function parseDate_(v, tz) {
 }
 
 function toNum_(v) {
-  if (typeof v === 'number') return v;
-  const n = parseFloat(String(v).replace(/\s/g, '').replace(',', '.'));
+  if (typeof v === 'number') return isNaN(v) ? 0 : v;
+  let s = String(v).replace(/[\s\u00a0]/g, '');
+  const c = s.lastIndexOf(','), d = s.lastIndexOf('.');
+  if (c >= 0 && d >= 0) s = c > d ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, ''); // posledný znak je desatinný, druhý oddeľuje tisíce
+  else if (c >= 0) s = (s.match(/,/g) || []).length > 1 ? s.replace(/,/g, '') : s.replace(',', '.');
+  const n = parseFloat(s);
   return isNaN(n) ? 0 : n;
 }
 
@@ -166,9 +170,10 @@ function getInitialData() {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   let created = [];
-  try { created = processRecurring_(sh, tz); } finally { lock.releaseLock(); }
-  const last = sh.data.getLastRow();
   const records = [];
+  try {
+  created = processRecurring_(sh, tz);
+  const last = sh.data.getLastRow();
   if (last > 1) {
     const range = sh.data.getRange(2, 1, last - 1, 7);
     const vals = range.getValues();
@@ -186,6 +191,7 @@ function getInitialData() {
     });
     if (fixed) sh.data.getRange(2, 1, vals.length, 1).setValues(vals.map(function (r) { return [r[0]]; }));
   }
+  } finally { lock.releaseLock(); }
   const cl = sh.cats.getLastRow();
   const categories = cl > 1 ? sh.cats.getRange(2, 1, cl - 1, 5).getValues()
     .filter(function (r) { return r[1] !== ''; })
@@ -207,6 +213,7 @@ function addRecord(r) {
     const tz = sh.ss.getSpreadsheetTimeZone();
     const rec = clean_(r, tz);
     rec.id = r.id || 'r' + Utilities.getUuid().slice(0, 11);
+    if (r.id && findRow_(sh.data, r.id)) return rec; // opakované odoslanie (zlé pripojenie): záznam už existuje
     const row = sh.data.getLastRow() + 1;
     sh.data.getRange(row, 1, 1, 7).setValues([[rec.id, Utilities.parseDate(rec.date, tz, 'yyyy-MM-dd'), rec.type, rec.cat, rec.desc, rec.amt, rec.note]]);
     sh.data.getRange(row, 2).setNumberFormat('yyyy-mm-dd');
@@ -275,7 +282,9 @@ function bulkRecords(a) {
           sh.data.getRange(row, 2).setNumberFormat('yyyy-mm-dd');
         } else {
           rec.id = r.id || 'r' + Utilities.getUuid().slice(0, 11);
+          if (r.id && rowOf[rec.id]) return; // už existuje (opakované odoslanie)
           const row = sh.data.getLastRow() + 1;
+          rowOf[rec.id] = row;
           sh.data.getRange(row, 1, 1, 7).setValues([[rec.id, Utilities.parseDate(rec.date, tz, 'yyyy-MM-dd'), rec.type, rec.cat, rec.desc, rec.amt, rec.note]]);
           sh.data.getRange(row, 2).setNumberFormat('yyyy-mm-dd');
           sh.data.getRange(row, 6).setNumberFormat('#,##0.00');
@@ -312,7 +321,7 @@ function updateCategory(c) {
     if (isFallback_(cat.type, oldName) && cat.name !== oldName) throw new Error('Túto kategóriu nemožno premenovať, používa sa ako predvolená.');
     sh.cats.getRange(row, 1, 1, 5).setValues([[cat.type, cat.name, cat.icon, '', cat.big ? 'ÁNO' : '']]);
     let moved = 0;
-    if (cat.name !== oldName) moved = recatAll_(sh, cat.type, oldName, cat.name);
+    if (cat.name !== oldName) { moved = recatAll_(sh, cat.type, oldName, cat.name); recatQuick_(sh, cat.type, oldName, cat.name); }
     cat.moved = moved;
     return cat;
   } finally { lock.releaseLock(); }
@@ -343,6 +352,7 @@ function deleteCategory(c) {
     let fbRow = catRow_(sh, type, fb);
     if (!fbRow) { sh.cats.appendRow([type, fb, '📌', '', '']); }
     const moved = recatAll_(sh, type, name, fb);
+    recatQuick_(sh, type, name, fb);
     sh.cats.deleteRow(catRow_(sh, type, name));
     return { type: type, name: name, movedTo: fb, moved: moved, fallbackAdded: !fbRow ? { type: type, name: fb, icon: '📌', big: false } : null };
   } finally { lock.releaseLock(); }
@@ -433,8 +443,17 @@ function saveRecurring(r) {
     const active = r.active === false ? 'NIE' : 'ÁNO';
     if (row) {
       const lc = String(sh.rec.getRange(row, 8).getValue() instanceof Date ? Utilities.formatDate(sh.rec.getRange(row, 8).getValue(), tz, 'yyyy-MM') : sh.rec.getRange(row, 8).getValue());
+      const wasOff = String(sh.rec.getRange(row, 7).getValue()).toUpperCase().replace('Á', 'A') === 'NIE';
+      let lc2 = lc;
+      if (wasOff && active === 'ÁNO') { // po opätovnom zapnutí sa nedopĺňajú vynechané mesiace
+        const today = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+        const dim = new Date(+nowM.slice(0, 4), +nowM.slice(5, 7), 0).getDate();
+        const due = nowM + '-' + ('0' + Math.min(day, dim)).slice(-2);
+        const floor = due > today ? addMonth_(nowM, -1) : nowM;
+        if (lc2 < floor) lc2 = floor;
+      }
       sh.rec.getRange(row, 2, 1, 6).setValues([[desc, type, r.cat || '', amt, day, active]]);
-      sh.rec.getRange(row, 8).setNumberFormat('@').setValue(lc);
+      sh.rec.getRange(row, 8).setNumberFormat('@').setValue(lc2);
     } else {
       row = sh.rec.getLastRow() + 1;
       const first = r.start === 'this' ? addMonth_(nowM, -1) : nowM; // 'this' = vytvor aj tento mesiac, ak už je deň
@@ -468,8 +487,11 @@ function findRow_(sheet, id) {
 function clean_(r, tz) {
   const amt = Math.round(toNum_(r.amt) * 100) / 100;
   if (!(amt > 0)) throw new Error('Suma musí byť väčšia ako 0.');
+  if (amt > 1e9) throw new Error('Suma je príliš vysoká.');
   const date = parseDate_(r.date, tz);
   if (!date) throw new Error('Neplatný dátum.');
+  const dp = date.split('-'), dim = new Date(+dp[0], +dp[1], 0).getDate();
+  if (+dp[0] < 2000 || +dp[0] > 2100 || +dp[1] < 1 || +dp[1] > 12 || +dp[2] < 1 || +dp[2] > dim) throw new Error('Neplatný dátum.');
   return {
     date: date, type: r.type === 'Príjem' ? 'Príjem' : 'Výdavok',
     cat: String(r.cat || '').trim(), desc: cap_(r.desc), amt: amt, note: cap_(String(r.note || '').slice(0, 500))
