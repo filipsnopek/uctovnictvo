@@ -3291,11 +3291,12 @@ form.wait > :not(.btn.primary) { opacity: .55; transition: opacity .15s; }
 /* ikona položky vo formulári záznamu */
 
 /* výber ikony položky vpravo od poľa Položka */
-.drow { display: flex; gap: 8px; align-items: stretch; }
+.drow { display: flex; gap: 10px; align-items: center; }
+.drow > span { display: flex; flex: none; }
 .drow .inp { flex: 1; min-width: 0; }
-.iib { flex: none; align-self: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; display: grid; place-items: center; }
-.iib .tile { width: 46px; height: 46px; border-radius: 50%; }
-.iib[aria-expanded="true"] { outline: 2px solid var(--pine); outline-offset: 2px; }
+.iib { flex: none; align-self: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; display: grid; place-items: center; }
+.iib .tile { width: 36px; height: 36px; border-radius: 50%; }
+.iib[aria-expanded="true"] { outline: 2px solid var(--pine); outline-offset: 1px; }
 .iib:disabled { opacity: .4; filter: grayscale(.6); cursor: default; }
 .chips.iig { display: block; margin-top: 10px; }
 .iig .itabs { display: flex; gap: 6px; justify-content: space-between; margin-bottom: 10px; }
@@ -3309,3 +3310,4 @@ form.wait > :not(.btn.primary) { opacity: .55; transition: opacity .15s; }
 .iemo .ihd { margin: 14px 0 8px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
 .iemo .ihd:first-child { margin-top: 2px; }
 .iemo .igrid { display: flex; flex-wrap: wrap; gap: 8px; }
+.hue-misc { --h: #6e7f8c; }
