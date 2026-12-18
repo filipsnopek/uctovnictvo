@@ -4,6 +4,14 @@ export function catMeta(type,name){
   for(var i=0;i<S.cats.length;i++){var c=S.cats[i];if(c.type===type&&c.name===name)return c}
   return {type:type,name:name,icon:'pin',big:false};
 }
+/** Zoznam z backendu [{type,name,icon}] na mapu kľúč → ikona. */
+export function mapItemIcons(list){var m={};(list||[]).forEach(function(x){if(x&&x.name&&x.icon)m[itemKey(x.type,x.name)]=x.icon});return m}
+/** Kľúč položky pre vlastné ikony: typ + názov bez zátvorky, malými písmenami. */
+export function itemKey(type,desc){return type+'|'+base(desc||'').toLowerCase()}
+/** Vlastná ikona položky (kľúč ikony) alebo ''. */
+export function itemIcon(type,desc){return desc&&S.itemIcons?(S.itemIcons[itemKey(type,desc)]||''):''}
+/** Ikona na zobrazenie: vlastná ikona položky, inak ikona kategórie. hue = ikona kategórie (farba dlaždice). */
+export function recIcon(type,cat,desc){var m=catMeta(type,cat),i=itemIcon(type,desc);return {icon:i||m.icon,hue:i?m.icon:undefined}}
 export function fallbackCat(t){return t==='Príjem'?'Ostatné príjmy':'Ostatné'}
 export function catsOf(type){
   var cnt={};S.recs.forEach(function(r){if(r.type===type)cnt[r.cat]=(cnt[r.cat]||0)+1});

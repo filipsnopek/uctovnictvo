@@ -13,6 +13,8 @@ const CAT_HEAD = ['Typ', 'Kategória', 'Ikona', 'Rozpočet', 'Mimo bežných']; 
 const APP_TITLE = 'Domáce účtovníctvo';
 const SHEET_REC = 'Pravidelné';
 const SHEET_QUICK = 'Rýchly výber';
+const SHEET_ICONS = 'Ikony položiek';
+const ICONS_HEAD = ['Typ', 'Položka', 'Ikona'];
 const QUICK_HEAD = ['Typ', 'Názov', 'Kategória', 'Suma'];
 const REC_HEAD = ['ID', 'Popis', 'Typ', 'Kategória', 'Suma', 'Deň', 'Aktívne', 'Posledné vytvorenie'];
 
@@ -202,7 +204,7 @@ function getInitialData() {
       };
     }) : [];
   return { records: records, categories: categories, today: Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd'), title: APP_TITLE,
-    rules: readRules_(sh, tz), quick: readQuick_(sh), settings: readSettings_(), caps: ['merge'], createdCount: created.length };
+    rules: readRules_(sh, tz), quick: readQuick_(sh), itemIcons: readItemIcons_(sh), settings: readSettings_(), caps: ['merge', 'itemicon'], createdCount: created.length };
 }
 
 function addRecord(r) {
@@ -498,6 +500,57 @@ function clean_(r, tz) {
   };
 }
 
+
+/* ---------- ikony podľa názvu položky ---------- */
+
+// Kľúč položky: názov bez zátvorky, malými písmenami (rovnako ako v appke: „Káva (Wolt)“ = „káva“)
+function itemKey_(s) {
+  return String(s || '').replace(/\s*\(.*$/, '').trim().toLowerCase();
+}
+
+function readItemIcons_(sh) {
+  const out = [];
+  const q = sh.ss.getSheetByName(SHEET_ICONS);
+  if (!q || q.getLastRow() < 2) return out;
+  q.getRange(2, 1, q.getLastRow() - 1, 3).getValues().forEach(function (r) {
+    const name = String(r[1] || '').trim(), icon = String(r[2] || '').trim();
+    if (name && icon) out.push({ type: String(r[0]) === 'Príjem' ? 'Príjem' : 'Výdavok', name: name, icon: icon });
+  });
+  return out;
+}
+
+// Nastaví (alebo zruší, ak je ikona prázdna) ikonu pre názov položky. c = { type, name, icon }
+function setItemIcon(c) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = ensureSheets_();
+    const type = c.type === 'Príjem' ? 'Príjem' : 'Výdavok';
+    const key = itemKey_(c.name);
+    if (!key) throw new Error('Chýba názov položky.');
+    const icon = String(c.icon || '').trim().slice(0, 32);
+    let q = sh.ss.getSheetByName(SHEET_ICONS);
+    if (!q) {
+      if (!icon) return { type: type, name: cap_(String(c.name).replace(/\s*\(.*$/, '')), icon: '' };
+      q = sh.ss.insertSheet(SHEET_ICONS);
+      q.getRange(1, 1, 1, ICONS_HEAD.length).setValues([ICONS_HEAD]).setFontWeight('bold');
+      q.setFrozenRows(1);
+    }
+    const last = q.getLastRow();
+    let row = 0;
+    if (last > 1) {
+      const vals = q.getRange(2, 1, last - 1, 2).getValues();
+      for (let i = 0; i < vals.length; i++) {
+        if ((String(vals[i][0]) === 'Príjem' ? 'Príjem' : 'Výdavok') === type && itemKey_(vals[i][1]) === key) { row = i + 2; break; }
+      }
+    }
+    const name = cap_(String(c.name).replace(/\s*\(.*$/, '').trim()).slice(0, 60);
+    if (!icon) { if (row) q.deleteRow(row); }
+    else if (row) q.getRange(row, 1, 1, 3).setValues([[type, name, icon]]);
+    else q.appendRow([type, name, icon]);
+    return { type: type, name: name, icon: icon };
+  } finally { lock.releaseLock(); }
+}
 
 /* ---------- vlastný rýchly výber ---------- */
 

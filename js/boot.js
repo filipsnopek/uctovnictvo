@@ -1,7 +1,7 @@
 import { run } from './api.js';
 import { emptyState } from './components.js';
 import { $, S, errMsg, isDesk, ls } from './core.js';
-import { buildIdx } from './data.js';
+import { buildIdx, mapItemIcons } from './data.js';
 import { toast } from './dialogs.js';
 import { mountPanel, openAdd } from './form.js';
 import { ic } from './icons.js';
@@ -17,7 +17,7 @@ export function skeleton(){
    '<div style="margin:30px 0 14px">'+r(22,'190px')+'</div>'+row+row+row+row;
 }
 export function cacheOn(){return ls('quickstart')!=='0'}
-export function saveCache(d){if(!cacheOn())return;try{localStorage.setItem('uc_cache',JSON.stringify({records:d.records,categories:d.categories,quick:d.quick||{},rules:d.rules||[],settings:d.settings||{},caps:d.caps||[],today:d.today,title:d.title}))}catch(e){}}
+export function saveCache(d){if(!cacheOn())return;try{localStorage.setItem('uc_cache',JSON.stringify({records:d.records,categories:d.categories,quick:d.quick||{},itemIcons:d.itemIcons||[],rules:d.rules||[],settings:d.settings||{},caps:d.caps||[],today:d.today,title:d.title}))}catch(e){}}
 export function dropCache(){try{localStorage.removeItem('uc_cache')}catch(e){}}
 export function syncBar(on){var tg=$('#synctag');if(!tg){tg=document.createElement('div');tg.id='synctag';tg.className='synctag';tg.setAttribute('role','status');tg.innerHTML=ic('refresh')+'<span>Synchronizujem…</span>';document.body.appendChild(tg)}tg.hidden=!on;var b=$('#syncbar');if(!b){b=document.createElement('div');b.id='syncbar';b.className='syncbar';b.setAttribute('role','status');b.setAttribute('aria-label','Aktualizujem údaje');document.body.appendChild(b)}b.hidden=!on}
 export function handleLaunch(){
@@ -46,7 +46,7 @@ var dayWatch=false;
 export function boot(d,stale){
   var first=!S.loaded;
   if(first&&!stale)S.anim=true;
-  S.recs=d.records;S.cats=d.categories;S.quick=d.quick||{};S.rules=d.rules||[];S.caps=d.caps||[];S.today=stale?localToday():d.today;S.dayChk=localToday();S.loaded=true;S.stale=!!stale;
+  S.recs=d.records;S.cats=d.categories;S.quick=d.quick||{};S.itemIcons=mapItemIcons(d.itemIcons);S.rules=d.rules||[];S.caps=d.caps||[];S.today=stale?localToday():d.today;S.dayChk=localToday();S.loaded=true;S.stale=!!stale;
   S.hideBig=(d.settings&&d.settings.hideBig!=null)?d.settings.hideBig==='1':ls('hideBig')==='1';
   if(d.settings&&d.settings.hideBig!=null)ls('hideBig',d.settings.hideBig);
   if(first){var t=d.today.split('-');S.y=+t[0];S.m=+t[1]}

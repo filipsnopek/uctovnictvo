@@ -1,20 +1,22 @@
 import { run } from './api.js';
 import { $, $$, S, addDays, buzz, cap, errMsg, esc, eur, isDesk, nextN, parseAmt, uid } from './core.js';
-import { buildIdx, catMeta, catsOf, fallbackCat, suggest, topQuick } from './data.js';
+import { buildIdx, catMeta, catsOf, fallbackCat, itemIcon, itemKey, recIcon, suggest, topQuick } from './data.js';
 import { confirmDlg, openModal, toast } from './dialogs.js';
-import { P, catIc, ic } from './icons.js';
+import { GL } from './glyphs.js';
+import { CI, P, catIc, ic, iconKey, tileGlyph } from './icons.js';
 import { render } from './nav.js';
 import { gotoCats, gotoQuick } from './quick.js';
 import { askDelete, dupNow, removeLocal } from './records.js';
 
 export function mountForm(root,opt){
   var rec=opt.rec||null;
-  var f={type:rec?rec.type:S.addType,cat:rec?rec.cat:'',manual:!!rec,open:false,newc:false,date:rec?rec.date:S.today};
+  var f={type:rec?rec.type:S.addType,cat:rec?rec.cat:'',manual:!!rec,open:false,newc:false,date:rec?rec.date:S.today,ico:'',iiT:false,iiOpen:false},hasIi=(S.caps||[]).indexOf('itemicon')>=0;
   root.innerHTML='<form class="qf" novalidate>'+
    '<div class="seg" role="group" aria-label="Typ záznamu"><button type="button" data-v="Výdavok">Výdavok</button><button type="button" data-v="Príjem">Príjem</button></div>'+
    '<div class="amountbox" data-r="abox"><input data-r="amt" inputmode="decimal" placeholder="0,00" autocomplete="off" aria-label="Suma v eurách"><span class="cur">€</span></div><div class="err" data-r="e-amt" role="alert"></div>'+
    (rec?'':'<div class="fld"><div class="lbl qlbl">Rýchly výber<button type="button" class="lnk act" data-eq="1">'+ic('edit')+'Upraviť</button></div><div class="picks" data-r="quick"></div></div>')+
-   '<div class="fld"><label>Položka</label><input class="inp" data-r="desc" autocomplete="off" placeholder="Napr. Kaufland, obed, benzín"></div>'+
+   '<div class="fld"><label>Položka</label><input class="inp" data-r="desc" autocomplete="off" placeholder="Napr. Kaufland, obed, benzín">'+
+   ((S.caps||[]).indexOf('itemicon')>=0?'<div class="iiw" data-r="iiw" hidden><div class="catrow" data-r="iir"></div><div class="chips" data-r="iig" hidden></div></div>':'')+'</div>'+
    '<div class="fld"><label>Poznámka <span class="opt">(nepovinné)</span></label><input class="inp" data-r="note" maxlength="500" autocomplete="off" placeholder="Napr. darček pre Imi, splátka na 3 mesiace"></div>'+
    '<div class="fld"><div class="lbl qlbl">Kategória'+(rec?'':'<button type="button" class="lnk act" data-ec="1">'+ic('edit')+'Upraviť</button>')+'</div><div class="catrow" data-r="catrow"></div><div class="chips" data-r="cats" hidden style="margin-top:10px"></div><div class="newc" data-r="newc" hidden><input class="inp" data-r="nci" value="📌" maxlength="4" style="width:64px;text-align:center" aria-label="Ikona"><input class="inp" data-r="ncn" placeholder="Názov kategórie" aria-label="Názov kategórie"><button type="button" class="btn" data-nc="1">Pridať</button></div></div>'+
    '<div class="fld"><label>Dátum</label><div class="dates"><button type="button" class="chip" data-d="0">Dnes</button><button type="button" class="chip" data-d="-1">Včera</button><input class="inp" type="date" data-r="date" aria-label="Dátum"></div><div class="err" data-r="e-date" role="alert"></div></div>'+
@@ -34,13 +36,25 @@ export function mountForm(root,opt){
   function drawQuick(){
     if(rec)return;
     q('quick').innerHTML=topQuick(f.type).map(function(o,i){
-      return '<button type="button" class="chip q" data-q="'+i+'">'+catIc(catMeta(f.type,o.cat).icon)+esc(o.name)+'</button>'}).join('')||'<span class="muted">Po prvých záznamoch sa tu objavia tvoje najčastejšie položky.</span>';
+      return '<button type="button" class="chip q" data-q="'+i+'">'+catIc(recIcon(f.type,o.cat,o.name).icon)+esc(o.name)+'</button>'}).join('')||'<span class="muted">Po prvých záznamoch sa tu objavia tvoje najčastejšie položky.</span>';
   }
   function drawCats(){
     var cur=f.cat||fallbackCat(f.type),m=catMeta(f.type,cur);
     q('catrow').innerHTML='<button type="button" class="cur-c" data-chg="1" aria-expanded="'+(f.open?'true':'false')+'" aria-label="Zmeniť kategóriu">'+catIc(m.icon)+esc(cur)+'<svg class="chv'+(f.open?' up':'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+(f.manual?'':'<span class="auto">vybrala sa sama</span>');
-    q('cats').hidden=!f.open;q('newc').hidden=!f.newc;
+    q('cats').hidden=!f.open;q('newc').hidden=!f.newc;drawIi();
     if(f.open)q('cats').innerHTML=catsOf(f.type).map(function(c){return '<button type="button" class="chip'+(c.name===cur?' on':'')+'" data-c="'+esc(c.name)+'">'+catIc(c.icon)+esc(c.name)+'</button>'}).join('')+'<button type="button" class="chip dash" data-new="1">+ Nová kategória</button>';
+  }
+  /** Ikona položky: vlastná ikona podľa názvu (platí pre všetky záznamy s týmto názvom). Farba dlaždice ostáva podľa kategórie. */
+  function drawIi(){
+    if(!hasIi)return;
+    var nm=desc.value.trim(),w=q('iiw');w.hidden=!nm;if(!nm)return;
+    if(!f.iiT)f.ico=itemIcon(f.type,nm);
+    var cur=f.cat||fallbackCat(f.type),ck=iconKey(catMeta(f.type,cur).icon),ph=ck&&GL[ck]?'--h:'+GL[ck].c:'';
+    var h1='<button type="button" class="cur-c" data-ii="1" aria-expanded="'+(f.iiOpen?'true':'false')+'" aria-label="Zmeniť ikonu položky">'+catIc(f.ico||catMeta(f.type,cur).icon)+(f.ico?'Vlastná ikona položky':'Ikona podľa kategórie')+'<svg class="chv'+(f.iiOpen?' up':'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
+    if(f.iiH1!==h1){f.iiH1=h1;q('iir').innerHTML=h1}   /* bez zbytočného prekresľovania, aby sa nestratilo klepnutie po opustení poľa Položka */
+    q('iig').hidden=!f.iiOpen;
+    if(!f.iiOpen)f.iiH2='';
+    if(f.iiOpen){var h2='<button type="button" class="chip dash'+(f.ico?'':' on')+'" data-iv="">Podľa kategórie</button>'+Object.keys(CI).map(function(k){return '<button type="button" class="ipk tile hue-'+CI[k].g+(k===f.ico?' on':'')+'" style="'+ph+'" data-iv="'+k+'" aria-label="Ikona: '+k+'" aria-pressed="'+(k===f.ico)+'">'+tileGlyph(k)+'</button>'}).join('');if(f.iiH2!==h2){f.iiH2=h2;q('iig').innerHTML=h2}}
   }
   drawType();drawQuick();drawCats();drawDates();
   function setErr(n,msg){q('e-'+n).textContent=msg||'';if(n==='amt')q('abox').classList.toggle('bad',!!msg)}
@@ -52,6 +66,8 @@ export function mountForm(root,opt){
       if(o.cat&&!f.manual)f.cat=o.cat;
       if(o.amt!=null)amt.value=String(o.amt).replace('.',',');
       drawCats();setErr('amt','');amt.focus();if(o.amt!=null)amt.select();return}
+    if((b=e.target.closest('[data-iv]'))){f.ico=b.getAttribute('data-iv');f.iiT=true;f.iiOpen=false;drawIi();return}
+    if(e.target.closest('[data-ii]')){f.iiOpen=!f.iiOpen;drawIi();return}
     if(e.target.closest('[data-eq]')){gotoQuick(f.type);return}
     if(e.target.closest('[data-ec]')){gotoCats(f.type);return}
     if((b=e.target.closest('[data-c]'))){f.cat=b.getAttribute('data-c');f.manual=true;f.open=false;f.newc=false;drawCats();return}
@@ -65,6 +81,7 @@ export function mountForm(root,opt){
   date.addEventListener('change',function(){drawDates();setErr('date','')});
   amt.addEventListener('input',function(){if(parseAmt(amt.value)>0)setErr('amt','')});
   desc.addEventListener('input',function(){
+    drawIi();
     if(f.manual)return;var s=suggest(f.type,desc.value),nc=s&&s.cat?s.cat:'';if(nc!==f.cat){f.cat=nc;drawCats()}});
   desc.addEventListener('change',function(){
     var s=suggest(f.type,desc.value);if(!s)return;
@@ -106,6 +123,11 @@ export function mountForm(root,opt){
   }
   function commit(d){
     q('submit').disabled=true;
+    if(hasIi&&f.iiT&&d.desc){
+      var ik=itemKey(d.type,d.desc);S.itemIcons=S.itemIcons||{};
+      if(f.ico)S.itemIcons[ik]=f.ico;else delete S.itemIcons[ik];
+      run('setItemIcon',{type:d.type,name:d.desc,icon:f.ico}).catch(function(er){toast('Ikona položky sa neuložila. '+errMsg(er),{err:1})});
+    }
     if(rec){
       var old=Object.assign({},rec);Object.assign(rec,d);buildIdx();opt.onDone(rec,false);
       run('updateRecord',d).catch(function(er){Object.assign(rec,old);buildIdx();render();toast('Zmeny sa neuložili. '+errMsg(er),{err:1})});

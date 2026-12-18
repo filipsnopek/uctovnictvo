@@ -3278,23 +3278,6 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 .qsub.ed .btn:not(.primary) { min-width: 0; padding-left: 10px; padding-right: 10px; }
 .qsub.ed { align-items: stretch; }
 .qsub.ed > .btn:not(.primary) { height: auto; }
-<<<<<<< HEAD
-
-/* podkategórie */
-.rl.sub { padding-left: 44px; position: relative; }
-.rl.sub::before { content: ""; position: absolute; left: 30px; top: 0; bottom: 50%; width: 10px; border-left: 2px solid var(--line); border-bottom: 2px solid var(--line); border-bottom-left-radius: 8px; }
-.rl.sub .tile { transform: scale(.88); transform-origin: left center; }
-.cs-row.sub { padding-left: 34px; min-height: 48px; }
-.cs-row.sub .tile { transform: scale(.88); transform-origin: left center; }
-.subrow { margin-top: 12px; }
-.subl { font-size: 13px; font-weight: 700; color: var(--ink-2); margin-bottom: 7px; }
-.subl .opt { font-weight: 400; color: var(--ink-3); }
-.cur-c .cpar { color: var(--ink-3); font-weight: 400; margin-right: 6px; }
-.bsub { display: grid; gap: 2px; padding: 4px 0 10px; }
-.bsub .bs { display: flex; align-items: center; gap: 10px; padding: 4px 12px 4px 30px; font-size: 14px; }
-.bsub .bs .tile { transform: scale(.7); transform-origin: left center; margin-right: -12px; flex: none; }
-.bsub .bs .bn { flex: 1; color: var(--ink-2); }
-.bsub .bs .n { font-weight: 600; }
 
 /* ukladanie v dialógu kategórie */
 form.wait { pointer-events: none; }
@@ -3304,5 +3287,8 @@ form.wait > :not(.btn.primary) { opacity: .55; transition: opacity .15s; }
 @keyframes spin { to { transform: rotate(360deg) } }
 @media (prefers-reduced-motion: reduce) { .btn.busy::before { animation-duration: 1.6s } }
 .btn.busy:disabled { opacity: 1; }
-=======
->>>>>>> parent of 1733cb6 (Podkategorie: vlastna ikona, farba rodica, vyber vo formulari, strom v Kategoriach, rozpis v Grafoch, backend stlpec Nadradena)
+
+/* ikona položky vo formulári záznamu */
+.iiw { margin-top: 10px; }
+.iiw .catrow { margin-top: 0; }
+.iiw .chips { margin-top: 10px; }
