@@ -59,7 +59,13 @@ export function openCat(type,name,opt){
       var w=q('subs');if(!w)return;
       w.innerHTML=childrenOf(cat.type,cat.name).map(function(c){return '<button type="button" class="chip" data-es="'+esc(c.name)+'">'+catIc(c.icon)+esc(c.name)+'</button>'}).join('')+'<button type="button" class="chip dash" data-r="addsub">+ Pridať podkategóriu</button>';
     }
-    function drawEmo(){var ph=parHue();q('emo').innerHTML=Object.keys(CI).map(function(k){return '<button type="button" class="ipk tile hue-'+CI[k].g+(k===f.icon?' on':'')+'" style="'+(ph||tileHue(k))+'" data-e="'+k+'" aria-label="Ikona: '+k+'" aria-pressed="'+(k===f.icon)+'">'+tileGlyph(k)+'</button>'}).join('')}
+    function iconKeys(){
+      var p=f.parent?catMeta(f.type,f.parent):null,pk=p&&iconKey(p.icon),all=Object.keys(CI);
+      if(!pk||!GL[pk])return all;
+      var ok=all.filter(function(k){return GL[k]&&GL[k].c===GL[pk].c});
+      return ok.length?ok:all;
+    }
+    function drawEmo(){var ph=parHue(),ks=iconKeys();if(ks.indexOf(f.icon)<0)f.icon=ks[0];q('emo').innerHTML=ks.map(function(k){return '<button type="button" class="ipk tile hue-'+CI[k].g+(k===f.icon?' on':'')+'" style="'+(ph||tileHue(k))+'" data-e="'+k+'" aria-label="Ikona: '+k+'" aria-pressed="'+(k===f.icon)+'">'+tileGlyph(k)+'</button>'}).join('')}
     function draw(){
       form.className='qf '+(f.type==='Príjem'?'t-inc':'t-exp');
       $$('.seg button',root).forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===f.type)});
