@@ -3,7 +3,7 @@ import { $, $$, S, addDays, buzz, cap, errMsg, esc, eur, isDesk, nextN, parseAmt
 import { buildIdx, catMeta, catsOf, fallbackCat, itemIcon, itemKey, recIcon, suggest, topQuick } from './data.js';
 import { confirmDlg, openModal, toast } from './dialogs.js';
 import { GL } from './glyphs.js';
-import { CI, P, catIc, ic, iconKey, tileGlyph, tileH } from './icons.js';
+import { CI, P, catIc, ic, iconKey, tileGlyph, tileH, tileHue } from './icons.js';
 import { render } from './nav.js';
 import { gotoCats, gotoQuick } from './quick.js';
 import { askDelete, dupNow, removeLocal } from './records.js';
@@ -51,11 +51,18 @@ export function mountForm(root,opt){
     if(!nm){f.iiOpen=false}
     if(!f.iiT)f.ico=itemIcon(f.type,nm);
     var cur=f.cat||fallbackCat(f.type),ck=iconKey(catMeta(f.type,cur).icon),ph=ck&&GL[ck]?'--h:'+GL[ck].c:'';
-    var h1='<button type="button" class="iib'+(f.ico?' set':'')+'" data-ii="1" aria-expanded="'+(f.iiOpen?'true':'false')+'" aria-label="Ikona položky" title="Ikona položky"'+(nm?'':' disabled')+'>'+(f.ico?tileH(f.ico,catMeta(f.type,cur).icon):catIc(catMeta(f.type,cur).icon))+'</button>';
+    var cm=catMeta(f.type,cur).icon;
+    var h1='<button type="button" class="iib'+(f.ico?' set':'')+'" data-ii="1" aria-expanded="'+(f.iiOpen?'true':'false')+'" aria-label="Ikona položky" title="Ikona položky"'+(nm?'':' disabled')+'>'+tileH(f.ico||cm,cm)+'</button>';
     if(f.iiH1!==h1){f.iiH1=h1;q('iir').innerHTML=h1}   /* bez zbytočného prekresľovania, aby sa nestratilo klepnutie po opustení poľa Položka */
     q('iig').hidden=!f.iiOpen;
     if(!f.iiOpen)f.iiH2='';
-    if(f.iiOpen){var h2='<button type="button" class="chip dash'+(f.ico?'':' on')+'" data-iv="">Podľa kategórie</button>'+Object.keys(CI).map(function(k){return '<button type="button" class="ipk tile hue-'+CI[k].g+(k===f.ico?' on':'')+'" style="'+ph+'" data-iv="'+k+'" aria-label="Ikona: '+k+'" aria-pressed="'+(k===f.ico)+'">'+tileGlyph(k)+'</button>'}).join('');if(f.iiH2!==h2){f.iiH2=h2;q('iig').innerHTML=h2}}
+    if(f.iiOpen){
+      var G=[],gf={};Object.keys(CI).forEach(function(k){var g=CI[k].g;if(!gf[g]){gf[g]=k;G.push(g)}});
+      var ag=f.iiG||(f.ico&&CI[f.ico]?CI[f.ico].g:(CI[ck]?CI[ck].g:G[0]));
+      var h2='<div class="itabs">'+G.map(function(g){return '<button type="button" class="itab tile hue-'+g+(g===ag?' on':'')+'" style="'+tileHue(gf[g])+'" data-ig="'+g+'" aria-label="Skupina ikon" aria-pressed="'+(g===ag)+'">'+tileGlyph(gf[g])+'</button>'}).join('')+'</div><div class="igrid">'+
+        Object.keys(CI).filter(function(k){return CI[k].g===ag}).map(function(k){return '<button type="button" class="ipk tile hue-'+CI[k].g+(k===f.ico?' on':'')+'" style="'+ph+'" data-iv="'+k+'" aria-label="Ikona: '+k+'" aria-pressed="'+(k===f.ico)+'">'+tileGlyph(k)+'</button>'}).join('')+'</div>'+
+        (f.ico?'<button type="button" class="irst" data-iv="">Vrátiť ikonu kategórie</button>':'');
+      if(f.iiH2!==h2){f.iiH2=h2;q('iig').innerHTML=h2}}
   }
   drawType();drawQuick();drawCats();drawDates();
   function setErr(n,msg){q('e-'+n).textContent=msg||'';if(n==='amt')q('abox').classList.toggle('bad',!!msg)}
@@ -67,8 +74,9 @@ export function mountForm(root,opt){
       if(o.cat&&!f.manual)f.cat=o.cat;
       if(o.amt!=null)amt.value=String(o.amt).replace('.',',');
       drawCats();setErr('amt','');amt.focus();if(o.amt!=null)amt.select();return}
-    if((b=e.target.closest('[data-iv]'))){f.ico=b.getAttribute('data-iv');f.iiT=true;f.iiOpen=false;drawIi();return}
-    if(e.target.closest('[data-ii]')){f.iiOpen=!f.iiOpen;drawIi();return}
+    if((b=e.target.closest('[data-ig]'))){f.iiG=b.getAttribute('data-ig');drawIi();return}
+    if((b=e.target.closest('[data-iv]'))){f.ico=b.getAttribute('data-iv');f.iiT=true;f.iiOpen=false;f.iiG='';drawIi();return}
+    if(e.target.closest('[data-ii]')){f.iiOpen=!f.iiOpen;f.iiG='';drawIi();if(f.iiOpen){var ig=q('iig');if(ig.scrollIntoView)ig.scrollIntoView({block:'center',behavior:'smooth'})}return}
     if(e.target.closest('[data-eq]')){gotoQuick(f.type);return}
     if(e.target.closest('[data-ec]')){gotoCats(f.type);return}
     if((b=e.target.closest('[data-c]'))){f.cat=b.getAttribute('data-c');f.manual=true;f.open=false;f.newc=false;drawCats();return}
