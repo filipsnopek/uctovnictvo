@@ -73,6 +73,13 @@ export function openCat(type,name,opt){
     }
     if(cat){q('name').value=cat.name;q('big').checked=!!cat.big}
     draw();
+    /** Počas ukladania: tlačidlo ukazuje točenie, zvyšok formulára je zablokovaný. */
+    function busy(on,label){
+      form.classList.toggle('wait',on);
+      var sv=q('save');sv.disabled=on;sv.classList.toggle('busy',on);
+      if(on){sv.setAttribute('data-t',sv.textContent);sv.textContent=label||'Ukladám…'}
+      else if(sv.hasAttribute('data-t')){sv.textContent=sv.getAttribute('data-t');sv.removeAttribute('data-t')}
+    }
     root.addEventListener('click',function(e){
       var b=e.target.closest('.seg [data-v]');if(b){f.type=b.getAttribute('data-v');draw();return}
       var em=e.target.closest('[data-e]');if(em){f.icon=em.getAttribute('data-e');drawEmo();return}
@@ -85,25 +92,25 @@ export function openCat(type,name,opt){
       var mg=e.target.closest('[data-mg]');if(mg){
         var tg=mg.getAttribute('data-mg'),uu=catUse(cat.type,cat.name);
         confirmDlg({title:'Zlúčiť „'+cat.name+'“ do „'+tg+'“?',text:'Všetky záznamy, pravidelné platby a rýchle položky z kategórie „'+cat.name+'“ sa presunú do „'+tg+'“ a „'+cat.name+'“ sa zmaže. Nedá sa to vrátiť.',ok:'Zlúčiť',danger:true}).then(function(ok){
-          if(!ok)return;
+          if(!ok)return;busy(true,'Zlučujem…');
           run('deleteCategory',{type:cat.type,name:cat.name,moveTo:tg}).then(function(res){
             if(res.movedTo!==tg)throw new Error('Backend nepodporuje zlúčenie. Nasaď novú verziu v Apps Script.');
             S.cats=S.cats.filter(function(c){return !(c.type===cat.type&&c.name===cat.name)});
             recatLocal(cat.type,cat.name,tg);
             ['Výdavok','Príjem'].forEach(function(t){((S.quick||{})[t]||[]).forEach(function(x){if(t===cat.type&&x.cat===cat.name)x.cat=tg})});
-            close();buildIdx();render();toast('Kategórie zlúčené')}).catch(function(er){toast(errMsg(er),{err:1})})});
+            close();buildIdx();render();toast('Kategórie zlúčené')}).catch(function(er){busy(false);toast(errMsg(er),{err:1})})});
         return}
       if(e.target.closest('[data-r="del"]')){
         var u=catUse(cat.type,cat.name),to=fallbackCat(cat.type),txt=(u.recs||u.rules)?
           (u.recs?u.recs+' '+(u.recs===1?'záznam':u.recs<=4?'záznamy':'záznamov'):'')+(u.recs&&u.rules?' a ':'')+(u.rules?u.rules+' '+(u.rules===1?'pravidelná platba':u.rules<=4?'pravidelné platby':'pravidelných platieb'):'')+' sa presunie do kategórie „'+to+'“. Záznamy sa nemažú.':'Kategória nemá žiadne záznamy.';
         var nk=childrenOf(cat.type,cat.name).length;if(nk)txt+=' Jej podkategórie ('+nk+') sa stanú samostatnými kategóriami.';
         confirmDlg({title:'Zmazať kategóriu „'+cat.name+'“?',text:txt,ok:'Zmazať',danger:true}).then(function(ok){
-          if(!ok)return;
+          if(!ok)return;busy(true,'Mažem…');
           run('deleteCategory',{type:cat.type,name:cat.name}).then(function(res){
             S.cats=S.cats.filter(function(c){return !(c.type===cat.type&&c.name===cat.name)});
             if(res.fallbackAdded)S.cats.push(res.fallbackAdded);
             recatLocal(cat.type,cat.name,res.movedTo);recatQuickLocal(cat.type,cat.name,res.movedTo);
-            close();buildIdx();render();toast('Kategória zmazaná')}).catch(function(er){toast(errMsg(er),{err:1})})});
+            close();buildIdx();render();toast('Kategória zmazaná')}).catch(function(er){busy(false);toast(errMsg(er),{err:1})})});
       }
     });
     form.addEventListener('submit',function(e){
@@ -112,14 +119,14 @@ export function openCat(type,name,opt){
       q('err').textContent='';
       var d={type:f.type,name:nm,icon:f.icon||'pin',big:f.type==='Výdavok'&&!f.parent&&q('big').checked,parent:f.parent||''};
       if(cat)d.oldName=cat.name;
-      q('save').disabled=true;
+      busy(true);
       run(cat?'updateCategory':'addCategory',d).then(function(res){
         if(cat){
           S.cats=S.cats.map(function(c){return c.type===cat.type&&c.name===cat.name?{type:res.type,name:res.name,icon:res.icon,big:res.big,parent:res.parent||''}:c});
           if(res.name!==cat.name){S.cats.forEach(function(c){if(c.type===cat.type&&c.parent===cat.name)c.parent=res.name});recatLocal(cat.type,cat.name,res.name);recatQuickLocal(cat.type,cat.name,res.name);buildIdx()}
         }else S.cats.push({type:res.type,name:res.name,icon:res.icon,big:res.big,parent:res.parent||''});
         close();render();toast(cat?'Kategória uložená':'Kategória pridaná');
-      }).catch(function(er){q('save').disabled=false;q('err').textContent=errMsg(er)});
+      }).catch(function(er){busy(false);q('err').textContent=errMsg(er)});
     });
   });
 }
