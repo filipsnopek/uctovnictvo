@@ -9,10 +9,12 @@ const SPREADSHEET_ID = ''; // nechaj prázdne, ak je skript vytvorený cez Exten
 const SHEET_DATA = 'Záznamy';
 const SHEET_CATS = 'Kategórie';
 const DATA_HEAD = ['ID', 'Dátum', 'Typ', 'Kategória', 'Popis', 'Suma', 'Poznámka'];
-const CAT_HEAD = ['Typ', 'Kategória', 'Ikona', 'Rozpočet', 'Mimo bežných', 'Nadradená']; // stĺpec Rozpočet sa už nepoužíva (ostáva prázdny, aby sa nepposunuli ostatné stĺpce)
+const CAT_HEAD = ['Typ', 'Kategória', 'Ikona', 'Rozpočet', 'Mimo bežných']; // stĺpec Rozpočet sa už nepoužíva (ostáva prázdny, aby sa nepposunuli ostatné stĺpce)
 const APP_TITLE = 'Domáce účtovníctvo';
 const SHEET_REC = 'Pravidelné';
 const SHEET_QUICK = 'Rýchly výber';
+const SHEET_ICONS = 'Ikony položiek';
+const ICONS_HEAD = ['Typ', 'Položka', 'Ikona'];
 const QUICK_HEAD = ['Typ', 'Názov', 'Kategória', 'Suma'];
 const REC_HEAD = ['ID', 'Popis', 'Typ', 'Kategória', 'Suma', 'Deň', 'Aktívne', 'Posledné vytvorenie'];
 
@@ -48,7 +50,7 @@ function ensureSheets_() {
   if (!c) {
     c = ss.insertSheet(SHEET_CATS);
     c.getRange(1, 1, 1, CAT_HEAD.length).setValues([CAT_HEAD]).setFontWeight('bold');
-    c.getRange(2, 1, DEFAULT_CATS.length, CAT_HEAD.length).setValues(DEFAULT_CATS.map(function (r) { return r.concat(['']); }));
+    c.getRange(2, 1, DEFAULT_CATS.length, CAT_HEAD.length).setValues(DEFAULT_CATS);
   }
   let r = ss.getSheetByName(SHEET_REC);
   if (!r) {
@@ -192,18 +194,17 @@ function getInitialData() {
     if (fixed) sh.data.getRange(2, 1, vals.length, 1).setValues(vals.map(function (r) { return [r[0]]; }));
   }
   } finally { lock.releaseLock(); }
-  if (sh.cats.getRange(1, 6).getValue() === '') sh.cats.getRange(1, 6).setValue('Nadradená').setFontWeight('bold'); // starší zošit bez stĺpca Nadradená
   const cl = sh.cats.getLastRow();
-  const categories = cl > 1 ? sh.cats.getRange(2, 1, cl - 1, 6).getValues()
+  const categories = cl > 1 ? sh.cats.getRange(2, 1, cl - 1, 5).getValues()
     .filter(function (r) { return r[1] !== ''; })
     .map(function (r) {
       return {
         type: String(r[0]) === 'Príjem' ? 'Príjem' : 'Výdavok', name: String(r[1]), icon: String(r[2] || '📌'),
-        big: String(r[4]).toUpperCase().replace('Á', 'A') === 'ANO', parent: String(r[5] || '').trim()
+        big: String(r[4]).toUpperCase().replace('Á', 'A') === 'ANO'
       };
     }) : [];
   return { records: records, categories: categories, today: Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd'), title: APP_TITLE,
-    rules: readRules_(sh, tz), quick: readQuick_(sh), settings: readSettings_(), caps: ['merge', 'sub'], createdCount: created.length };
+    rules: readRules_(sh, tz), quick: readQuick_(sh), itemIcons: readItemIcons_(sh), settings: readSettings_(), caps: ['merge', 'itemicon'], createdCount: created.length };
 }
 
 function addRecord(r) {
@@ -303,8 +304,7 @@ function addCategory(c) {
     const sh = ensureSheets_();
     const cat = catClean_(c);
     if (catRow_(sh, cat.type, cat.name)) throw new Error('Kategória s týmto názvom už existuje.');
-    checkParent_(sh, cat, '');
-    sh.cats.appendRow([cat.type, cat.name, cat.icon, '', cat.big ? 'ÁNO' : '', cat.parent]);
+    sh.cats.appendRow([cat.type, cat.name, cat.icon, '', cat.big ? 'ÁNO' : '']);
     return cat;
   } finally { lock.releaseLock(); }
 }
@@ -321,12 +321,9 @@ function updateCategory(c) {
     if (!row) throw new Error('Kategória sa nenašla (možno bola zmazaná).');
     if (cat.name.toLowerCase() !== oldName.toLowerCase() && catRow_(sh, cat.type, cat.name)) throw new Error('Kategória s týmto názvom už existuje.');
     if (isFallback_(cat.type, oldName) && cat.name !== oldName) throw new Error('Túto kategóriu nemožno premenovať, používa sa ako predvolená.');
-    if (c.parent === undefined) cat.parent = String(sh.cats.getRange(row, 6).getValue() || '').trim(); // starý klient nepošle nadradenú: ostane, aká bola
-    checkParent_(sh, cat, oldName);
-    if (cat.parent) cat.big = false;
-    sh.cats.getRange(row, 1, 1, 6).setValues([[cat.type, cat.name, cat.icon, '', cat.big ? 'ÁNO' : '', cat.parent]]);
+    sh.cats.getRange(row, 1, 1, 5).setValues([[cat.type, cat.name, cat.icon, '', cat.big ? 'ÁNO' : '']]);
     let moved = 0;
-    if (cat.name !== oldName) { moved = recatAll_(sh, cat.type, oldName, cat.name); recatQuick_(sh, cat.type, oldName, cat.name); renameParent_(sh, cat.type, oldName, cat.name); }
+    if (cat.name !== oldName) { moved = recatAll_(sh, cat.type, oldName, cat.name); recatQuick_(sh, cat.type, oldName, cat.name); }
     cat.moved = moved;
     return cat;
   } finally { lock.releaseLock(); }
@@ -348,7 +345,6 @@ function deleteCategory(c) {
     if (target) {
       if (target === name) throw new Error('Kategóriu nemožno zlúčiť sama so sebou.');
       if (!catRow_(sh, type, target)) throw new Error('Cieľová kategória sa nenašla.');
-      orphan_(sh, type, name);
       const movedM = recatAll_(sh, type, name, target);
       recatQuick_(sh, type, name, target);
       sh.cats.deleteRow(catRow_(sh, type, name));
@@ -357,7 +353,6 @@ function deleteCategory(c) {
     const fb = type === 'Príjem' ? FALLBACK_INC : FALLBACK_EXP;
     let fbRow = catRow_(sh, type, fb);
     if (!fbRow) { sh.cats.appendRow([type, fb, '📌', '', '']); }
-    orphan_(sh, type, name);
     const moved = recatAll_(sh, type, name, fb);
     recatQuick_(sh, type, name, fb);
     sh.cats.deleteRow(catRow_(sh, type, name));
@@ -377,42 +372,7 @@ function catClean_(c) {
   if (!name) throw new Error('Chýba názov kategórie.');
   if (name.length > 40) throw new Error('Názov kategórie je príliš dlhý.');
   const type = c.type === 'Príjem' ? 'Príjem' : 'Výdavok';
-  const parent = cap_(c.parent);
-  return { type: type, name: name, icon: String(c.icon || '').trim().slice(0, 8) || '📌', big: type === 'Výdavok' && !parent && !!c.big, parent: parent };
-}
-
-// Podkategória je kategória s vyplneným stĺpcom Nadradená. Len dve úrovne: nadradená musí existovať, byť hlavná a rovnakého typu.
-function checkParent_(sh, cat, oldName) {
-  if (!cat.parent) return;
-  if (isFallback_(cat.type, cat.name) || isFallback_(cat.type, oldName)) throw new Error('Predvolená kategória nemôže byť podkategóriou.');
-  if (cat.parent.toLowerCase() === cat.name.toLowerCase()) throw new Error('Kategória nemôže byť sama sebe nadradená.');
-  const prow = catRow_(sh, cat.type, cat.parent);
-  if (!prow) throw new Error('Nadradená kategória sa nenašla.');
-  if (String(sh.cats.getRange(prow, 6).getValue() || '').trim()) throw new Error('Nadradená kategória už sama je podkategóriou.');
-  cat.parent = String(sh.cats.getRange(prow, 2).getValue()).trim();
-  if (oldName && childRows_(sh, cat.type, oldName).length) throw new Error('Kategória má podkategórie, preto sa nedá zaradiť pod inú.');
-}
-
-// Riadky podkategórií danej nadradenej kategórie
-function childRows_(sh, type, parent) {
-  const last = sh.cats.getLastRow(), out = [];
-  if (last < 2) return out;
-  const want = String(parent).trim().toLowerCase();
-  sh.cats.getRange(2, 1, last - 1, 6).getValues().forEach(function (r, i) {
-    const t = String(r[0]) === 'Príjem' ? 'Príjem' : 'Výdavok';
-    if (t === type && String(r[5] || '').trim().toLowerCase() === want) out.push(i + 2);
-  });
-  return out;
-}
-
-// Po zmazaní nadradenej sa z podkategórií stanú hlavné kategórie
-function orphan_(sh, type, parent) {
-  childRows_(sh, type, parent).forEach(function (row) { sh.cats.getRange(row, 6).setValue(''); });
-}
-
-// Po premenovaní nadradenej sa prepíše odkaz v podkategóriách
-function renameParent_(sh, type, from, to) {
-  childRows_(sh, type, from).forEach(function (row) { sh.cats.getRange(row, 6).setValue(to); });
+  return { type: type, name: name, icon: String(c.icon || '').trim().slice(0, 8) || '📌', big: type === 'Výdavok' && !!c.big };
 }
 
 function catRow_(sh, type, name) {
@@ -540,6 +500,57 @@ function clean_(r, tz) {
   };
 }
 
+
+/* ---------- ikony podľa názvu položky ---------- */
+
+// Kľúč položky: názov bez zátvorky, malými písmenami (rovnako ako v appke: „Káva (Wolt)“ = „káva“)
+function itemKey_(s) {
+  return String(s || '').replace(/\s*\(.*$/, '').trim().toLowerCase();
+}
+
+function readItemIcons_(sh) {
+  const out = [];
+  const q = sh.ss.getSheetByName(SHEET_ICONS);
+  if (!q || q.getLastRow() < 2) return out;
+  q.getRange(2, 1, q.getLastRow() - 1, 3).getValues().forEach(function (r) {
+    const name = String(r[1] || '').trim(), icon = String(r[2] || '').trim();
+    if (name && icon) out.push({ type: String(r[0]) === 'Príjem' ? 'Príjem' : 'Výdavok', name: name, icon: icon });
+  });
+  return out;
+}
+
+// Nastaví (alebo zruší, ak je ikona prázdna) ikonu pre názov položky. c = { type, name, icon }
+function setItemIcon(c) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = ensureSheets_();
+    const type = c.type === 'Príjem' ? 'Príjem' : 'Výdavok';
+    const key = itemKey_(c.name);
+    if (!key) throw new Error('Chýba názov položky.');
+    const icon = String(c.icon || '').trim().slice(0, 32);
+    let q = sh.ss.getSheetByName(SHEET_ICONS);
+    if (!q) {
+      if (!icon) return { type: type, name: cap_(String(c.name).replace(/\s*\(.*$/, '')), icon: '' };
+      q = sh.ss.insertSheet(SHEET_ICONS);
+      q.getRange(1, 1, 1, ICONS_HEAD.length).setValues([ICONS_HEAD]).setFontWeight('bold');
+      q.setFrozenRows(1);
+    }
+    const last = q.getLastRow();
+    let row = 0;
+    if (last > 1) {
+      const vals = q.getRange(2, 1, last - 1, 2).getValues();
+      for (let i = 0; i < vals.length; i++) {
+        if ((String(vals[i][0]) === 'Príjem' ? 'Príjem' : 'Výdavok') === type && itemKey_(vals[i][1]) === key) { row = i + 2; break; }
+      }
+    }
+    const name = cap_(String(c.name).replace(/\s*\(.*$/, '').trim()).slice(0, 60);
+    if (!icon) { if (row) q.deleteRow(row); }
+    else if (row) q.getRange(row, 1, 1, 3).setValues([[type, name, icon]]);
+    else q.appendRow([type, name, icon]);
+    return { type: type, name: name, icon: icon };
+  } finally { lock.releaseLock(); }
+}
 
 /* ---------- vlastný rýchly výber ---------- */
 

@@ -37,7 +37,7 @@ export function runRaw(fn,arg,s){
 }
 /** Zamkne appku: zmaže dáta z pamäte a ukáže prihlásenie. */
 export function lock(msg){
-  ls('alcred','');alHide();clearSess();dropCache();syncBar(false);S.loaded=false;S.recs=[];S.rules=[];S.cats=[];S.quick={};S.idx=null;
+  ls('alcred','');alHide();clearSess();dropCache();syncBar(false);S.loaded=false;S.recs=[];S.rules=[];S.cats=[];S.quick={};S.itemIcons={};S.idx=null;
   $('#app').innerHTML='';$('#qa').innerHTML='';$('#acct').innerHTML='';$('#snav').innerHTML='';$('#tnav').innerHTML='';$('#fab').hidden=true;
   $('#layer').innerHTML='';document.body.style.overflow='';
   showLogin(msg);

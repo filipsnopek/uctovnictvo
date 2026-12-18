@@ -1,6 +1,6 @@
 import { run } from './api.js';
 import { $, $$, S, buzz, esc, eur, r2 } from './core.js';
-import { buildIdx, catTree } from './data.js';
+import { buildIdx, catsOf } from './data.js';
 import { confirmDlg, openModal, toast } from './dialogs.js';
 import { ic, tileH } from './icons.js';
 import { render } from './nav.js';
@@ -50,9 +50,9 @@ export function bulkCat(){
   var ids=selIds(),recs=S.recs.filter(function(r){return S.sel[r.id]});if(!recs.length)return;
   var types={};recs.forEach(function(r){types[r.type]=1});
   if(Object.keys(types).length>1){toast('Na hromadnú zmenu kategórie vyber len výdavky alebo len príjmy.',{err:1});return}
-  var type=recs[0].type,list=catTree(type);
+  var type=recs[0].type,list=catsOf(type);
   openModal('Presunúť do kategórie ('+ids.length+')',function(root,close){
-    root.innerHTML='<div class="cs-list">'+list.map(function(c){return '<button type="button" class="cs-row'+(c.depth?' sub':'')+'" data-n="'+esc(c.name)+'">'+tileH(c.icon,c.hue)+'<span class="cs-n">'+esc(c.name)+'</span></button>'}).join('')+'</div>';
+    root.innerHTML='<div class="cs-list">'+list.map(function(c){return '<button type="button" class="cs-row" data-n="'+esc(c.name)+'">'+tileH(c.icon)+'<span class="cs-n">'+esc(c.name)+'</span></button>'}).join('')+'</div>';
     root.addEventListener('click',function(e){
       var b=e.target.closest('.cs-row');if(!b)return;var to=b.getAttribute('data-n');close();
       var ch=recs.filter(function(r){return r.cat!==to});

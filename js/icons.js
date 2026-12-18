@@ -116,6 +116,7 @@ export function catIc(v){var k=iconKey(v)||'pin';return glyphSvg(k,GL[k]?'4 4 16
 export function tileGlyph(k){return glyphSvg(k,'0 0 24 24')}
 export function tileHue(k){var g=GL[k];return g?'--h:'+g.c:''}
 /** Farebná dlaždica s ikonou kategórie. */
+/** Dlaždica s ikonou v. Ak je zadané hue (ikona kategórie), dlaždica má jej farbu (ikona položky tak ostane vo farbe kategórie). */
 export function tileH(v,hue){var k=iconKey(v),kk=k||'pin',g=GL[kk],hk=hue?(iconKey(hue)||kk):kk,hg=GL[hk];return '<span class="tile hue-'+(CI[hk]?CI[hk].g:'other')+'"'+(hg?' style="--h:'+hg.c+'"':'')+'>'+glyphSvg(kk,'0 0 24 24')+'</span>'}
 export function iconTxt(v){var k=iconKey(v);return k?CI[k].e[0]:(v||'📌')}
 

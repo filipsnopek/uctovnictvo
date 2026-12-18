@@ -3279,22 +3279,6 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 .qsub.ed { align-items: stretch; }
 .qsub.ed > .btn:not(.primary) { height: auto; }
 
-/* podkategórie */
-.rl.sub { padding-left: 44px; position: relative; }
-.rl.sub::before { content: ""; position: absolute; left: 30px; top: 0; bottom: 50%; width: 10px; border-left: 2px solid var(--line); border-bottom: 2px solid var(--line); border-bottom-left-radius: 8px; }
-.rl.sub .tile { transform: scale(.88); transform-origin: left center; }
-.cs-row.sub { padding-left: 34px; min-height: 48px; }
-.cs-row.sub .tile { transform: scale(.88); transform-origin: left center; }
-.subrow { margin-top: 12px; }
-.subl { font-size: 13px; font-weight: 700; color: var(--ink-2); margin-bottom: 7px; }
-.subl .opt { font-weight: 400; color: var(--ink-3); }
-.cur-c .cpar { color: var(--ink-3); font-weight: 400; margin-right: 6px; }
-.bsub { display: grid; gap: 2px; padding: 4px 0 10px; }
-.bsub .bs { display: flex; align-items: center; gap: 10px; padding: 4px 12px 4px 30px; font-size: 14px; }
-.bsub .bs .tile { transform: scale(.7); transform-origin: left center; margin-right: -12px; flex: none; }
-.bsub .bs .bn { flex: 1; color: var(--ink-2); }
-.bsub .bs .n { font-weight: 600; }
-
 /* ukladanie v dialógu kategórie */
 form.wait { pointer-events: none; }
 form.wait > :not(.btn.primary) { opacity: .55; transition: opacity .15s; }
@@ -3303,3 +3287,15 @@ form.wait > :not(.btn.primary) { opacity: .55; transition: opacity .15s; }
 @keyframes spin { to { transform: rotate(360deg) } }
 @media (prefers-reduced-motion: reduce) { .btn.busy::before { animation-duration: 1.6s } }
 .btn.busy:disabled { opacity: 1; }
+
+/* ikona položky vo formulári záznamu */
+
+/* výber ikony položky vpravo od poľa Položka */
+.drow { display: flex; gap: 8px; align-items: stretch; }
+.drow .inp { flex: 1; min-width: 0; }
+.iib { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; align-self: center; padding: 0; border-radius: 50%; background: var(--paper); border: 1px solid transparent; color: var(--ink-2); cursor: pointer; }
+.iib .ic, .iib svg { width: 24px; height: 24px; }
+.iib .tile { width: 40px; height: 40px; }
+.iib[aria-expanded="true"] { outline: 2px solid var(--focus); outline-offset: -1px; }
+.iib:disabled { opacity: .45; cursor: default; }
+.iig { margin-top: 10px; }

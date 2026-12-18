@@ -47,7 +47,7 @@ function apiFuncs_() {
     addRecord: addRecord, updateRecord: updateRecord, deleteRecord: deleteRecord, bulkRecords: bulkRecords,
     addCategory: addCategory, updateCategory: updateCategory, saveQuick: saveQuick, deleteCategory: deleteCategory, saveSetting: saveSetting,
     saveRecurring: saveRecurring, deleteRecurring: deleteRecurring,
-    backupInfo: backupInfo
+    backupInfo: backupInfo, setItemIcon: setItemIcon
   };
 }
 

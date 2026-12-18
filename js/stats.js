@@ -1,7 +1,7 @@
 import { groups } from './calc.js';
 import { emptyState, txRow } from './components.js';
 import { $, $$, MONTHS, MS, S, base, esc, eur, r2, sortRecs } from './core.js';
-import { catMeta, topOf } from './data.js';
+import { catMeta } from './data.js';
 import { ic, tileH } from './icons.js';
 import { render } from './nav.js';
 import { cu } from './overview.js';
@@ -29,7 +29,7 @@ export function breakdown(){
   var all=!!S.bdAll,arr=all?g.arr:g.arr.slice(0,6),max=arr[0].v,col=exp?'var(--exp)':'var(--inc)';
   return head+'<div class="btot"><b class="n"'+cu('bt'+type,g.tot)+'>'+eur(g.tot)+'</b><span>spolu v období</span></div>'+arr.map(function(o,ix){
     var m=catMeta(type,o.name),key=type+'|cat|'+o.name.toLowerCase(),open=S.bdOpen===key;
-    return '<div class="bwrap'+(open?' open':'')+'"><button class="brow" style="--i:'+ix+'" data-a="bopen" data-v="'+esc(o.name)+'" data-k="'+esc(key)+'" aria-expanded="'+(open?'true':'false')+'">'+tileH(m.icon,m.hue)+'<span class="bm"><span class="bt"><span class="nm">'+esc(o.name)+'</span><span class="n">'+eur(o.v)+'</span></span>'+
+    return '<div class="bwrap'+(open?' open':'')+'"><button class="brow" style="--i:'+ix+'" data-a="bopen" data-v="'+esc(o.name)+'" data-k="'+esc(key)+'" aria-expanded="'+(open?'true':'false')+'">'+tileH(m.icon)+'<span class="bm"><span class="bt"><span class="nm">'+esc(o.name)+'</span><span class="n">'+eur(o.v)+'</span></span>'+
      '<span class="track"><i style="width:'+Math.max(1,Math.round(o.v/max*100))+'%;background:'+col+'"></i></span></span><span class="bpct n">'+Math.round(o.v/g.tot*100)+' %</span><span class="bchev" aria-hidden="true">'+ic('chev')+'</span></button>'+(open?bpanel(type,by,o):'')+'</div>';
   }).join('')+(g.arr.length>6?'<button class="btn ghost more" data-a="ball"><span>'+(all?'Zobraziť menej':'Zobraziť všetky ('+g.arr.length+')')+'</span>'+ic(all?'up':'down')+'</button>':'');
 }
@@ -38,14 +38,8 @@ export function bpanel(type,by,o){
   var nm=o.name.toLowerCase();
   var a=sortRecs(S.recs).filter(function(r){
     if(r.type!==type||!inPeriod(r)||!visible(r))return false;
-    return by==='cat'?topOf(r.type,r.cat).toLowerCase()===nm:(base(r.desc)||r.cat).toLowerCase()===nm});
-  var sb='';
-  if(by==='cat'){
-    var sv={},sn=0;a.forEach(function(r){if(r.cat!==o.name){sv[r.cat]=(sv[r.cat]||0)+r.amt;sn++}});
-    var own=o.v-Object.keys(sv).reduce(function(t,k){return t+sv[k]},0),ks=Object.keys(sv).sort(function(x,y){return sv[y]-sv[x]});
-    if(ks.length)sb='<div class="bsub">'+ks.map(function(k){var m=catMeta(type,k);return '<div class="bs">'+tileH(m.icon,m.hue)+'<span class="bn">'+esc(k)+'</span><span class="n">'+eur(sv[k])+'</span></div>'}).join('')+(own>0.004?'<div class="bs">'+tileH(catMeta(type,o.name).icon,catMeta(type,o.name).hue)+'<span class="bn">Bez podkategórie</span><span class="n">'+eur(own)+'</span></div>':'')+'</div>';
-  }
-  return '<div class="bpanel">'+sb+'<div class="tbl">'+a.slice(0,5).map(txRow).join('')+'</div><div class="bacts">'+
+    return by==='cat'?r.cat.toLowerCase()===nm:(base(r.desc)||r.cat).toLowerCase()===nm});
+  return '<div class="bpanel"><div class="tbl">'+a.slice(0,5).map(txRow).join('')+'</div><div class="bacts">'+
    (by==='cat'&&type==='Výdavok'?'<button class="btn ghost sm" data-a="bchart" data-v="'+esc(o.name)+'">Zobraziť v grafe po mesiacoch</button>':'')+
    '<button class="btn ghost sm" data-a="'+(by==='cat'?'fcat':'fitem')+'" data-v="'+esc(o.name)+'" data-t="'+type+'" data-b="stats">'+(a.length>5?'Všetky záznamy ('+a.length+')':'Otvoriť v Záznamoch')+ic('chev')+'</button></div></div>';
 }
@@ -53,7 +47,7 @@ export function yearData(){
   var d=[];for(var i=0;i<12;i++)d.push({inc:0,exp:0});
   S.recs.forEach(function(r){
     if(r.date.slice(0,4)!==String(S.y)||!visible(r))return;
-    if(S.chartCat&&(r.type!=='Výdavok'||topOf(r.type,r.cat)!==S.chartCat))return;
+    if(S.chartCat&&(r.type!=='Výdavok'||r.cat!==S.chartCat))return;
     var m=+r.date.slice(5,7)-1;if(r.type==='Príjem')d[m].inc+=r.amt;else d[m].exp+=r.amt});
   return d;
 }
@@ -65,7 +59,7 @@ export function drawMonth(el){
   var d=[];for(var i=0;i<nd;i++)d.push({inc:0,exp:0});
   S.recs.forEach(function(r){
     if(r.date.slice(0,7)!==pre.slice(0,7)||!visible(r))return;
-    if(S.chartCat&&(r.type!=='Výdavok'||topOf(r.type,r.cat)!==S.chartCat))return;
+    if(S.chartCat&&(r.type!=='Výdavok'||r.cat!==S.chartCat))return;
     var k=+r.date.slice(8,10)-1;if(r.type==='Príjem')d[k].inc+=r.amt;else d[k].exp+=r.amt});
   var W=el.clientWidth||320,H=170,pl=42,pr=2,pt=8,pb=26,iw=W-pl-pr,ih=H-pt-pb;
   var mx=Math.max.apply(null,d.map(function(x){return Math.max(x.inc,x.exp)}).concat([1]));

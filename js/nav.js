@@ -2,7 +2,6 @@ import { getSess } from './api.js';
 import { selUpdate } from './bulk.js';
 import { renderCats } from './cats.js';
 import { $, S, esc, isDesk, mql } from './core.js';
-import { normCats } from './data.js';
 import { mountPanel } from './form.js';
 import { h, raw } from './html.js';
 import { ic } from './icons.js';
@@ -30,7 +29,7 @@ export function renderNav(){
 export function render(){
   if(!S.loaded)return;
   var ap=$('#app');if(S.anim){ap.classList.remove('slidel','slider','tabin');void ap.offsetWidth;ap.classList.add('fresh',S.slide>0?'slidel':S.slide<0?'slider':'tabin');S.cuGo=true;clearTimeout(S.animT);S.animT=setTimeout(function(){ap.classList.remove('fresh','slidel','slider','tabin')},1500)}
-  S.slide=0;normCats();
+  S.slide=0;
   renderNav();
   (S.tab==='list'?renderList:S.tab==='rec'?renderRec:S.tab==='cat'?renderCats:S.tab==='quick'?renderQuick:S.tab==='set'?renderSettings:S.tab==='stats'?renderStats:renderDash)();
   if(S.tab==='rec'||S.tab==='cat'||S.tab==='quick')$('#app').insertAdjacentHTML('afterbegin','<button class="btn ghost sm back" data-a="tab" data-v="set">'+ic('left')+'Nastavenia</button>');

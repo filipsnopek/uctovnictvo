@@ -2,7 +2,7 @@ import { run } from './api.js';
 import { cselHtml } from './catpick.js';
 import { emptyState } from './components.js';
 import { $, $$, S, cap, errMsg, esc, eur, isDesk, parseAmt } from './core.js';
-import { catMeta, fallbackCat, hasMyQuick, topQuick } from './data.js';
+import { fallbackCat, hasMyQuick, recIcon, topQuick } from './data.js';
 import { openModal, toast } from './dialogs.js';
 import { mountPanel } from './form.js';
 import { ic, tileH } from './icons.js';
@@ -30,7 +30,7 @@ export function renderQuick(){
   var t=S.qt==='Príjem'?'Príjem':'Výdavok',custom=!!(S.qd&&S.qd[t])||hasMyQuick(t),list=qList(t);
   var seg='<div class="seg catseg" role="group" aria-label="Typ">'+[['Výdavok','Výdavky'],['Príjem','Príjmy']].map(function(x){return '<button data-a="qtab" data-v="'+x[0]+'" class="'+(t===x[0]?'on':'')+'">'+x[1]+' <span class="cn">'+qList(x[0]).length+'</span></button>'}).join('')+'</div>';
   var rows=list.map(function(x,i){
-    var cat=x.cat||fallbackCat(t),m=catMeta(t,cat);
+    var cat=x.cat||fallbackCat(t),m=recIcon(t,cat,x.name);
     return '<div class="rl qr" role="button" tabindex="0" data-a="qedit" data-i="'+i+'" aria-label="Upraviť: '+esc(x.name)+'">'+tileH(m.icon,m.hue)+'<span class="rm">'+esc(x.name)+'</span>'+
       '<span class="rs">'+esc(cat)+(x.amt!=null?' · '+eur(x.amt):'')+'</span>'+
       '<span class="ra go"><button type="button" class="qgrip" data-grip="1" aria-label="Presunúť: ťahaním alebo šípkami hore a dole">'+ic('grip')+'</button></span></div>'}).join('');
