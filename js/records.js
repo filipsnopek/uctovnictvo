@@ -27,8 +27,8 @@ export function dupNow(id,after){
   if(after)after();
   var d={id:uid(),date:S.today,type:rec.type,cat:rec.cat,desc:rec.desc,amt:rec.amt,note:rec.note||'',n:nextN()};
   S.recs.push(d);S.flashId=d.id;buildIdx();buzz(14);render();setTimeout(function(){S.flashId=null},1900);
-  run('addRecord',d).catch(function(er){S.recs=S.recs.filter(function(r){return r.id!==d.id});buildIdx();render();toast('Duplikovanie sa nepodarilo. '+errMsg(er),{err:1})});
-  toast('Duplikované s dnešným dátumom',{undo:function(){removeLocal(d.id);run('deleteRecord',d.id).catch(function(er){toast(errMsg(er),{err:1})})}});
+  var dupP=run('addRecord',d);dupP.catch(function(er){S.recs=S.recs.filter(function(r){return r.id!==d.id});buildIdx();render();toast('Duplikovanie sa nepodarilo. '+errMsg(er),{err:1})});
+  toast('Duplikované s dnešným dátumom',{undo:function(){removeLocal(d.id);dupP.catch(function(){}).then(function(){return run('deleteRecord',d.id)}).catch(function(er){toast(errMsg(er),{err:1})})}});
 }
 export function rowMenu(id){
   var rec=S.recs.filter(function(r){return r.id===id})[0];if(!rec)return;
@@ -46,6 +46,6 @@ export function deleteNow(id,after){
   var rec=S.recs.filter(function(r){return r.id===id})[0];if(!rec)return;
   if(after)after();buzz(18);
   var d=Object.assign({},rec);collapseRows(id,function(){removeLocal(id)});
-  run('deleteRecord',id).catch(function(er){S.recs.push(d);buildIdx();render();toast('Zmazanie zlyhalo. '+errMsg(er),{err:1})});
-  toast('Záznam zmazaný',{undo:function(){S.recs.push(d);S.flashId=d.id;setTimeout(function(){S.flashId=null},1900);buildIdx();render();run('addRecord',d).catch(function(er){toast(errMsg(er),{err:1})})}});
+  var delP=run('deleteRecord',id);delP.catch(function(er){S.recs.push(d);buildIdx();render();toast('Zmazanie zlyhalo. '+errMsg(er),{err:1})});
+  toast('Záznam zmazaný',{undo:function(){S.recs.push(d);S.flashId=d.id;setTimeout(function(){S.flashId=null},1900);buildIdx();render();delP.catch(function(){}).then(function(){return run('addRecord',d)}).catch(function(er){toast(errMsg(er),{err:1})})}});
 }

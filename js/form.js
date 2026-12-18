@@ -138,15 +138,17 @@ export function mountForm(root,opt){
       run('setItemIcon',{type:d.type,name:d.desc,icon:f.ico}).catch(function(er){toast('Ikona položky sa neuložila. '+errMsg(er),{err:1})});
     }
     if(rec){
-      var old=Object.assign({},rec);Object.assign(rec,d);buildIdx();opt.onDone(rec,false);
-      run('updateRecord',d).catch(function(er){Object.assign(rec,old);buildIdx();render();toast('Zmeny sa neuložili. '+errMsg(er),{err:1})});
+      /* počas otvoreného formulára mohla dobehnúť synchronizácia a nahradiť objekty v S.recs */
+      var cur=S.recs.filter(function(r){return r.id===rec.id})[0]||rec;
+      var old=Object.assign({},cur);Object.assign(cur,d);buildIdx();opt.onDone(cur,false);
+      run('updateRecord',d).catch(function(er){Object.assign(cur,old);buildIdx();render();toast('Zmeny sa neuložili. '+errMsg(er),{err:1})});
       toast('Zmeny uložené');
     }else{
       d.n=nextN();S.recs.push(d);S.addType=f.type;S.flashId=d.id;buildIdx();buzz(14);
       var sb=q('submit');if(sb){sb.classList.add('done');sb.innerHTML='<svg class="ic ck" viewBox="0 0 24 24" aria-hidden="true"><path d="'+P.check+'" pathLength="1"/></svg>'}
       setTimeout(function(){opt.onDone(d,true)},sb?330:0);setTimeout(function(){S.flashId=null},1900);
-      run('addRecord',d).catch(function(er){S.recs=S.recs.filter(function(r){return r.id!==d.id});buildIdx();render();toast('Záznam sa neuložil. '+errMsg(er),{err:1})});
-      toast((d.type==='Príjem'?'Príjem pridaný: ':'Výdavok pridaný: ')+eur(d.amt)+(d.desc?' ('+d.desc+')':''),{undo:function(){removeLocal(d.id);run('deleteRecord',d.id).catch(function(er){toast(errMsg(er),{err:1})})}});
+      var addP=run('addRecord',d);addP.catch(function(er){S.recs=S.recs.filter(function(r){return r.id!==d.id});buildIdx();render();toast('Záznam sa neuložil. '+errMsg(er),{err:1})});
+      toast((d.type==='Príjem'?'Príjem pridaný: ':'Výdavok pridaný: ')+eur(d.amt)+(d.desc?' ('+d.desc+')':''),{undo:function(){removeLocal(d.id);addP.catch(function(){}).then(function(){return run('deleteRecord',d.id)}).catch(function(er){toast(errMsg(er),{err:1})})}});
     }
   }
 }
