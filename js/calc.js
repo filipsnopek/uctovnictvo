@@ -1,11 +1,11 @@
 import { emptyState } from './components.js';
-import { MS, S, base, esc, eur, eur0, sortRecs } from './core.js';
+import { MS, S, base, esc, eur, eur0, r2, sortRecs } from './core.js';
 import { catMeta } from './data.js';
 import { ic, tileH } from './icons.js';
 import { inPeriod, visible } from './period.js';
 import { nextDue } from './recurring.js';
 
-export function sums(fn){var i=0,e=0;S.recs.forEach(function(r){if(!visible(r)||!fn(r))return;if(r.type==='Príjem')i+=r.amt;else e+=r.amt});return {inc:i,exp:e}}
+export function sums(fn){var i=0,e=0;S.recs.forEach(function(r){if(!visible(r)||!fn(r))return;if(r.type==='Príjem')i+=r.amt;else e+=r.amt});return {inc:r2(i),exp:r2(e)}}
 export function prevSums(){
   if(S.mode==='month'){var y=S.y,m=S.m-1;if(m<1){m=12;y--}var p=y+'-'+('0'+m).slice(-2);return {s:sums(function(r){return r.date.indexOf(p)===0}),label:MS[m-1]}}
   if(S.mode==='year'){var q=String(S.y-1);return {s:sums(function(r){return r.date.indexOf(q)===0}),label:q}}

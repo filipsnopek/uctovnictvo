@@ -1,5 +1,5 @@
 import { run } from './api.js';
-import { $, $$, S, buzz, esc, eur } from './core.js';
+import { $, $$, S, buzz, esc, eur, r2 } from './core.js';
 import { buildIdx, catsOf } from './data.js';
 import { confirmDlg, openModal, toast } from './dialogs.js';
 import { ic, tileH } from './icons.js';
@@ -33,6 +33,11 @@ export function seqRun(items,fn){
 export function bulkRun(op,items,single){
   if(!items.length)return Promise.resolve([]);
   if(S.noBulk)return seqRun(items,single);
+  /* server berie najviac 500 záznamov naraz, väčší výber sa pošle po častiach */
+  if(items.length>400){
+    var bad=[],chunks=[];for(var i=0;i<items.length;i+=400)chunks.push(items.slice(i,i+400));
+    return chunks.reduce(function(p,c){return p.then(function(){return bulkRun(op,c,single).then(function(b){bad=bad.concat(b)})})},Promise.resolve()).then(function(){return bad});
+  }
   return run('bulkRecords',{op:op,items:items}).then(function(r){
     var f={};((r&&r.failed)||[]).forEach(function(i){f[i]=1});
     return items.filter(function(d){return f[d.id]});
@@ -67,7 +72,7 @@ export function bulkCat(){
 export function bulkDel(){
   var recs=S.recs.filter(function(r){return S.sel[r.id]});if(!recs.length)return;
   var tot=0;recs.forEach(function(r){tot+=r.type==='Príjem'?r.amt:-r.amt});
-  confirmDlg({title:'Zmazať '+recs.length+(recs.length===1?' záznam?':recs.length<=4?' záznamy?':' záznamov?'),text:'Spolu '+(tot<0?'−':'+')+eur(Math.abs(tot))+'. Zmazanie môžeš hneď vrátiť späť.',ok:'Zmazať',danger:true}).then(function(ok){
+  tot=r2(tot);confirmDlg({title:'Zmazať '+recs.length+(recs.length===1?' záznam?':recs.length<=4?' záznamy?':' záznamov?'),text:'Spolu '+(tot<0?'−':'+')+eur(Math.abs(tot))+'. Zmazanie môžeš hneď vrátiť späť.',ok:'Zmazať',danger:true}).then(function(ok){
     if(!ok)return;
     var del=recs.map(recPick),gone={};del.forEach(function(d){gone[d.id]=1});
     S.selOn=false;S.sel={};S.recs=S.recs.filter(function(r){return !gone[r.id]});buildIdx();render();buzz(18);

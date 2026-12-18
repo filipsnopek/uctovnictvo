@@ -56,6 +56,7 @@ export function openRule(id){
       e.preventDefault();var a=parseAmt(q('amt').value),nm=cap(q('desc').value);
       if(!nm){q('err').textContent='Zadaj názov platby.';q('desc').focus();return}
       if(!(a>0)){q('err').textContent='Zadaj sumu väčšiu ako 0.';q('amt').focus();return}
+      if(a>1e9){q('err').textContent='Suma je príliš vysoká.';q('amt').focus();return}
       q('err').textContent='';
       var d={id:rule?rule.id:uid(),desc:nm,type:f.type,cat:q('cat').value||fallbackCat(f.type),amt:a,day:Math.min(31,Math.max(1,parseInt(q('day').value,10)||15)),active:rule?q('act').checked:true,start:rule?undefined:q('start').value};
       q('save').disabled=true;saveRule(d).then(close).catch(function(er){q('save').disabled=false;q('err').textContent=errMsg(er)});
