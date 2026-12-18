@@ -20,7 +20,7 @@ export function renderRec(){
    '<section class="hero" style="padding-bottom:12px"><div class="trio" style="margin-top:16px;grid-template-columns:1fr 1fr"><div><div class="t"><i class="sw exp"></i>Mesačné výdavky</div><div class="v n">'+eur(ex)+'</div></div><div><div class="t"><i class="sw inc"></i>Mesačné príjmy</div><div class="v n">'+eur(inc)+'</div></div></div></section>'+
    (rules.length?'<div class="tbl">'+rules.map(function(r){
      var m=catMeta(r.type,r.cat);
-     return '<div class="rl'+(r.active?'':' off')+'" role="button" tabindex="0" data-a="rule" data-v="'+esc(r.id)+'">'+tileH(m.icon)+'<span class="rm">'+esc(r.desc)+'</span>'+
+     return '<div class="rl'+(r.active?'':' off')+'" role="button" tabindex="0" data-a="rule" data-v="'+esc(r.id)+'">'+tileH(m.icon,m.hue)+'<span class="rm">'+esc(r.desc)+'</span>'+
       '<span class="rs rmeta">'+(r.active?'<span class="rmi" title="Každý mesiac">'+ic('repeat')+r.day+'.</span><span class="rmi" title="Najbližšie '+nextDue(r).text+'">'+ic('cal')+nextDue(r).short+'</span>':'<span class="rmi">'+ic('pause')+'Pozastavená</span>')+'</span><span class="ra n">'+(r.type==='Príjem'?'+':'−')+eur(r.amt)+'</span>'+
       '<label class="switch rt" data-a="none"><input type="checkbox" data-a="rtoggle" data-v="'+esc(r.id)+'" aria-label="Aktívna: '+esc(r.desc)+'"'+(r.active?' checked':'')+'></label></div>'}).join('')+'</div>'
    :emptyState({icon:'repeat',title:'Žiadne pravidelné platby',text:'Hypotéka, internet či ETF sa budú zapisovať samy každý mesiac.',btns:'<button class="btn primary" data-a="newrule">'+ic('plus')+'Pridať platbu</button>'}));

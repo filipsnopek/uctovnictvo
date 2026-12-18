@@ -1,5 +1,5 @@
 import { $, $$, S, esc } from './core.js';
-import { catsOf } from './data.js';
+import { catTree } from './data.js';
 import { openModal } from './dialogs.js';
 import { catIc, ic, tileH } from './icons.js';
 import { drawList } from './list.js';
@@ -7,7 +7,7 @@ import { drawList } from './list.js';
 export function cselHtml(attrs,type,value,all){
   return '<div class="csel" data-ctype="'+esc(type||'')+'" data-call="'+esc(all||'')+'"><input type="hidden" '+attrs+' value="'+esc(value||'')+'"><button type="button" class="inp selbtn" data-cs="1" aria-haspopup="dialog">'+cselLabel(type,value,all)+ic('down')+'</button></div>';
 }
-export function cselCats(type){return type?catsOf(type):catsOf('Výdavok').concat(catsOf('Príjem'))}
+export function cselCats(type){return type?catTree(type):catTree('Výdavok').concat(catTree('Príjem'))}
 export function cselLabel(type,value,all){
   var c=cselCats(type).filter(function(x){return x.name===value})[0];
   return '<span class="csl">'+(c?catIc(c.icon)+'<span>'+esc(c.name)+'</span>':'<span>'+esc(all||'Vyber kategóriu')+'</span>')+'</span>';
@@ -18,7 +18,7 @@ export function cselOpen(btn){
   openModal('Kategória',function(root,close){
     var rows=(all?[{name:'',all:true}]:[]).concat(list);
     root.innerHTML='<div class="cs-list">'+rows.map(function(c){var on=c.name===inp.value;
-      return '<button type="button" class="cs-row'+(on?' on':'')+'" data-n="'+esc(c.name)+'">'+(c.all?'<span class="tile hue-other">'+ic('list')+'</span>':tileH(c.icon))+'<span class="cs-n">'+esc(c.all?all:c.name)+'</span>'+(on?ic('check'):'')+'</button>'}).join('')+'</div>';
+      return '<button type="button" class="cs-row'+(on?' on':'')+(c.depth?' sub':'')+'" data-n="'+esc(c.name)+'">'+(c.all?'<span class="tile hue-other">'+ic('list')+'</span>':tileH(c.icon,c.hue))+'<span class="cs-n">'+esc(c.all?all:c.name)+'</span>'+(on?ic('check'):'')+'</button>'}).join('')+'</div>';
     root.addEventListener('click',function(e){
       var r=e.target.closest('.cs-row');if(!r)return;
       inp.value=r.getAttribute('data-n');btn.innerHTML=cselLabel(type,inp.value,all)+ic('down');
@@ -37,7 +37,7 @@ export function cmsOpen(btn){
   openModal('Kategórie',function(root,close){
     function cnt(){return S.flt.cats.length}
     root.innerHTML='<div class="cs-list">'+list.map(function(c){var on=S.flt.cats.indexOf(c.name)>=0;
-      return '<button type="button" class="cs-row'+(on?' on':'')+'" role="checkbox" aria-checked="'+on+'" data-n="'+esc(c.name)+'">'+tileH(c.icon)+'<span class="cs-n">'+esc(c.name)+'</span><span class="cm-box">'+ic('check')+'</span></button>'}).join('')+'</div>'+
+      return '<button type="button" class="cs-row'+(on?' on':'')+(c.depth?' sub':'')+'" role="checkbox" aria-checked="'+on+'" data-n="'+esc(c.name)+'">'+tileH(c.icon,c.hue)+'<span class="cs-n">'+esc(c.name)+'</span><span class="cm-box">'+ic('check')+'</span></button>'}).join('')+'</div>'+
       '<div class="acts cm-acts"><button type="button" class="btn ghost" data-k="clr">Zrušiť výber</button><button type="button" class="btn primary" data-k="ok"></button></div>';
     var ok=$('[data-k="ok"]',root),cl=$('[data-k="clr"]',root);
     function sync(){ok.textContent=cnt()?'Použiť ('+cnt()+')':'Hotovo';cl.disabled=!cnt();btn.innerHTML=cmsLabel(type,S.flt.cats)+ic('down');S.limit=100;drawList();var n=(S.flt.type?1:0)+(S.flt.cats.length?1:0)+(S.mode!=='month'?1:0),fb=$('.fbtn');if(fb){fb.classList.toggle('on',S.fopen||!!n);var ci=$('.fcnt',fb);if(n){if(!ci){ci=document.createElement('i');ci.className='fcnt';fb.appendChild(ci)}ci.textContent=n}else if(ci)ci.remove()}}
