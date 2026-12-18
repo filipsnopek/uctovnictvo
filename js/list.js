@@ -1,6 +1,7 @@
 import { selUpdate } from './bulk.js';
 import { cmsHtml } from './catpick.js';
 import { dayLabel, emptyState, txRow } from './components.js';
+import { catLabel, topOf } from './data.js';
 import { $, S, esc, eur, r2, sortRecs } from './core.js';
 import { ic } from './icons.js';
 import { inPeriod, periodZa, pnav } from './period.js';
@@ -22,7 +23,7 @@ export function renderList(){
 export function drawList(){
   var f=S.flt,q=f.q.trim().toLowerCase(),filtered=!!(f.q.trim()||f.type||f.cats.length);
   var inP=S.recs.filter(inPeriod);
-  var a=sortRecs(inP).filter(function(r){return (!f.type||r.type===f.type)&&(!f.cats.length||f.cats.indexOf(r.cat)>=0)&&(!q||(r.desc+' '+r.cat+' '+(r.note||'')).toLowerCase().indexOf(q)>=0)});
+  var a=sortRecs(inP).filter(function(r){return (!f.type||r.type===f.type)&&(!f.cats.length||f.cats.indexOf(r.cat)>=0||f.cats.indexOf(topOf(r.type,r.cat))>=0)&&(!q||(r.desc+' '+catLabel(r.type,r.cat)+' '+(r.note||'')).toLowerCase().indexOf(q)>=0)});
   var out='';S.lastIds=a.map(function(r){return r.id});
   var vis={};S.lastIds.forEach(function(i){vis[i]=1});Object.keys(S.sel).forEach(function(i){if(!vis[i])delete S.sel[i]});
   if(!S.recs.length)out=emptyState({title:'Zatiaľ tu nič nie je',text:'Zapíš prvý príjem alebo výdavok, prehľad sa vyplní sám.',btns:'<button class="btn primary" data-a="add">'+ic('plus')+'Pridať záznam</button>'});

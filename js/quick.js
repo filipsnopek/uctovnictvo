@@ -31,7 +31,7 @@ export function renderQuick(){
   var seg='<div class="seg catseg" role="group" aria-label="Typ">'+[['Výdavok','Výdavky'],['Príjem','Príjmy']].map(function(x){return '<button data-a="qtab" data-v="'+x[0]+'" class="'+(t===x[0]?'on':'')+'">'+x[1]+' <span class="cn">'+qList(x[0]).length+'</span></button>'}).join('')+'</div>';
   var rows=list.map(function(x,i){
     var cat=x.cat||fallbackCat(t),m=catMeta(t,cat);
-    return '<div class="rl qr" role="button" tabindex="0" data-a="qedit" data-i="'+i+'" aria-label="Upraviť: '+esc(x.name)+'">'+tileH(m.icon)+'<span class="rm">'+esc(x.name)+'</span>'+
+    return '<div class="rl qr" role="button" tabindex="0" data-a="qedit" data-i="'+i+'" aria-label="Upraviť: '+esc(x.name)+'">'+tileH(m.icon,m.hue)+'<span class="rm">'+esc(x.name)+'</span>'+
       '<span class="rs">'+esc(cat)+(x.amt!=null?' · '+eur(x.amt):'')+'</span>'+
       '<span class="ra go"><button type="button" class="qgrip" data-grip="1" aria-label="Presunúť: ťahaním alebo šípkami hore a dole">'+ic('grip')+'</button></span></div>'}).join('');
   $('#app').innerHTML='<div class="head"><div><h1>Rýchly výber</h1><div class="sub">'+(custom?'Tvoj vlastný výber. Poradie zmeníš ťahaním za ikonu vpravo.':'Zatiaľ sa skladá sám z najčastejších položiek. Keď niečo zmeníš, uloží sa ako tvoj vlastný.')+'</div></div><button class="btn primary" data-a="qnew">'+ic('plus')+'Pridať položku</button></div>'+seg+
