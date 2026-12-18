@@ -2,7 +2,7 @@ import { run } from './api.js';
 import { $, $$, S, cap, errMsg, esc } from './core.js';
 import { buildIdx, catMeta, catsOf, fallbackCat } from './data.js';
 import { confirmDlg, openModal, toast } from './dialogs.js';
-import { CI, catIc, ic, iconKey, tileGlyph, tileH, tileHue } from './icons.js';
+import { CI, GN, catIc, ic, iconKey, tileGlyph, tileH, tileHue } from './icons.js';
 import { render } from './nav.js';
 
 export var EMOJIS_OLD=['🛒','🍽️','🚗','🏠','🔧','📦','👕','💊','💇','📱','🎟️','✈️','👶','🎁','🛡️','📈','🏷️','🐾','📚','⚽','💼','💰','↩️','📌'];
@@ -36,13 +36,15 @@ export function openCat(type,name){
     root.innerHTML='<form class="qf" novalidate>'+
      (cat?'':'<div class="seg" role="group" aria-label="Typ"><button type="button" data-v="Výdavok">Výdavok</button><button type="button" data-v="Príjem">Príjem</button></div>')+
      '<div class="fld"><label>Názov</label><input class="inp" data-r="name" autocomplete="off" maxlength="40" placeholder="Napr. Zvieratá, Šport"'+(fb?' disabled':'')+'>'+(fb?'<div class="sub" style="margin-top:6px">Táto kategória sa používa ako predvolená, názov sa nedá zmeniť.</div>':'')+'</div>'+
-     '<div class="fld"><label>Ikona</label><div class="chips" data-r="emo"></div></div>'+
+     '<div class="fld"><label>Ikona</label><div class="chips iemo" data-r="emo"></div></div>'+
      '<div data-r="exp"><div class="fld"><label class="switch swrow"><input type="checkbox" data-r="big"><span><b>Mimo bežných výdavkov</b><i>Investície a veľké nákupy. Dajú sa skryť z Prehľadu a Grafov.</i></span></label></div></div>'+
      '<div class="err" data-r="err" role="alert"></div>'+
      '<button class="btn primary lg" type="submit" data-r="save">'+(cat?'Uložiť zmeny':'Pridať kategóriu')+'</button>'+
      (cat&&!fb&&(S.caps||[]).indexOf('merge')>=0&&catsOf(cat.type).length>1?'<button type="button" class="btn quiet" data-r="mrg">Zlúčiť s inou kategóriou</button><div class="fld" data-r="mrgl" hidden><label>Presunúť všetko do</label><div class="chips" data-r="mrgc"></div></div>':'')+(cat&&!fb?'<button type="button" class="btn danger" data-r="del">'+ic('trash')+'Zmazať kategóriu</button>':'')+'</form>';
     var form=$('form',root),q=function(n){return $('[data-r="'+n+'"]',root)};
-    function drawEmo(){q('emo').innerHTML=Object.keys(CI).map(function(k){return '<button type="button" class="ipk tile hue-'+CI[k].g+(k===f.icon?' on':'')+'" style="'+tileHue(k)+'" data-e="'+k+'" aria-label="Ikona: '+k+'" aria-pressed="'+(k===f.icon)+'">'+tileGlyph(k)+'</button>'}).join('')}
+    function drawEmo(){
+      var G=[],gk={};Object.keys(CI).forEach(function(k){var g=CI[k].g;if(!gk[g]){gk[g]=[];G.push(g)}gk[g].push(k)});
+      q('emo').innerHTML=G.map(function(g){return '<div class="ihd">'+esc(GN[g]||g)+'</div><div class="igrid">'+gk[g].map(function(k){return '<button type="button" class="ipk tile hue-'+g+(k===f.icon?' on':'')+'" style="'+tileHue(k)+'" data-e="'+k+'" aria-label="Ikona: '+k+'" aria-pressed="'+(k===f.icon)+'">'+tileGlyph(k)+'</button>'}).join('')+'</div>'}).join('')}
     function draw(){
       form.className='qf '+(f.type==='Príjem'?'t-inc':'t-exp');
       $$('.seg button',root).forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===f.type)});
