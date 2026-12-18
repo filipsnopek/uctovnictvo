@@ -3,7 +3,7 @@ import { $, $$, S, addDays, buzz, cap, errMsg, esc, eur, isDesk, nextN, parseAmt
 import { buildIdx, catMeta, catsOf, fallbackCat, itemIcon, itemKey, recIcon, suggest, topQuick } from './data.js';
 import { confirmDlg, openModal, toast } from './dialogs.js';
 import { GL } from './glyphs.js';
-import { CI, P, catIc, ic, iconKey, tileGlyph } from './icons.js';
+import { CI, P, catIc, ic, iconKey, tileGlyph, tileH } from './icons.js';
 import { render } from './nav.js';
 import { gotoCats, gotoQuick } from './quick.js';
 import { askDelete, dupNow, removeLocal } from './records.js';
@@ -15,8 +15,9 @@ export function mountForm(root,opt){
    '<div class="seg" role="group" aria-label="Typ záznamu"><button type="button" data-v="Výdavok">Výdavok</button><button type="button" data-v="Príjem">Príjem</button></div>'+
    '<div class="amountbox" data-r="abox"><input data-r="amt" inputmode="decimal" placeholder="0,00" autocomplete="off" aria-label="Suma v eurách"><span class="cur">€</span></div><div class="err" data-r="e-amt" role="alert"></div>'+
    (rec?'':'<div class="fld"><div class="lbl qlbl">Rýchly výber<button type="button" class="lnk act" data-eq="1">'+ic('edit')+'Upraviť</button></div><div class="picks" data-r="quick"></div></div>')+
-   '<div class="fld"><label>Položka</label><input class="inp" data-r="desc" autocomplete="off" placeholder="Napr. Kaufland, obed, benzín">'+
-   ((S.caps||[]).indexOf('itemicon')>=0?'<div class="iiw" data-r="iiw" hidden><div class="catrow" data-r="iir"></div><div class="chips" data-r="iig" hidden></div></div>':'')+'</div>'+
+   '<div class="fld"><label>Položka</label><div class="drow"><input class="inp" data-r="desc" autocomplete="off" placeholder="Napr. Kaufland, obed, benzín">'+
+   ((S.caps||[]).indexOf('itemicon')>=0?'<span data-r="iir"></span>':'')+'</div>'+
+   ((S.caps||[]).indexOf('itemicon')>=0?'<div class="chips iig" data-r="iig" hidden></div>':'')+'</div>'+
    '<div class="fld"><label>Poznámka <span class="opt">(nepovinné)</span></label><input class="inp" data-r="note" maxlength="500" autocomplete="off" placeholder="Napr. darček pre Imi, splátka na 3 mesiace"></div>'+
    '<div class="fld"><div class="lbl qlbl">Kategória'+(rec?'':'<button type="button" class="lnk act" data-ec="1">'+ic('edit')+'Upraviť</button>')+'</div><div class="catrow" data-r="catrow"></div><div class="chips" data-r="cats" hidden style="margin-top:10px"></div><div class="newc" data-r="newc" hidden><input class="inp" data-r="nci" value="📌" maxlength="4" style="width:64px;text-align:center" aria-label="Ikona"><input class="inp" data-r="ncn" placeholder="Názov kategórie" aria-label="Názov kategórie"><button type="button" class="btn" data-nc="1">Pridať</button></div></div>'+
    '<div class="fld"><label>Dátum</label><div class="dates"><button type="button" class="chip" data-d="0">Dnes</button><button type="button" class="chip" data-d="-1">Včera</button><input class="inp" type="date" data-r="date" aria-label="Dátum"></div><div class="err" data-r="e-date" role="alert"></div></div>'+
@@ -47,10 +48,11 @@ export function mountForm(root,opt){
   /** Ikona položky: vlastná ikona podľa názvu (platí pre všetky záznamy s týmto názvom). Farba dlaždice ostáva podľa kategórie. */
   function drawIi(){
     if(!hasIi)return;
-    var nm=desc.value.trim(),w=q('iiw');w.hidden=!nm;if(!nm)return;
+    var nm=desc.value.trim();
+    if(!nm){f.iiOpen=false}
     if(!f.iiT)f.ico=itemIcon(f.type,nm);
     var cur=f.cat||fallbackCat(f.type),ck=iconKey(catMeta(f.type,cur).icon),ph=ck&&GL[ck]?'--h:'+GL[ck].c:'';
-    var h1='<button type="button" class="cur-c" data-ii="1" aria-expanded="'+(f.iiOpen?'true':'false')+'" aria-label="Zmeniť ikonu položky">'+catIc(f.ico||catMeta(f.type,cur).icon)+(f.ico?'Vlastná ikona položky':'Ikona podľa kategórie')+'<svg class="chv'+(f.iiOpen?' up':'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
+    var h1='<button type="button" class="iib'+(f.ico?' set':'')+'" data-ii="1" aria-expanded="'+(f.iiOpen?'true':'false')+'" aria-label="Ikona položky" title="Ikona položky"'+(nm?'':' disabled')+'>'+(f.ico?tileH(f.ico,catMeta(f.type,cur).icon):catIc(catMeta(f.type,cur).icon))+'<svg class="chv'+(f.iiOpen?' up':'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
     if(f.iiH1!==h1){f.iiH1=h1;q('iir').innerHTML=h1}   /* bez zbytočného prekresľovania, aby sa nestratilo klepnutie po opustení poľa Položka */
     q('iig').hidden=!f.iiOpen;
     if(!f.iiOpen)f.iiH2='';

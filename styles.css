@@ -3289,6 +3289,16 @@ form.wait > :not(.btn.primary) { opacity: .55; transition: opacity .15s; }
 .btn.busy:disabled { opacity: 1; }
 
 /* ikona položky vo formulári záznamu */
-.iiw { margin-top: 10px; }
-.iiw .catrow { margin-top: 0; }
-.iiw .chips { margin-top: 10px; }
+
+/* výber ikony položky vpravo od poľa Položka */
+.drow { display: flex; gap: 8px; align-items: stretch; }
+.drow .inp { flex: 1; min-width: 0; }
+.iib { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 62px; padding: 0 10px; border-radius: 14px; background: var(--paper); border: 1px solid transparent; color: var(--ink-2); cursor: pointer; }
+.iib .ic, .iib svg:not(.chv) { width: 22px; height: 22px; }
+.iib .tile { width: 30px; height: 30px; }
+.iib .chv { width: 14px; height: 14px; transition: transform .15s; }
+.iib .chv.up { transform: rotate(180deg); }
+.iib[aria-expanded="true"] { outline: 2px solid var(--focus); outline-offset: -1px; }
+.iib:disabled { opacity: .45; cursor: default; }
+.iig { margin-top: 10px; }
+.iib .chv { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
