@@ -3378,9 +3378,9 @@ form.wait > :not(.btn.primary) { opacity: .55; transition: opacity .15s; }
 .amrow + .err:empty { display: none; }
 
 /* návrh A: väčšia suma, kategória ako úzka zvislá dlaždica */
-.amrow { grid-template-columns: minmax(0,1fr) 84px; }
-.qf .amrow .amountbox { padding: 10px 14px; }
-.qf .amrow .amountbox input { font: 800 38px/1.1 var(--serif); letter-spacing: -.03em; }
+.amrow { grid-template-columns: minmax(0,2fr) minmax(0,1fr); }
+.qf .amrow .amountbox { padding: 10px 12px; }
+.qf .amrow .amountbox input { font: 800 34px/1.1 var(--serif); letter-spacing: -.03em; }
 .qf .amrow .amountbox .cur { font: 700 22px var(--serif); }
 .amrow .catrow button.cur-c { flex-direction: column; justify-content: center; gap: 3px; padding: 6px 4px; text-align: center; }
 .amrow .catrow .cur-c .chv { display: none; }
