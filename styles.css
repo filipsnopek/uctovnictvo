@@ -3423,3 +3423,5 @@ form.wait > :not(.btn.primary) { opacity: .55; transition: opacity .15s; }
 .drow:focus-within { outline: 2px solid var(--focus); outline-offset: -1px; }
 .drow > span { padding-right: 6px; margin-right: 2px; border-right: 1.5px solid var(--line-2); align-self: stretch; align-items: center; }
 .drow .inp, .drow .inp:focus { background: none; outline: 0; box-shadow: none; border-radius: 0 14px 14px 0; }
+.drow > span { padding-right: 10px; margin-right: 6px; }
+.drow .inp, .drow .inp:focus { padding-left: 10px; }
