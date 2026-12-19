@@ -1,7 +1,7 @@
 import { lock, run } from './api.js';
 import { alEnroll, alVerify } from './applock.js';
 import { dropCache, load, saveCache } from './boot.js';
-import { reloadBackups, toggleBackups } from './backup.js';
+import { openRestore, reloadBackups, toggleBackups } from './backup.js';
 import { bulkCat, bulkDel, selUpdate, togSel } from './bulk.js';
 import { cselCats } from './catpick.js';
 import { openCat } from './cats.js';
@@ -62,6 +62,7 @@ export var ACT={
   cattab:function(el){S.catTab=el.getAttribute('data-v');var y=window.scrollY;render();window.scrollTo(0,y)},
   bkreload:function(){reloadBackups()},
   bkall:function(){toggleBackups()},
+  bkrestore:function(el){openRestore(el.getAttribute('data-v'),el.getAttribute('data-t'))},
   none:function(){},
   retry:function(){load()},
   logout:function(){lock('')}

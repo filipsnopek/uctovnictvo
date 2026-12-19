@@ -74,7 +74,7 @@ function backupInfo() {
     const f = it.next();
     const n = f.getName();
     if (n.indexOf(BACKUP_DAILY_PREFIX) !== 0) continue;
-    items.push({ ts: f.getDateCreated().getTime(), url: f.getUrl() });
+    items.push({ ts: f.getDateCreated().getTime(), url: f.getUrl(), id: f.getId() });
   }
   items.sort(function (a, b) { return b.ts - a.ts; });
   let daily = false;
@@ -85,4 +85,69 @@ function backupInfo() {
     daily: daily, folderUrl: folder.getUrl(), items: items.slice(0, 10),
     keepDaily: BACKUP_DAILY_KEEP
   };
+}
+
+/* ---------- obnova zo zálohy (volá sa z appky: Nastavenia > Zálohy > Obnoviť) ---------- */
+
+const BACKUP_SAFETY_PREFIX = 'Pred obnovou – Domáce účtovníctvo – ';
+const BACKUP_SAFETY_KEEP = 5; // koľko poistných kópií pred obnovou sa ponechá
+// (názvy hárkov sa skladajú vo funkcii, nie v globálnej konštante: poradie načítania súborov v Apps Scripte nie je zaručené)
+function restoreSheets_(scope) {
+  return scope === 'all' ? [SHEET_DATA, SHEET_CATS, SHEET_REC, SHEET_QUICK, SHEET_ICONS] : [SHEET_DATA];
+}
+
+// Prepíše obsah hárka `dst` obsahom hárka `src` (hodnoty aj formáty čísel). Vráti počet dátových riadkov.
+function copySheetValues_(src, dst) {
+  const lr = src.getLastRow(), lc = src.getLastColumn();
+  dst.clearContents();
+  if (lr < 1 || lc < 1) return 0;
+  if (dst.getMaxRows() < lr) dst.insertRowsAfter(dst.getMaxRows(), lr - dst.getMaxRows());
+  if (dst.getMaxColumns() < lc) dst.insertColumnsAfter(dst.getMaxColumns(), lc - dst.getMaxColumns());
+  const from = src.getRange(1, 1, lr, lc), to = dst.getRange(1, 1, lr, lc);
+  to.setNumberFormats(from.getNumberFormats()); // najprv formáty (napr. text v stĺpci Posledné vytvorenie), potom hodnoty
+  to.setValues(from.getValues());
+  dst.getRange(1, 1, 1, lc).setFontWeight('bold');
+  dst.setFrozenRows(1);
+  return lr - 1;
+}
+
+/**
+ * Obnoví údaje zo zálohy. a = { id: ID súboru zálohy, scope: 'data' (len Záznamy) | 'all' (všetky hárky) }.
+ * Pred prepísaním sa aktuálny stav uloží ako kópia "Pred obnovou – …" v priečinku záloh.
+ */
+function restoreBackup(a) {
+  const scope = a && a.scope === 'all' ? 'all' : 'data';
+  const id = String((a && a.id) || '');
+  if (!id) throw new Error('Chýba záloha.');
+  const folder = backupFolder_();
+  let file;
+  try { file = DriveApp.getFileById(id); } catch (e) { throw new Error('Záloha sa nenašla.'); }
+  let inFolder = false;
+  const ps = file.getParents();
+  while (ps.hasNext()) if (ps.next().getId() === folder.getId()) inFolder = true;
+  // obnoviť sa dá len denná záloha z priečinka záloh
+  if (!inFolder || file.isTrashed() || file.getName().indexOf(BACKUP_DAILY_PREFIX) !== 0) throw new Error('Toto nie je záloha.');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(60000);
+  try {
+    const src = SpreadsheetApp.openById(id);
+    if (!src.getSheetByName(SHEET_DATA)) throw new Error('V zálohe chýba hárok "' + SHEET_DATA + '".');
+    const main = ss_();
+    const safetyName = BACKUP_SAFETY_PREFIX + Utilities.formatDate(new Date(), BACKUP_TZ, 'yyyy-MM-dd HH-mm');
+    DriveApp.getFileById(main.getId()).makeCopy(safetyName, folder);
+    const safe = [];
+    const it = folder.getFiles();
+    while (it.hasNext()) { const f = it.next(); if (f.getName().indexOf(BACKUP_SAFETY_PREFIX) === 0) safe.push(f); }
+    safe.sort(function (x, y) { return x.getName() < y.getName() ? 1 : -1; });
+    safe.slice(BACKUP_SAFETY_KEEP).forEach(function (f) { f.setTrashed(true); });
+    const restored = [];
+    restoreSheets_(scope).forEach(function (name) {
+      const s = src.getSheetByName(name);
+      if (!s) return;
+      const d = main.getSheetByName(name) || main.insertSheet(name);
+      restored.push({ name: name, rows: copySheetValues_(s, d) });
+    });
+    SpreadsheetApp.flush();
+    return { scope: scope, restored: restored, safety: safetyName };
+  } finally { lock.releaseLock(); }
 }
