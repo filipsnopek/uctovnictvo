@@ -46,6 +46,7 @@ export function mountForm(root,opt){
     if(f.open)q('cats').innerHTML=catsOf(f.type).map(function(c){return '<button type="button" class="chip'+(c.name===cur?' on':'')+'" data-c="'+esc(c.name)+'">'+catIc(c.icon)+esc(c.name)+'</button>'}).join('')+'<button type="button" class="chip dash" data-new="1">+ Nová kategória</button>';
   }
   /** Ikona položky: vlastná ikona podľa názvu (platí pre všetky záznamy s týmto názvom). Farba dlaždice ostáva podľa kategórie. */
+  function flashCat(){var b=q('catrow').firstChild;if(!b)return;b.classList.remove('fl');void b.offsetWidth;b.classList.add('fl');setTimeout(function(){b.classList.remove('fl')},1000)}
   function drawIi(){
     if(!hasIi)return;
     var nm=desc.value.trim();
@@ -73,7 +74,7 @@ export function mountForm(root,opt){
     if((b=e.target.closest('.seg [data-v]'))){f.type=b.getAttribute('data-v');f.cat='';f.manual=false;f.open=false;f.newc=false;drawType();drawQuick();drawCats();return}
     if((b=e.target.closest('[data-q]'))){
       var o=topQuick(f.type)[+b.getAttribute('data-q')];desc.value=o.name;
-      if(o.cat&&!f.manual)f.cat=o.cat;
+      if(o.cat&&!f.manual){var pc=f.cat;f.cat=o.cat;if(pc!==o.cat)setTimeout(flashCat,0)}
       if(o.amt!=null)amt.value=fmtAmt(o.amt);
       drawCats();setErr('amt','');amt.focus();if(o.amt!=null)amt.select();return}
     if((b=e.target.closest('[data-ig]'))){f.iiG=b.getAttribute('data-ig');drawIi();return}
@@ -95,10 +96,10 @@ export function mountForm(root,opt){
   amt.addEventListener('input',function(){if(parseAmt(amt.value)>0)setErr('amt','')});
   desc.addEventListener('input',function(){
     drawIi();
-    if(f.manual)return;var s=suggest(f.type,desc.value),nc=s&&s.cat?s.cat:'';if(nc!==f.cat){f.cat=nc;drawCats()}});
+    if(f.manual)return;var s=suggest(f.type,desc.value),nc=s&&s.cat?s.cat:'';if(nc!==f.cat){f.cat=nc;drawCats();flashCat()}});
   desc.addEventListener('change',function(){
     var s=suggest(f.type,desc.value);if(!s)return;
-    if(!f.manual&&s.cat){f.cat=s.cat;drawCats()}
+    if(!f.manual&&s.cat){var pc2=f.cat;f.cat=s.cat;drawCats();if(pc2!==s.cat)flashCat()}
     if(!amt.value&&s.amt!=null)amt.value=fmtAmt(s.amt);
   });
   q('ncn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();newCat()}});
