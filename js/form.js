@@ -13,9 +13,9 @@ export function mountForm(root,opt){
   var f={type:rec?rec.type:S.addType,cat:rec?rec.cat:'',manual:!!rec,open:false,newc:false,date:rec?rec.date:S.today,ico:'',iiT:false,iiOpen:false},hasIi=(S.caps||[]).indexOf('itemicon')>=0;
   root.innerHTML='<form class="qf" novalidate>'+
    '<div class="seg" role="group" aria-label="Typ záznamu"><button type="button" data-v="Výdavok">Výdavok</button><button type="button" data-v="Príjem">Príjem</button></div>'+
-   '<div class="amountbox" data-r="abox"><input data-r="amt" inputmode="decimal" placeholder="0,00" autocomplete="off" aria-label="Suma v eurách"><span class="cur">€</span></div><div class="err" data-r="e-amt" role="alert"></div>'+
+   '<div class="amrow"><div class="amountbox" data-r="abox"><input data-r="amt" inputmode="decimal" placeholder="0,00" autocomplete="off" aria-label="Suma v eurách"><span class="cur">€</span></div><div class="catrow" data-r="catrow"></div></div><div class="err" data-r="e-amt" role="alert"></div>'+
+   '<div class="chips" data-r="cats" hidden style="margin:10px 0"></div><div class="newc" data-r="newc" hidden><input class="inp" data-r="nci" value="📌" maxlength="4" style="width:64px;text-align:center" aria-label="Ikona"><input class="inp" data-r="ncn" placeholder="Názov kategórie" aria-label="Názov kategórie"><button type="button" class="btn" data-nc="1">Pridať</button></div>'+
    (rec?'':'<div class="fld"><div class="lbl qlbl">Rýchly výber<button type="button" class="lnk act" data-eq="1">'+ic('edit')+'Upraviť</button></div><div class="picks" data-r="quick"></div></div>')+
-   '<div class="fld"><div class="lbl qlbl">Kategória'+(rec?'':'<button type="button" class="lnk act" data-ec="1">'+ic('edit')+'Upraviť</button>')+'</div><div class="catrow" data-r="catrow"></div><div class="chips" data-r="cats" hidden style="margin-top:10px"></div><div class="newc" data-r="newc" hidden><input class="inp" data-r="nci" value="📌" maxlength="4" style="width:64px;text-align:center" aria-label="Ikona"><input class="inp" data-r="ncn" placeholder="Názov kategórie" aria-label="Názov kategórie"><button type="button" class="btn" data-nc="1">Pridať</button></div></div>'+
    '<div class="fld"><label>Položka</label><div class="drow">'+((S.caps||[]).indexOf('itemicon')>=0?'<span data-r="iir"></span>':'')+'<input class="inp" data-r="desc" autocomplete="off" placeholder="Napr. Kaufland, obed, benzín"></div>'+
    ((S.caps||[]).indexOf('itemicon')>=0?'<div class="chips iig" data-r="iig" hidden></div>':'')+'</div>'+
    '<div class="fld"><label>Poznámka <span class="opt">(nepovinné)</span></label><input class="inp" data-r="note" maxlength="500" autocomplete="off" placeholder="Napr. darček pre Imi, splátka na 3 mesiace"></div>'+
@@ -41,9 +41,9 @@ export function mountForm(root,opt){
   }
   function drawCats(){
     var cur=f.cat||fallbackCat(f.type),m=catMeta(f.type,cur);
-    q('catrow').innerHTML='<button type="button" class="cur-c" data-chg="1" aria-expanded="'+(f.open?'true':'false')+'" aria-label="Zmeniť kategóriu">'+catIc(m.icon)+esc(cur)+'<svg class="chv'+(f.open?' up':'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+(f.manual?'':'<span class="auto">vybrala sa sama</span>');
+    q('catrow').innerHTML='<button type="button" class="cur-c" data-chg="1" aria-expanded="'+(f.open?'true':'false')+'" title="'+(f.manual?'Kategória':'Kategória sa vybrala sama')+'" aria-label="Zmeniť kategóriu">'+catIc(m.icon)+'<span class="cn">'+esc(cur)+'</span><svg class="chv'+(f.open?' up':'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
     q('cats').hidden=!f.open;q('newc').hidden=!f.newc;drawIi();
-    if(f.open)q('cats').innerHTML=catsOf(f.type).map(function(c){return '<button type="button" class="chip'+(c.name===cur?' on':'')+'" data-c="'+esc(c.name)+'">'+catIc(c.icon)+esc(c.name)+'</button>'}).join('')+'<button type="button" class="chip dash" data-new="1">+ Nová kategória</button>';
+    if(f.open)q('cats').innerHTML=catsOf(f.type).map(function(c){return '<button type="button" class="chip'+(c.name===cur?' on':'')+'" data-c="'+esc(c.name)+'">'+catIc(c.icon)+esc(c.name)+'</button>'}).join('')+'<button type="button" class="chip dash" data-new="1">+ Nová kategória</button>'+(rec?'':'<button type="button" class="chip dash" data-ec="1">Upraviť kategórie</button>');
   }
   /** Ikona položky: vlastná ikona podľa názvu (platí pre všetky záznamy s týmto názvom). Farba dlaždice ostáva podľa kategórie. */
   function drawIi(){
