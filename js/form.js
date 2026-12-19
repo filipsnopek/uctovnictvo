@@ -16,7 +16,7 @@ export function mountForm(root,opt){
    (rec?'':'<div class="fld"><div class="lbl qlbl">Rýchly výber<button type="button" class="lnk act" data-eq="1">'+ic('edit')+'Upraviť</button></div><div class="picks" data-r="quick"></div></div>')+
    '<div class="amwrap"><div class="amrow"><div class="amountbox" data-r="abox"><input data-r="amt" inputmode="decimal" placeholder="0,00" autocomplete="off" aria-label="Suma v eurách"><span class="cur">€</span></div><div class="catrow" data-r="catrow"></div></div>'+
    '<div class="cpop" data-r="cpop" hidden><div class="lbl qlbl">Kategória'+(rec?'':'<button type="button" class="lnk act" data-ec="1">'+ic('edit')+'Upraviť</button>')+'</div><div class="chips" data-r="cats"></div><div class="newc" data-r="newc" hidden><input class="inp" data-r="nci" value="📌" maxlength="4" style="width:64px;text-align:center" aria-label="Ikona"><input class="inp" data-r="ncn" placeholder="Názov kategórie" aria-label="Názov kategórie"><button type="button" class="btn" data-nc="1">Pridať</button></div></div></div><div class="err" data-r="e-amt" role="alert"></div>'+
-   '<div class="fld"><label>Položka</label><div class="drow">'+((S.caps||[]).indexOf('itemicon')>=0?'<span data-r="iir"></span>':'')+'<input class="inp" data-r="desc" autocomplete="off" placeholder="Napr. Kaufland, obed, benzín"></div>'+
+   '<div class="fld ifld"><label>Položka</label><div class="drow">'+((S.caps||[]).indexOf('itemicon')>=0?'<span data-r="iir"></span>':'')+'<input class="inp" data-r="desc" autocomplete="off" placeholder="Napr. Kaufland, obed, benzín"></div>'+
    ((S.caps||[]).indexOf('itemicon')>=0?'<div class="chips iig" data-r="iig" hidden></div>':'')+'</div>'+
    '<div class="fld"><label>Poznámka <span class="opt">(nepovinné)</span></label><input class="inp" data-r="note" maxlength="500" autocomplete="off" placeholder="Napr. darček pre Imi, splátka na 3 mesiace"></div>'+
    '<div class="fld dfld"><label>Dátum</label><div class="dates"><button type="button" class="chip" data-d="0">Dnes</button><button type="button" class="chip" data-d="-1">Včera</button><span class="dpick"><span class="dv" data-r="dv"></span>'+ic('cal')+'<input class="dnat" type="date" data-r="date" aria-label="Dátum"></span></div><div class="err" data-r="e-date" role="alert"></div></div>'+
@@ -92,6 +92,7 @@ export function mountForm(root,opt){
   function setErr(n,msg){q('e-'+n).textContent=msg||'';if(n==='amt')q('abox').classList.toggle('bad',!!msg)}
   root.addEventListener('click',function(e){
     var b;
+    if(f.iiOpen&&!e.target.closest('[data-r="iig"],[data-ii]')){f.iiOpen=false;f.iiG='';drawIi()}
     if(f.open&&!e.target.closest('[data-r="cpop"],[data-r="catrow"]')){f.open=false;f.newc=false;drawCats()}
     if((b=e.target.closest('.seg [data-v]'))){f.type=b.getAttribute('data-v');f.cat='';f.manual=false;f.open=false;f.newc=false;drawType();drawQuick();drawCats();return}
     if((b=e.target.closest('[data-q]'))){
@@ -101,7 +102,7 @@ export function mountForm(root,opt){
       drawCats();setErr('amt','');amt.focus();if(o.amt!=null&&!hadAmt)amt.select();return}
     if((b=e.target.closest('[data-ig]'))){f.iiG=b.getAttribute('data-ig');drawIi();return}
     if((b=e.target.closest('[data-iv]'))){f.ico=b.getAttribute('data-iv');f.iiT=true;f.iiOpen=false;f.iiG='';drawIi();return}
-    if(e.target.closest('[data-ii]')){f.iiOpen=!f.iiOpen;f.iiG='';drawIi();if(f.iiOpen){var ig=q('iig');if(ig.scrollIntoView)ig.scrollIntoView({block:'center',behavior:'smooth'})}return}
+    if(e.target.closest('[data-ii]')){f.iiOpen=!f.iiOpen;f.iiG='';drawIi();if(f.iiOpen){var ig=q('iig');if(ig.scrollIntoView)ig.scrollIntoView({block:'nearest',behavior:'smooth'})}return}
     if(e.target.closest('[data-eq]')){gotoQuick(f.type);return}
     if(e.target.closest('[data-ec]')){gotoCats(f.type);return}
     if((b=e.target.closest('[data-c]'))){f.cat=b.getAttribute('data-c');f.manual=true;f.open=false;f.newc=false;drawCats();return}
