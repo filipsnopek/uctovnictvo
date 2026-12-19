@@ -3409,3 +3409,17 @@ form.wait > :not(.btn.primary) { opacity: .55; transition: opacity .15s; }
 .qf .amrow .amountbox input { font-size: 32px; line-height: 1.1; }
 .amrow .catrow button.cur-c { min-height: 0; padding: 4px; gap: 2px; }
 .amrow .catrow .cur-c .ci { width: 26px; height: 26px; }
+
+/* suma + kategória a ikona + položka: každá dvojica vyzerá ako jedno pole */
+.amrow { display: flex; gap: 0; align-items: stretch; background: var(--paper); border-radius: 14px; overflow: hidden; }
+.amrow:focus-within { outline: 2px solid var(--focus); outline-offset: -1px; }
+.amrow .catrow { order: -1; flex: 0 0 34%; min-width: 0; border-right: 1.5px solid var(--line-2); }
+.amrow .catrow button.cur-c { background: none; border-radius: 0; height: 100%; }
+.amrow .catrow button.cur-c[aria-expanded="true"] { background: var(--paper-2); }
+.qf .amrow .amountbox { flex: 1; min-width: 0; background: none; border-radius: 0; }
+.qf .amrow .amountbox:focus-within { outline: 0; }
+
+.drow { gap: 0; background: var(--paper); border-radius: 14px; padding-left: 6px; }
+.drow:focus-within { outline: 2px solid var(--focus); outline-offset: -1px; }
+.drow > span { padding-right: 6px; margin-right: 2px; border-right: 1.5px solid var(--line-2); align-self: stretch; align-items: center; }
+.drow .inp, .drow .inp:focus { background: none; outline: 0; box-shadow: none; border-radius: 0 14px 14px 0; }
