@@ -2,7 +2,8 @@ import { groups } from './calc.js';
 import { emptyState, txRow } from './components.js';
 import { $, $$, MONTHS, MS, S, base, esc, eur, r2, sortRecs } from './core.js';
 import { catMeta } from './data.js';
-import { ic, tileH } from './icons.js';
+import { GL } from './glyphs.js';
+import { ic, iconKey, tileH } from './icons.js';
 import { render } from './nav.js';
 import { cu } from './overview.js';
 import { inPeriod, pnav, visible } from './period.js';
@@ -28,9 +29,9 @@ export function breakdown(){
   if(!g.arr.length)return head+emptyState({sm:1,title:'Bez záznamov',text:'V tomto období nie sú žiadne '+(exp?'výdavky':'príjmy')+'.'});
   var all=!!S.bdAll,arr=all?g.arr:g.arr.slice(0,6),max=arr[0].v,col=exp?'var(--exp)':'var(--inc)';
   return head+'<div class="btot"><b class="n"'+cu('bt'+type,g.tot)+'>'+eur(g.tot)+'</b><span>spolu v období</span></div>'+arr.map(function(o,ix){
-    var m=catMeta(type,o.name),key=type+'|cat|'+o.name.toLowerCase(),open=S.bdOpen===key;
-    return '<div class="bwrap'+(open?' open':'')+'"><button class="brow" style="--i:'+ix+'" data-a="bopen" data-v="'+esc(o.name)+'" data-k="'+esc(key)+'" aria-expanded="'+(open?'true':'false')+'">'+tileH(m.icon)+'<span class="bm"><span class="bt"><span class="nm">'+esc(o.name)+'</span><span class="n">'+eur(o.v)+'</span></span>'+
-     '<span class="track"><i style="width:'+Math.max(1,Math.round(o.v/max*100))+'%;background:'+col+'"></i></span></span><span class="bpct n">'+Math.round(o.v/g.tot*100)+' %</span><span class="bchev" aria-hidden="true">'+ic('chev')+'</span></button>'+(open?bpanel(type,by,o):'')+'</div>';
+    var m=catMeta(type,o.name),ik=iconKey(m.icon),bc=ik&&GL[ik]?GL[ik].c:col,key=type+'|cat|'+o.name.toLowerCase(),open=S.bdOpen===key;
+    return '<div class="bwrap'+(open?' open':'')+'"><button class="brow" style="--i:'+ix+'" data-a="bopen" data-v="'+esc(o.name)+'" data-k="'+esc(key)+'" aria-expanded="'+(open?'true':'false')+'">'+tileH(m.icon)+'<span class="bm"><span class="bt"><span class="nm">'+esc(o.name)+'</span><span class="bv"><b class="n">'+eur(o.v)+'</b><span class="bp n">'+Math.round(o.v/g.tot*100)+' %</span></span></span>'+
+     '<span class="track"><i style="width:'+Math.max(1,Math.round(o.v/max*100))+'%;background:'+bc+'"></i></span></span><span class="bchev" aria-hidden="true">'+ic('chev')+'</span></button>'+(open?bpanel(type,by,o):'')+'</div>';
   }).join('')+(g.arr.length>6?'<button class="btn ghost more" data-a="ball"><span>'+(all?'Zobraziť menej':'Zobraziť všetky ('+g.arr.length+')')+'</span>'+ic(all?'up':'down')+'</button>':'');
 }
 /* rozbalené záznamy pod riadkom rozpisu (zostane sa v Grafoch) */

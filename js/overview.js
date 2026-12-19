@@ -61,7 +61,7 @@ export function recentSec(){
   a.forEach(function(r){tot[r.date]=(tot[r.date]||0)+(r.type==='Príjem'?r.amt:-r.amt)});
   Object.keys(tot).forEach(function(k){tot[k]=r2(tot[k])});
   a.forEach(function(r){
-    if(r.date!==last){last=r.date;out+='<div class="dh'+(r.date===S.today?' today':'')+'"><span>'+dayLabel(r.date)+'</span><span class="n">'+(tot[r.date]<0?'−':'+')+eur(tot[r.date])+'</span></div>'}
+    if(r.date!==last){last=r.date;out+='<div class="dh'+(r.date===S.today?' today':'')+'"><span>'+dayLabel(r.date)+'</span><span class="n'+(tot[r.date]<0?'':' pos')+'">'+(tot[r.date]<0?'−':'+')+eur(tot[r.date])+'</span></div>'}
     out+=txRow(r)});
   return '<section class="sec rec"><div class="sec-h"><h2>Posledné záznamy</h2></div><div class="tbl">'+out+'</div><button class="btn ghost more" data-a="tab" data-v="list"><span>Všetky záznamy</span>'+ic('chev')+'</button></section>';
 }

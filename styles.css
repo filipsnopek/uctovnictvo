@@ -3326,3 +3326,26 @@ form.wait > :not(.btn.primary) { opacity: .55; transition: opacity .15s; }
 .sec.rec>.tbl .dh { background: none; color: var(--ink-2); font-size: 13px; font-weight: 600; padding-top: 14px; padding-bottom: 6px; }
 .sec.rec>.tbl .dh.today span:first-child { color: var(--pine); }
 .sec.rec>.tbl .dh+.tx { border-top: 0; }
+
+/* príjmy zelenou */
+:root { --pos: #0a9a68; }
+@media (prefers-color-scheme:dark) { :root:not([data-theme=light]) { --pos: #5fe0a0; } }
+:root[data-theme=dark] { --pos: #5fe0a0; }
+.tx .tx-a.in, .dh .n.pos { color: var(--pos); }
+.tx .tx-a.in { font-weight: 800; }
+
+/* tlačidlo Pridať záznam: len kruh s plusom */
+.fab, .fab.mini { padding: 0; gap: 0; width: 56px; height: 56px; border-radius: 50%; justify-content: center; }
+.fab .fl { display: none; }
+.fab .ic { width: 26px; height: 26px; }
+
+/* prepínač Výdavok / Príjem: výraznejší */
+.qf.t-exp .seg button.on[data-v="Výdavok"] { background: #e8612c; color: #fff; box-shadow: 0 6px 14px -6px rgba(232,97,44,.7); }
+.qf.t-inc .seg button.on[data-v="Príjem"] { background: #0f9d6e; color: #fff; box-shadow: 0 6px 14px -6px rgba(15,157,110,.7); }
+
+/* Grafy: názov, pod ním suma a podiel, potom pruh */
+.brow .bt { flex-direction: column; gap: 2px; justify-content: flex-start; }
+.brow .bt .nm { white-space: normal; }
+.brow .bv { display: flex; align-items: baseline; gap: 8px; }
+.brow .bv b { font-weight: 800; font-size: 15px; }
+.brow .bv .bp { color: var(--ink-3); font-size: 13px; font-weight: 700; }
