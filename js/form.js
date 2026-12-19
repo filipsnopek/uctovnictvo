@@ -35,12 +35,32 @@ export function mountForm(root,opt){
   function drawDates(){q('dv').textContent=date.value?fmtDate(date.value):'Vybrať dátum';$$('[data-d]',root).forEach(function(b){b.classList.toggle('on',date.value===addDays(S.today,+b.getAttribute('data-d')))})}
   function drawQuick(){
     if(rec)return;
-    var qs=topQuick(f.type),avail=Math.max(240,(root.clientWidth||360)-40),tw=0,w=qs.map(function(o){var x=40+o.name.length*7.4;tw+=x+6;return x});
-    var nr=Math.min(3,Math.max(1,Math.ceil(tw/avail))),rows=[],rw=[];for(var ri=0;ri<nr;ri++){rows.push('');rw.push(0)}
-    qs.forEach(function(o,i){
-      var k=0;for(var j=1;j<nr;j++)if(rw[j]<rw[k])k=j;   /* chip ide do najkratšieho riadka */
-      rw[k]+=w[i]+6;rows[k]+='<button type="button" class="chip q" data-q="'+i+'">'+catIc(recIcon(f.type,o.cat,o.name).icon)+esc(o.name)+'</button>'});
-    q('quick').innerHTML=qs.length?'<div class="qsc">'+rows.filter(Boolean).map(function(r){return '<div class="qrow">'+r+'</div>'}).join('')+'</div>':'<span class="muted">Po prvých záznamoch sa tu objavia tvoje najčastejšie položky.</span>';
+    var qs=topQuick(f.type),el=q('quick');
+    function chip(o,i){return '<button type="button" class="chip q" data-q="'+i+'">'+catIc(recIcon(f.type,o.cat,o.name).icon)+esc(o.name)+'</button>'}
+    function lay(html,nr,w){   /* chipy idú vždy do najkratšieho riadka */
+      var rows=[],rw=[],k,j;for(j=0;j<nr;j++){rows.push('');rw.push(0)}
+      html.forEach(function(h,i){k=0;for(j=1;j<nr;j++)if(rw[j]<rw[k])k=j;rw[k]+=w[i]+6;rows[k]+=h});
+      return {rows:rows,max:Math.max.apply(null,rw)-6};
+    }
+    function put(html,avail,w){
+      /* ak sa všetko zmestí do max. 3 riadkov, chipy sa len zalomia a vyplnia šírku; inak 3 riadky s posunom do strán */
+      var rn=1,cur=0;w.forEach(function(x){if(cur>0&&cur+x>avail){rn++;cur=0}cur+=x+6});
+      if(rn<=3){el.innerHTML='<div class="qwrap">'+html.join('')+'</div>';return}
+      var nr=3,L=lay(html,3,w);
+      el.innerHTML='<div class="qsc">'+L.rows.filter(Boolean).map(function(r){return '<div class="qrow">'+r+'</div>'}).join('')+'</div>';
+    }
+    if(!qs.length){el.innerHTML='<span class="muted">Po prvých záznamoch sa tu objavia tvoje najčastejšie položky.</span>';return}
+    var html=qs.map(chip),tw=0,w=qs.map(function(o){var x=40+o.name.length*7.4;tw+=x+6;return x});
+    var avail=Math.max(240,(root.clientWidth||360)-40);
+    put(html,avail,w);
+    /* po vložení do stránky sa rozloženie prepočíta zo skutočných šírok */
+    setTimeout(function(){
+      var a=el.clientWidth;if(!a||!el.isConnected)return;
+      var cs=[].slice.call(el.querySelectorAll('.chip.q')).sort(function(x,y){return +x.getAttribute('data-q')-+y.getAttribute('data-q')});
+      var rw=cs.map(function(c){return c.offsetWidth}),t=0;rw.forEach(function(x){t+=x+6});
+      if(!t)return;
+      put(html,a,rw);
+    },0);
   }
   function drawCats(){
     var cur=f.cat||fallbackCat(f.type),m=catMeta(f.type,cur);
