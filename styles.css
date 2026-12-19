@@ -3490,3 +3490,12 @@ form.wait > :not(.btn.primary) { opacity: .55; transition: opacity .15s; }
 .amrow { margin-top: 0; }
 .amrow .catrow .cur-c .tile { border-radius: 50%; }
 .qf .err:empty { display: none; }
+
+/* obnova zo zálohy */
+.bkb { display: flex; gap: 8px; flex: none; }
+.rsopt { display: grid; gap: 6px; margin: 14px 0; }
+.rsopt .btn { justify-self: stretch; }
+.rsopt span { font-size: 13px; color: var(--ink-3); }
+.bkb { flex-direction: row; align-items: center; }
+.bkb .btn { min-width: 0; width: auto; padding: 0 14px; min-height: 40px; height: 40px; white-space: nowrap; }
+.acc > .bkb { display: flex; flex-direction: row; flex: none; gap: 8px; align-items: center; }
