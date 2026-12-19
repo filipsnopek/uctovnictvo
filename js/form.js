@@ -13,9 +13,9 @@ export function mountForm(root,opt){
   var f={type:rec?rec.type:S.addType,cat:rec?rec.cat:'',manual:!!rec,open:false,newc:false,date:rec?rec.date:S.today,ico:'',iiT:false,iiOpen:false},hasIi=(S.caps||[]).indexOf('itemicon')>=0;
   root.innerHTML='<form class="qf" novalidate>'+
    '<div class="seg" role="group" aria-label="Typ záznamu"><button type="button" data-v="Výdavok">Výdavok</button><button type="button" data-v="Príjem">Príjem</button></div>'+
+   (rec?'':'<div class="fld"><div class="lbl qlbl">Rýchly výber<button type="button" class="lnk act" data-eq="1">'+ic('edit')+'Upraviť</button></div><div class="picks" data-r="quick"></div></div>')+
    '<div class="amwrap"><div class="amrow"><div class="amountbox" data-r="abox"><input data-r="amt" inputmode="decimal" placeholder="0,00" autocomplete="off" aria-label="Suma v eurách"><span class="cur">€</span></div><div class="catrow" data-r="catrow"></div></div>'+
    '<div class="cpop" data-r="cpop" hidden><div class="lbl qlbl">Kategória'+(rec?'':'<button type="button" class="lnk act" data-ec="1">'+ic('edit')+'Upraviť</button>')+'</div><div class="chips" data-r="cats"></div><div class="newc" data-r="newc" hidden><input class="inp" data-r="nci" value="📌" maxlength="4" style="width:64px;text-align:center" aria-label="Ikona"><input class="inp" data-r="ncn" placeholder="Názov kategórie" aria-label="Názov kategórie"><button type="button" class="btn" data-nc="1">Pridať</button></div></div></div><div class="err" data-r="e-amt" role="alert"></div>'+
-   (rec?'':'<div class="fld"><div class="lbl qlbl">Rýchly výber<button type="button" class="lnk act" data-eq="1">'+ic('edit')+'Upraviť</button></div><div class="picks" data-r="quick"></div></div>')+
    '<div class="fld"><label>Položka</label><div class="drow">'+((S.caps||[]).indexOf('itemicon')>=0?'<span data-r="iir"></span>':'')+'<input class="inp" data-r="desc" autocomplete="off" placeholder="Napr. Kaufland, obed, benzín"></div>'+
    ((S.caps||[]).indexOf('itemicon')>=0?'<div class="chips iig" data-r="iig" hidden></div>':'')+'</div>'+
    '<div class="fld"><label>Poznámka <span class="opt">(nepovinné)</span></label><input class="inp" data-r="note" maxlength="500" autocomplete="off" placeholder="Napr. darček pre Imi, splátka na 3 mesiace"></div>'+
@@ -77,8 +77,8 @@ export function mountForm(root,opt){
     if((b=e.target.closest('[data-q]'))){
       var o=topQuick(f.type)[+b.getAttribute('data-q')];desc.value=o.name;
       if(o.cat&&!f.manual){var pc=f.cat;f.cat=o.cat;if(pc!==o.cat)setTimeout(flashCat,0)}
-      if(o.amt!=null)amt.value=fmtAmt(o.amt);
-      drawCats();setErr('amt','');amt.focus();if(o.amt!=null)amt.select();return}
+      var hadAmt=parseAmt(amt.value)>0;if(o.amt!=null&&!hadAmt)amt.value=fmtAmt(o.amt);
+      drawCats();setErr('amt','');amt.focus();if(o.amt!=null&&!hadAmt)amt.select();return}
     if((b=e.target.closest('[data-ig]'))){f.iiG=b.getAttribute('data-ig');drawIi();return}
     if((b=e.target.closest('[data-iv]'))){f.ico=b.getAttribute('data-iv');f.iiT=true;f.iiOpen=false;f.iiG='';drawIi();return}
     if(e.target.closest('[data-ii]')){f.iiOpen=!f.iiOpen;f.iiG='';drawIi();if(f.iiOpen){var ig=q('iig');if(ig.scrollIntoView)ig.scrollIntoView({block:'center',behavior:'smooth'})}return}
