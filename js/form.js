@@ -18,9 +18,8 @@ export function mountForm(root,opt){
    '<div class="fld"><div class="lbl qlbl">Kategória'+(rec?'':'<button type="button" class="lnk act" data-ec="1">'+ic('edit')+'Upraviť</button>')+'</div><div class="catrow" data-r="catrow"></div><div class="chips" data-r="cats" hidden style="margin-top:10px"></div><div class="newc" data-r="newc" hidden><input class="inp" data-r="nci" value="📌" maxlength="4" style="width:64px;text-align:center" aria-label="Ikona"><input class="inp" data-r="ncn" placeholder="Názov kategórie" aria-label="Názov kategórie"><button type="button" class="btn" data-nc="1">Pridať</button></div></div>'+
    '<div class="fld"><label>Položka</label><div class="drow">'+((S.caps||[]).indexOf('itemicon')>=0?'<span data-r="iir"></span>':'')+'<input class="inp" data-r="desc" autocomplete="off" placeholder="Napr. Kaufland, obed, benzín"></div>'+
    ((S.caps||[]).indexOf('itemicon')>=0?'<div class="chips iig" data-r="iig" hidden></div>':'')+'</div>'+
-   '<div class="fld"><label>Dátum</label><div class="dates"><button type="button" class="chip" data-d="0">Dnes</button><button type="button" class="chip" data-d="-1">Včera</button><input class="inp" type="date" data-r="date" aria-label="Dátum"></div><div class="err" data-r="e-date" role="alert"></div></div>'+
-   '<div class="fld" data-r="notef"'+(rec&&rec.note?'':' hidden')+'><label>Poznámka <span class="opt">(nepovinné)</span></label><input class="inp" data-r="note" maxlength="500" autocomplete="off" placeholder="Napr. darček pre Imi, splátka na 3 mesiace"></div>'+
-   '<button type="button" class="lnk addnote" data-an="1" data-r="anb"'+(rec&&rec.note?' hidden':'')+'>+ Poznámka</button>'+
+   '<div class="fld"><label>Poznámka <span class="opt">(nepovinné)</span></label><input class="inp" data-r="note" maxlength="500" autocomplete="off" placeholder="Napr. darček pre Imi, splátka na 3 mesiace"></div>'+
+   '<div class="fld dfld"><label>Dátum</label><div class="dates"><button type="button" class="chip" data-d="0">Dnes</button><button type="button" class="chip" data-d="-1">Včera</button><input class="inp" type="date" data-r="date" aria-label="Dátum"></div><div class="err" data-r="e-date" role="alert"></div></div>'+
    '<div class="qsub'+(rec?' ed':'')+'"><button class="btn primary lg" type="submit" data-r="submit"></button>'+
    (rec?'<button type="button" class="btn danger" data-r="del">'+ic('trash')+'Zmazať</button>':'')+'</div></form>';
   var form=$('form',root),q=function(n){return $('[data-r="'+n+'"]',root)};
@@ -79,7 +78,6 @@ export function mountForm(root,opt){
     if((b=e.target.closest('[data-ig]'))){f.iiG=b.getAttribute('data-ig');drawIi();return}
     if((b=e.target.closest('[data-iv]'))){f.ico=b.getAttribute('data-iv');f.iiT=true;f.iiOpen=false;f.iiG='';drawIi();return}
     if(e.target.closest('[data-ii]')){if(!desc.value.trim()){desc.focus();return}f.iiOpen=!f.iiOpen;f.iiG='';drawIi();if(f.iiOpen){var ig=q('iig');if(ig.scrollIntoView)ig.scrollIntoView({block:'center',behavior:'smooth'})}return}
-    if(e.target.closest('[data-an]')){q('notef').hidden=false;q('anb').hidden=true;q('note').focus();return}
     if(e.target.closest('[data-eq]')){gotoQuick(f.type);return}
     if(e.target.closest('[data-ec]')){gotoCats(f.type);return}
     if((b=e.target.closest('[data-c]'))){f.cat=b.getAttribute('data-c');f.manual=true;f.open=false;f.newc=false;drawCats();return}
