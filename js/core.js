@@ -27,6 +27,9 @@ export function r2(v){return Math.round(v*100)/100}
 export function sortRecs(a){return a.slice().sort(function(x,y){return x.date<y.date?1:x.date>y.date?-1:(y.n||0)-(x.n||0)})}
 export function errMsg(e){return (e&&e.message?e.message:String(e)).replace(/^Error:\s*/,'')}
 export function nextN(){return S.recs.reduce(function(m,r){return Math.max(m,r.n||0)},0)+1}
+/** ISO dátum (RRRR-MM-DD) → DD.MM.RRRR */
+export function fmtDate(iso){var p=String(iso||'').slice(0,10).split('-');return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:''}
+export function fmtDMY(d,m,y){return (d<10?'0':'')+d+'.'+(m<10?'0':'')+m+'.'+y}
 export function addDays(s,n){var p=s.split('-'),d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+n));return d.toISOString().slice(0,10)}
 export var mql=window.matchMedia('(min-width:1000px)');
 export var isDesk=function(){return mql.matches};

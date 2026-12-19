@@ -1,6 +1,6 @@
 import { groups } from './calc.js';
 import { emptyState, txRow } from './components.js';
-import { $, $$, MONTHS, MS, S, base, esc, eur, r2, sortRecs } from './core.js';
+import { $, $$, MONTHS, MS, S, base, esc, eur, fmtDMY, r2, sortRecs } from './core.js';
 import { catMeta } from './data.js';
 import { GL } from './glyphs.js';
 import { ic, iconKey, tileH } from './icons.js';
@@ -79,7 +79,7 @@ export function drawMonth(el){
   var tip=document.createElement('div');tip.className='tip';tip.style.display='none';el.appendChild(tip);
   function show(i,ev){
     var x0=d[i],b=r2(x0.inc-x0.exp);
-    tip.innerHTML='<b>'+(i+1)+'. '+MONTHS[mi]+'</b>'+(one?'':'<div><span>Príjmy</span><span class="n">'+eur(x0.inc)+'</span></div>')+'<div><span>Výdavky</span><span class="n">'+eur(x0.exp)+'</span></div>'+(one?'':'<div><span>Bilancia</span><span class="n">'+(b<0?'−':'+')+eur(b)+'</span></div>');
+    tip.innerHTML='<b>'+fmtDMY(i+1,mi+1,S.y)+'</b>'+(one?'':'<div><span>Príjmy</span><span class="n">'+eur(x0.inc)+'</span></div>')+'<div><span>Výdavky</span><span class="n">'+eur(x0.exp)+'</span></div>'+(one?'':'<div><span>Bilancia</span><span class="n">'+(b<0?'−':'+')+eur(b)+'</span></div>');
     tip.style.display='block';var r=el.getBoundingClientRect(),x=ev.clientX-r.left+14;
     if(x+tip.offsetWidth>W)x=ev.clientX-r.left-tip.offsetWidth-14;
     tip.style.left=Math.max(0,x)+'px';tip.style.top='6px';
@@ -92,7 +92,7 @@ export function drawMonth(el){
   });
   var tot={inc:0,exp:0};d.forEach(function(x){tot.inc+=x.inc;tot.exp+=x.exp});
   var ys=$('#ysum');if(ys)ys.innerHTML=(one?'':'<span>Príjmy <i class="n">'+eur(tot.inc)+'</i></span>')+'<span>Výdavky <i class="n">'+eur(tot.exp)+'</i></span>'+(one?'':'<span>Bilancia <i class="n">'+(r2(tot.inc-tot.exp)<0?'−':'+')+eur(r2(tot.inc-tot.exp))+'</i></span>');
-  $('#ytbl').innerHTML=S.tbl?'<table class="t"><tr><th>Deň</th>'+(one?'':'<th>Príjmy</th>')+'<th>Výdavky</th></tr>'+d.map(function(x,i){return x.inc+x.exp>0?'<tr><td>'+(i+1)+'. '+MONTHS[mi]+'</td>'+(one?'':'<td class="n">'+eur(x.inc)+'</td>')+'<td class="n">'+eur(x.exp)+'</td></tr>':''}).join('')+'</table>':'';
+  $('#ytbl').innerHTML=S.tbl?'<table class="t"><tr><th>Deň</th>'+(one?'':'<th>Príjmy</th>')+'<th>Výdavky</th></tr>'+d.map(function(x,i){return x.inc+x.exp>0?'<tr><td>'+fmtDMY(i+1,mi+1,S.y)+'</td>'+(one?'':'<td class="n">'+eur(x.inc)+'</td>')+'<td class="n">'+eur(x.exp)+'</td></tr>':''}).join('')+'</table>':'';
 }
 export function drawYear(){
   var el=$('#yr');if(!el)return;

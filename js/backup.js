@@ -7,7 +7,7 @@ import { h } from './html.js';
 
 var DAY=86400000;
 function when(ts){
-  try{return new Date(ts).toLocaleString('sk-SK',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}
+  try{var d=new Date(ts),z=function(n){return (n<10?'0':'')+n};return z(d.getDate())+'.'+z(d.getMonth()+1)+'.'+d.getFullYear()+' '+z(d.getHours())+':'+z(d.getMinutes())}catch(e){return ''}
 }
 function bk(){return S.bk||(S.bk={st:'idle',at:0})}
 

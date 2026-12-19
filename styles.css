@@ -3406,3 +3406,9 @@ form.wait > :not(.btn.primary) { opacity: .55; transition: opacity .15s; }
 .cpop .chips .chip.on { background: var(--pine-soft); color: var(--pine); }
 .cpop .chips .chip.dash { border: 0; color: var(--pine); font-weight: 600; }
 .cpop .chips .chip:hover { background: var(--paper-2); }
+
+/* dátum zobrazený ako DD.MM.RRRR, natívny výber je priesvitný nad ním */
+.dpick { position: relative; display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; width: 128px; height: 34px; flex: none; padding: 0 10px; border-radius: 12px; background: var(--paper-2); color: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer; }
+.dpick .ic { width: 16px; height: 16px; color: var(--ink-3); flex: none; }
+.dpick .dnat { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+.dpick:focus-within { outline: 2px solid var(--pine); }

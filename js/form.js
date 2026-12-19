@@ -1,5 +1,5 @@
 import { run } from './api.js';
-import { $, $$, S, addDays, buzz, cap, errMsg, esc, eur, isDesk, nextN, parseAmt, uid } from './core.js';
+import { $, $$, S, addDays, buzz, cap, errMsg, esc, eur, fmtDate, isDesk, nextN, parseAmt, uid } from './core.js';
 import { buildIdx, catMeta, catsOf, fallbackCat, itemIcon, itemKey, recIcon, suggest, topQuick } from './data.js';
 import { confirmDlg, openModal, toast } from './dialogs.js';
 import { GL } from './glyphs.js';
@@ -19,7 +19,7 @@ export function mountForm(root,opt){
    '<div class="fld"><label>Položka</label><div class="drow">'+((S.caps||[]).indexOf('itemicon')>=0?'<span data-r="iir"></span>':'')+'<input class="inp" data-r="desc" autocomplete="off" placeholder="Napr. Kaufland, obed, benzín"></div>'+
    ((S.caps||[]).indexOf('itemicon')>=0?'<div class="chips iig" data-r="iig" hidden></div>':'')+'</div>'+
    '<div class="fld"><label>Poznámka <span class="opt">(nepovinné)</span></label><input class="inp" data-r="note" maxlength="500" autocomplete="off" placeholder="Napr. darček pre Imi, splátka na 3 mesiace"></div>'+
-   '<div class="fld dfld"><label>Dátum</label><div class="dates"><button type="button" class="chip" data-d="0">Dnes</button><button type="button" class="chip" data-d="-1">Včera</button><input class="inp" type="date" data-r="date" aria-label="Dátum"></div><div class="err" data-r="e-date" role="alert"></div></div>'+
+   '<div class="fld dfld"><label>Dátum</label><div class="dates"><button type="button" class="chip" data-d="0">Dnes</button><button type="button" class="chip" data-d="-1">Včera</button><span class="dpick"><span class="dv" data-r="dv"></span>'+ic('cal')+'<input class="dnat" type="date" data-r="date" aria-label="Dátum"></span></div><div class="err" data-r="e-date" role="alert"></div></div>'+
    '<div class="qsub'+(rec?' ed':'')+'"><button class="btn primary lg" type="submit" data-r="submit"></button>'+
    (rec?'<button type="button" class="btn danger" data-r="del">'+ic('trash')+'Zmazať</button>':'')+'</div></form>';
   var form=$('form',root),q=function(n){return $('[data-r="'+n+'"]',root)};
@@ -32,7 +32,7 @@ export function mountForm(root,opt){
     desc.setAttribute('list',f.type==='Príjem'?'dlP':'dlV');
     q('submit').textContent=rec?'Uložiť zmeny':(f.type==='Príjem'?'Pridať príjem':'Pridať výdavok');
   }
-  function drawDates(){$$('[data-d]',root).forEach(function(b){b.classList.toggle('on',date.value===addDays(S.today,+b.getAttribute('data-d')))})}
+  function drawDates(){q('dv').textContent=date.value?fmtDate(date.value):'Vybrať dátum';$$('[data-d]',root).forEach(function(b){b.classList.toggle('on',date.value===addDays(S.today,+b.getAttribute('data-d')))})}
   function drawQuick(){
     if(rec)return;
     var qs=topQuick(f.type),rows=['','',''];
@@ -89,6 +89,7 @@ export function mountForm(root,opt){
     if(e.target.closest('[data-r="del"]')&&opt.onDelete)opt.onDelete();
   });
   form.addEventListener('submit',function(e){e.preventDefault();save()});
+  date.addEventListener('click',function(){try{if(date.showPicker)date.showPicker()}catch(e){}});
   date.addEventListener('change',function(){drawDates();setErr('date','')});
   amt.addEventListener('input',function(){if(parseAmt(amt.value)>0)setErr('amt','')});
   desc.addEventListener('input',function(){

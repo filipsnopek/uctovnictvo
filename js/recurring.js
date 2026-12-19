@@ -1,7 +1,7 @@
 import { run } from './api.js';
 import { cselHtml, cselSet } from './catpick.js';
 import { emptyState } from './components.js';
-import { $, $$, MONTHS_G, MS, S, cap, errMsg, esc, eur, nextN, parseAmt, uid } from './core.js';
+import { $, $$, S, cap, errMsg, esc, eur, fmtDMY, nextN, parseAmt, uid } from './core.js';
 import { buildIdx, catsOf, fallbackCat, recIcon, suggest } from './data.js';
 import { confirmDlg, openModal, toast } from './dialogs.js';
 import { ic, tileH } from './icons.js';
@@ -11,7 +11,7 @@ export function nextDue(r){
   var t=S.today.split('-'),y=+t[0],m=+t[1];
   if(r.last){y=+r.last.slice(0,4);m=+r.last.slice(5,7)+1;if(m>12){m=1;y++}}
   var dim=new Date(y,m,0).getDate(),d=Math.min(r.day,dim);
-  return {t:new Date(y,m-1,d).getTime(),text:d+'. '+MONTHS_G[m-1]+(y!==+t[0]?' '+y:''),short:d+'. '+MS[m-1].toLowerCase()+(y!==+t[0]?' '+y:'')};
+  return {t:new Date(y,m-1,d).getTime(),text:fmtDMY(d,m,y),short:fmtDMY(d,m,y)};
 }
 export function renderRec(){
   var ex=0,inc=0;S.rules.forEach(function(r){if(!r.active)return;if(r.type==='Príjem')inc+=r.amt;else ex+=r.amt});
