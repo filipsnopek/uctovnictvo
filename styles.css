@@ -3403,3 +3403,9 @@ form.wait > :not(.btn.primary) { opacity: .55; transition: opacity .15s; }
 .dpick .ic { width: 16px; height: 16px; color: var(--ink-3); flex: none; }
 .dpick .dnat { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
 .dpick:focus-within { outline: 2px solid var(--pine); }
+
+/* suma a kategória: o niečo nižší riadok */
+.qf .amrow .amountbox { padding: 9px 12px; }
+.qf .amrow .amountbox input { font-size: 32px; line-height: 1.1; }
+.amrow .catrow button.cur-c { min-height: 0; padding: 4px; gap: 2px; }
+.amrow .catrow .cur-c .ci { width: 26px; height: 26px; }
