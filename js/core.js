@@ -16,6 +16,8 @@ export var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,functi
 export function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 export function buzz(n){try{if(navigator.vibrate)navigator.vibrate(n)}catch(e){}}
 export function uid(){return 'r'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()).replace(/-/g,'').slice(0,11)}
+/** 1234.5 → „1 234,50“ (pevná medzera po tisícoch) */
+export function fmtAmt(n){var t=(Math.round(n*100)/100).toFixed(2).split('.');return t[0].replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0')+','+t[1]}
 export function parseAmt(s){
   var t=String(s).replace(/[\s\u00a0]/g,''),c=t.lastIndexOf(','),d=t.lastIndexOf('.');
   if(c>=0&&d>=0)t=c>d?t.replace(/\./g,'').replace(',','.'):t.replace(/,/g,'');

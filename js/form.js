@@ -1,5 +1,5 @@
 import { run } from './api.js';
-import { $, $$, S, addDays, buzz, cap, errMsg, esc, eur, fmtDate, isDesk, nextN, parseAmt, uid } from './core.js';
+import { $, $$, S, addDays, buzz, cap, errMsg, esc, eur, fmtAmt, fmtDate, isDesk, nextN, parseAmt, uid } from './core.js';
 import { buildIdx, catMeta, catsOf, fallbackCat, itemIcon, itemKey, recIcon, suggest, topQuick } from './data.js';
 import { confirmDlg, openModal, toast } from './dialogs.js';
 import { GL } from './glyphs.js';
@@ -24,7 +24,7 @@ export function mountForm(root,opt){
    (rec?'<button type="button" class="btn danger" data-r="del">'+ic('trash')+'Zmazať</button>':'')+'</div></form>';
   var form=$('form',root),q=function(n){return $('[data-r="'+n+'"]',root)};
   var amt=q('amt'),desc=q('desc'),date=q('date');
-  if(rec){amt.value=String(rec.amt).replace('.',',');desc.value=rec.desc;if(rec.note)q('note').value=rec.note}
+  if(rec){amt.value=fmtAmt(rec.amt);desc.value=rec.desc;if(rec.note)q('note').value=rec.note}
   date.value=f.date;
   function drawType(){
     form.className='qf '+(f.type==='Príjem'?'t-inc':'t-exp');
@@ -74,7 +74,7 @@ export function mountForm(root,opt){
     if((b=e.target.closest('[data-q]'))){
       var o=topQuick(f.type)[+b.getAttribute('data-q')];desc.value=o.name;
       if(o.cat&&!f.manual)f.cat=o.cat;
-      if(o.amt!=null)amt.value=String(o.amt).replace('.',',');
+      if(o.amt!=null)amt.value=fmtAmt(o.amt);
       drawCats();setErr('amt','');amt.focus();if(o.amt!=null)amt.select();return}
     if((b=e.target.closest('[data-ig]'))){f.iiG=b.getAttribute('data-ig');drawIi();return}
     if((b=e.target.closest('[data-iv]'))){f.ico=b.getAttribute('data-iv');f.iiT=true;f.iiOpen=false;f.iiG='';drawIi();return}
@@ -91,6 +91,7 @@ export function mountForm(root,opt){
   form.addEventListener('submit',function(e){e.preventDefault();save()});
   date.addEventListener('click',function(){try{if(date.showPicker)date.showPicker()}catch(e){}});
   date.addEventListener('change',function(){drawDates();setErr('date','')});
+  amt.addEventListener('blur',function(){var n=parseAmt(amt.value);if(n>0&&n<=1e9)amt.value=fmtAmt(n)});
   amt.addEventListener('input',function(){if(parseAmt(amt.value)>0)setErr('amt','')});
   desc.addEventListener('input',function(){
     drawIi();
@@ -98,7 +99,7 @@ export function mountForm(root,opt){
   desc.addEventListener('change',function(){
     var s=suggest(f.type,desc.value);if(!s)return;
     if(!f.manual&&s.cat){f.cat=s.cat;drawCats()}
-    if(!amt.value&&s.amt!=null)amt.value=String(s.amt).replace('.',',');
+    if(!amt.value&&s.amt!=null)amt.value=fmtAmt(s.amt);
   });
   q('ncn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();newCat()}});
   function newCat(){
