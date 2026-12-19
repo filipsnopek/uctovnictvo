@@ -3461,3 +3461,15 @@ form.wait > :not(.btn.primary) { opacity: .55; transition: opacity .15s; }
 .fld.dfld .dates { gap: 5px; }
 .fld.dfld .dates .chip { padding: 0 10px; }
 .dpick { width: 122px; padding: 0 9px; }
+
+/* menej roztiahnuté: kategória len ikona, suma vpravo, tesnejšie rozostupy */
+.amrow .catrow { flex: 0 0 60px; }
+.amrow .catrow button.cur-c { align-items: center; justify-content: center; padding: 6px; }
+.amrow .catrow .cur-c .cn, .amrow .catrow .cur-c .chv { display: none; }
+.amrow .catrow .cur-c .ci { width: 30px; height: 30px; }
+.qf .amrow .amountbox { padding: 6px 14px 6px 12px; justify-content: flex-end; gap: 8px; }
+.qf .amrow .amountbox input { flex: 1; width: auto; field-sizing: fixed; max-width: none; text-align: right; }
+.qf .fld { margin-top: 12px; }
+.qf .amrow + .err { display: none; }
+.qf .amrow + .err:not(:empty) { display: block; }
+@supports not (field-sizing: content) { .qf .amrow .amountbox { justify-content: flex-end; } }

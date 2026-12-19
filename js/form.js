@@ -50,7 +50,6 @@ export function mountForm(root,opt){
   function drawIi(){
     if(!hasIi)return;
     var nm=desc.value.trim();
-    if(!nm){f.iiOpen=false}
     if(!f.iiT)f.ico=itemIcon(f.type,nm);
     var cur=f.cat||fallbackCat(f.type),ck=iconKey(catMeta(f.type,cur).icon),ph=ck&&GL[ck]?'--h:'+GL[ck].c:'';
     var cm=catMeta(f.type,cur).icon;
@@ -79,7 +78,7 @@ export function mountForm(root,opt){
       drawCats();setErr('amt','');amt.focus();if(o.amt!=null)amt.select();return}
     if((b=e.target.closest('[data-ig]'))){f.iiG=b.getAttribute('data-ig');drawIi();return}
     if((b=e.target.closest('[data-iv]'))){f.ico=b.getAttribute('data-iv');f.iiT=true;f.iiOpen=false;f.iiG='';drawIi();return}
-    if(e.target.closest('[data-ii]')){if(!desc.value.trim()){desc.focus();return}f.iiOpen=!f.iiOpen;f.iiG='';drawIi();if(f.iiOpen){var ig=q('iig');if(ig.scrollIntoView)ig.scrollIntoView({block:'center',behavior:'smooth'})}return}
+    if(e.target.closest('[data-ii]')){f.iiOpen=!f.iiOpen;f.iiG='';drawIi();if(f.iiOpen){var ig=q('iig');if(ig.scrollIntoView)ig.scrollIntoView({block:'center',behavior:'smooth'})}return}
     if(e.target.closest('[data-eq]')){gotoQuick(f.type);return}
     if(e.target.closest('[data-ec]')){gotoCats(f.type);return}
     if((b=e.target.closest('[data-c]'))){f.cat=b.getAttribute('data-c');f.manual=true;f.open=false;f.newc=false;drawCats();return}
@@ -92,6 +91,24 @@ export function mountForm(root,opt){
   form.addEventListener('submit',function(e){e.preventDefault();save()});
   date.addEventListener('click',function(){try{if(date.showPicker)date.showPicker()}catch(e){}});
   date.addEventListener('change',function(){drawDates();setErr('date','')});
+  /* suma sa formátuje už počas písania (medzery po tisícoch, max. 2 desatinné miesta) */
+  amt.addEventListener('input',function(){
+    var raw=amt.value,pos=amt.selectionStart==null?raw.length:amt.selectionStart,sig=0,i;
+    for(i=0;i<pos;i++)if(/[0-9.,]/.test(raw.charAt(i)))sig++;
+    var t=raw.replace(/[^0-9.,]/g,''),lc=t.lastIndexOf(','),ld=t.lastIndexOf('.'),ls=Math.max(lc,ld),ip,dp=null;
+    if(ls>=0){
+      var sepCnt=(t.match(/[.,]/g)||[]).length,after=t.slice(ls+1);
+      if(sepCnt>1&&lc>=0&&ld>=0||sepCnt===1||(sepCnt>1&&after.length<3&&lc===ls)){ip=t.slice(0,ls).replace(/[.,]/g,'');dp=after.replace(/[.,]/g,'').slice(0,2)}
+      else{ip=t.replace(/[.,]/g,'')}
+    }else ip=t;
+    ip=ip.replace(/^0+(?=\d)/,'');
+    var out=ip.replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0')+(dp!==null?','+dp:'');
+    if(out!==raw){
+      amt.value=out;var n=0,np=0;
+      if(sig>0)for(np=0;np<out.length&&n<sig;np++)if(/[0-9,]/.test(out.charAt(np)))n++;
+      try{amt.setSelectionRange(np,np)}catch(e){}
+    }
+  });
   amt.addEventListener('blur',function(){var n=parseAmt(amt.value);if(n>0&&n<=1e9)amt.value=fmtAmt(n)});
   amt.addEventListener('input',function(){if(parseAmt(amt.value)>0)setErr('amt','')});
   desc.addEventListener('input',function(){
