@@ -41,7 +41,7 @@ export function mountForm(root,opt){
   }
   function drawCats(){
     var cur=f.cat||fallbackCat(f.type),m=catMeta(f.type,cur);
-    q('catrow').innerHTML='<button type="button" class="cur-c" data-chg="1" aria-expanded="'+(f.open?'true':'false')+'" title="'+(f.manual?'Kategória':'Kategória sa vybrala sama')+'" aria-label="Zmeniť kategóriu">'+catIc(m.icon)+'<span class="cn">'+esc(cur)+'</span><svg class="chv'+(f.open?' up':'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
+    q('catrow').innerHTML='<button type="button" class="cur-c" data-chg="1" aria-expanded="'+(f.open?'true':'false')+'" title="'+(f.manual?'Kategória':'Kategória sa vybrala sama')+'" aria-label="Zmeniť kategóriu">'+tileH(m.icon)+'<span class="cn">'+esc(cur)+'</span><svg class="chv'+(f.open?' up':'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
     q('cpop').hidden=!f.open;q('newc').hidden=!f.newc;drawIi();
     if(f.open)q('cats').innerHTML=catsOf(f.type).map(function(c){return '<button type="button" class="chip'+(c.name===cur?' on':'')+'" data-c="'+esc(c.name)+'">'+catIc(c.icon)+esc(c.name)+'</button>'}).join('')+'<button type="button" class="chip dash" data-new="1">+ Nová kategória</button>';
   }
