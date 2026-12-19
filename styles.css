@@ -3386,3 +3386,10 @@ form.wait > :not(.btn.primary) { opacity: .55; transition: opacity .15s; }
 .amrow .catrow .cur-c .chv { display: none; }
 .amrow .catrow .cur-c .cn { flex: none; font-size: 11px; -webkit-line-clamp: 1; text-align: center; max-width: 100%; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .amrow .catrow .cur-c .ci { width: 30px; height: 30px; }
+
+/* výber kategórie: plávajúce okno, nič neposúva */
+.amwrap { position: relative; }
+.cpop { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 30; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 12px; box-shadow: 0 18px 40px -12px rgba(10,30,20,.35); max-height: 300px; overflow-y: auto; }
+.cpop[hidden] { display: none; }
+.cpop > .lbl { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.cpop .newc { margin-top: 10px; }
