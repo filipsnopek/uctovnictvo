@@ -3358,3 +3358,8 @@ form.wait > :not(.btn.primary) { opacity: .55; transition: opacity .15s; }
 .fld.dfld .dates .inp { width: 132px; flex: none; padding: 7px 10px; font-size: 13px; min-height: 0; height: 34px; }
 .fld.dfld .err { grid-column: 1 / -1; }
 .addnote { display: none; }
+
+/* suma: menej dominantné pole */
+.qf .amountbox { padding: 8px 14px; border-radius: 14px; margin: 12px 0 0; }
+.qf .amountbox input { font: 700 26px/1.2 var(--serif); letter-spacing: -.02em; }
+.qf .amountbox .cur { font: 700 18px var(--serif); }
