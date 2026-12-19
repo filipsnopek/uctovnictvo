@@ -35,8 +35,11 @@ export function mountForm(root,opt){
   function drawDates(){q('dv').textContent=date.value?fmtDate(date.value):'Vybrať dátum';$$('[data-d]',root).forEach(function(b){b.classList.toggle('on',date.value===addDays(S.today,+b.getAttribute('data-d')))})}
   function drawQuick(){
     if(rec)return;
-    var qs=topQuick(f.type),rows=['','',''];
-    qs.forEach(function(o,i){rows[i%3]+='<button type="button" class="chip q" data-q="'+i+'">'+catIc(recIcon(f.type,o.cat,o.name).icon)+esc(o.name)+'</button>'});
+    var qs=topQuick(f.type),avail=Math.max(240,(root.clientWidth||360)-40),tw=0,w=qs.map(function(o){var x=40+o.name.length*7.4;tw+=x+6;return x});
+    var nr=Math.min(3,Math.max(1,Math.ceil(tw/avail))),rows=[],rw=[];for(var ri=0;ri<nr;ri++){rows.push('');rw.push(0)}
+    qs.forEach(function(o,i){
+      var k=0;for(var j=1;j<nr;j++)if(rw[j]<rw[k])k=j;   /* chip ide do najkratšieho riadka */
+      rw[k]+=w[i]+6;rows[k]+='<button type="button" class="chip q" data-q="'+i+'">'+catIc(recIcon(f.type,o.cat,o.name).icon)+esc(o.name)+'</button>'});
     q('quick').innerHTML=qs.length?'<div class="qsc">'+rows.filter(Boolean).map(function(r){return '<div class="qrow">'+r+'</div>'}).join('')+'</div>':'<span class="muted">Po prvých záznamoch sa tu objavia tvoje najčastejšie položky.</span>';
   }
   function drawCats(){
