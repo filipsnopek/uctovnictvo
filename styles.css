@@ -3450,8 +3450,6 @@ form.wait > :not(.btn.primary) { opacity: .55; transition: opacity .15s; }
 /* 4 + 5: tmavšie farby s dostatočným kontrastom, tlačidlo má farbu typu záznamu */
 .qf.t-exp .seg button.on[data-v="Výdavok"] { background: #c94a18; box-shadow: 0 6px 14px -6px rgba(201,74,24,.7); }
 .qf.t-inc .seg button.on[data-v="Príjem"] { background: #0a7d55; box-shadow: 0 6px 14px -6px rgba(10,125,85,.7); }
-.qf.t-exp .btn.primary { background: linear-gradient(135deg,#d4561f,#b8420f); box-shadow: 0 8px 18px -8px rgba(201,74,24,.7); }
-.qf.t-inc .btn.primary { background: linear-gradient(135deg,#0f9a6a,#0a7d55); }
 /* 6: € hneď za číslom */
 .qf .amrow .amountbox { justify-content: flex-start; gap: 6px; }
 .qf .amrow .amountbox input { flex: 0 1 auto; width: auto; field-sizing: content; min-width: 3ch; max-width: calc(100% - 26px); }
