@@ -3425,3 +3425,11 @@ form.wait > :not(.btn.primary) { opacity: .55; transition: opacity .15s; }
 .drow .inp, .drow .inp:focus { background: none; outline: 0; box-shadow: none; border-radius: 0 14px 14px 0; }
 .drow > span { padding-right: 10px; margin-right: 6px; }
 .drow .inp, .drow .inp:focus { padding-left: 10px; }
+
+/* rovnaké odsadenie po oboch stranách deliacej čiary, kategória zarovnaná vľavo */
+.drow { padding-left: 8px; }
+.drow > span { padding-right: 12px; margin-right: 0; }
+.drow .inp, .drow .inp:focus { padding-left: 12px; }
+.amrow .catrow button.cur-c { align-items: flex-start; text-align: left; padding: 4px 12px; }
+.amrow .catrow .cur-c .cn { text-align: left; max-width: 100%; }
+.qf .amrow .amountbox { padding-left: 12px; }
