@@ -25,7 +25,7 @@ export function backupHtml(){
         :'Tabuľka sa kopíruje na tvoj Google Disk každú noc (ponechá sa '+d.keepDaily+' dní). Posledná záloha: '+when(last.ts)+'.'}</span></div></div>`.toString()
       +items.slice(0,b.all?10:3).map(function(it){return h`<div class="acc"><div><b>Denná záloha</b><span>${when(it.ts)}</span></div><a class="btn ghost" href="${it.url}" target="_blank" rel="noopener">Otvoriť</a></div>`.toString()}).join('')
       +(items.length>3?'<div class="acc"><button class="btn ghost" data-a="bkall">'+(b.all?'Zobraziť menej':'Zobraziť všetky ('+Math.min(items.length,10)+')')+'</button></div>':'')
-      +'<div class="acc"><div><b>Obnova zo zálohy</b><span>Otvor zálohu, v spodnej lište pravým klikom na hárok „Záznamy“ (prípadne aj ostatné) vyber Kopírovať do &gt; Existujúca tabuľka a zvoľ svoju hlavnú tabuľku. Pôvodný hárok si najprv premenuj, aby sa nepomiešali.</span></div></div>'
+      +'<div class="acc"><div><b>Obnova zo zálohy</b><span>Hlavná tabuľka je tá, s ktorou appka pracuje (v názve nemá „Denná záloha“; záloha je jej kópia). 1) Otvor hlavnú tabuľku a jej hárok „Záznamy“ premenuj, napr. na „Záznamy stará“. 2) Otvor zálohu, v spodnej lište pravým klikom na hárok „Záznamy“ (prípadne aj ostatné) vyber Kopírovať do &gt; Existujúca tabuľka a zvoľ hlavnú tabuľku. 3) V hlavnej tabuľke premenuj nový hárok „Kópia Záznamy“ späť presne na „Záznamy“, inak ho appka nenájde.</span></div></div>'
       +h`<div class="acc"><div><span>Staršie zálohy nájdeš na Disku v priečinku.</span></div><a class="btn ghost" href="${d.folderUrl}" target="_blank" rel="noopener">Otvoriť priečinok</a></div>`.toString();
   }
   return '<h2 class="sech">Zálohy</h2><div class="tbl" id="bk">'+body+'</div>';
