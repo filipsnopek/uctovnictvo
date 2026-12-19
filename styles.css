@@ -3393,3 +3393,16 @@ form.wait > :not(.btn.primary) { opacity: .55; transition: opacity .15s; }
 .cpop[hidden] { display: none; }
 .cpop > .lbl { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
 .cpop .newc { margin-top: 10px; }
+
+/* kategória ako rozbaľovací zoznam vľavo od sumy */
+.amrow { grid-template-columns: minmax(0,1fr) minmax(0,2fr); }
+.amrow .catrow { order: -1; }
+.amrow .catrow button.cur-c { position: relative; }
+.amrow .catrow .cur-c .chv { display: block; position: absolute; top: 7px; right: 7px; width: 13px; height: 13px; }
+.cpop { width: 252px; right: auto; padding: 8px; }
+.cpop > .lbl { padding: 2px 4px 6px; margin-bottom: 4px; }
+.cpop .chips { display: flex; flex-direction: column; flex-wrap: nowrap; gap: 0; }
+.cpop .chips .chip { width: 100%; justify-content: flex-start; border-radius: 12px; background: none; border: 0; padding: 9px 10px; font-size: 14px; text-align: left; white-space: normal; }
+.cpop .chips .chip.on { background: var(--pine-soft); color: var(--pine); }
+.cpop .chips .chip.dash { border: 0; color: var(--pine); font-weight: 600; }
+.cpop .chips .chip:hover { background: var(--paper-2); }
