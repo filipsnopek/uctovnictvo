@@ -21,11 +21,12 @@ export function backupHtml(){
   if(b.st==='idle'||(b.st==='loading'&&!b.data))body='<div class="acc"><div><span>Načítavam zálohy…</span></div></div>';
   else if(b.st==='err'&&!b.data)body=h`<div class="acc"><div><span>Zálohy sa nepodarilo načítať. ${b.msg||''}</span></div><button class="btn ghost" data-a="bkreload">Skúsiť znova</button></div>`.toString();
   else{
-    var d=b.data,items=(d.items||[]).filter(function(it){return it.type==='daily'||!it.type}),last=items[0],stale=!d.daily||!last||Date.now()-last.ts>2*DAY;
+    var d=b.data,sf=(d.safety||[]).filter(function(it){return it.id}),items=(d.items||[]).filter(function(it){return it.type==='daily'||!it.type}),last=items[0],stale=!d.daily||!last||Date.now()-last.ts>2*DAY;
     body=h`<div class="acc qs"><div class="qst"><b>${stale?'Automatická záloha nebeží':'Automatická záloha beží'}</b><span>${stale
         ?(last?'Posledná záloha je z '+when(last.ts)+'. ':'Zatiaľ žiadna záloha. ')+'V Apps Scripte spusti funkciu setupBackup, ktorá zálohy znova zapne.'
         :'Tabuľka sa kopíruje na tvoj Google Disk každú noc (ponechá sa '+d.keepDaily+' dní). Posledná záloha: '+when(last.ts)+'.'}</span></div></div>`.toString()
       +items.slice(0,b.all?10:3).map(function(it){return h`<div class="acc"><div><b>Denná záloha</b><span>${when(it.ts)}</span></div><div class="bkb">${it.id?raw('<button class="btn ghost" data-a="bkrestore" data-v="'+esc(it.id)+'" data-t="'+it.ts+'">Obnoviť</button>'):''}<a class="btn ghost" href="${it.url}" target="_blank" rel="noopener">Otvoriť</a></div></div>`.toString()}).join('')
+      +(sf.length?'<div class="acc"><div><b>Pred obnovou</b><span>Kópie uložené tesne pred obnovou. Obnovením sa vrátiš do stavu pred ňou.</span></div></div>'+sf.map(function(it){return h`<div class="acc"><div><b>Pred obnovou</b><span>${when(it.ts)}</span></div><div class="bkb"><button class="btn ghost" data-a="bkrestore" data-v="${it.id}" data-t="${it.ts}">Obnoviť</button><a class="btn ghost" href="${it.url}" target="_blank" rel="noopener">Otvoriť</a></div></div>`.toString()}).join(''):'')
       +(items.length>3?'<div class="acc"><button class="btn ghost" data-a="bkall">'+(b.all?'Zobraziť menej':'Zobraziť všetky ('+Math.min(items.length,10)+')')+'</button></div>':'')
       +'<div class="acc"><div><b>Obnova zo zálohy</b><span>'+(last&&last.id
         ?'Pri zálohe klepni na Obnoviť. Pred obnovou sa aktuálny stav uloží ako kópia „Pred obnovou – …“ v priečinku záloh.'

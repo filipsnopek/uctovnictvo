@@ -68,21 +68,23 @@ function stopBackup() {
 /** Zoznam záloh pre Nastavenia v appke (najnovšie prvé). */
 function backupInfo() {
   const folder = backupFolder_();
-  const items = [];
+  const items = [], safety = [];
   const it = folder.getFiles();
   while (it.hasNext()) {
     const f = it.next();
     const n = f.getName();
-    if (n.indexOf(BACKUP_DAILY_PREFIX) !== 0) continue;
-    items.push({ ts: f.getDateCreated().getTime(), url: f.getUrl(), id: f.getId() });
+    const o = { ts: f.getDateCreated().getTime(), url: f.getUrl(), id: f.getId() };
+    if (n.indexOf(BACKUP_DAILY_PREFIX) === 0) items.push(o);
+    else if (n.indexOf(BACKUP_SAFETY_PREFIX) === 0) safety.push(o);
   }
   items.sort(function (a, b) { return b.ts - a.ts; });
+  safety.sort(function (a, b) { return b.ts - a.ts; });
   let daily = false;
   try {
     daily = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'runDailyBackup'; });
   } catch (e) { /* bez práva na spúšťače sa stav nezistí */ }
   return {
-    daily: daily, folderUrl: folder.getUrl(), items: items.slice(0, 10),
+    daily: daily, folderUrl: folder.getUrl(), items: items.slice(0, 10), safety: safety.slice(0, BACKUP_SAFETY_KEEP),
     keepDaily: BACKUP_DAILY_KEEP
   };
 }
@@ -125,8 +127,9 @@ function restoreBackup(a) {
   let inFolder = false;
   const ps = file.getParents();
   while (ps.hasNext()) if (ps.next().getId() === folder.getId()) inFolder = true;
-  // obnoviť sa dá len denná záloha z priečinka záloh
-  if (!inFolder || file.isTrashed() || file.getName().indexOf(BACKUP_DAILY_PREFIX) !== 0) throw new Error('Toto nie je záloha.');
+  // obnoviť sa dá len denná záloha alebo poistná kópia z priečinka záloh
+  const fn = file.getName();
+  if (!inFolder || file.isTrashed() || (fn.indexOf(BACKUP_DAILY_PREFIX) !== 0 && fn.indexOf(BACKUP_SAFETY_PREFIX) !== 0)) throw new Error('Toto nie je záloha.');
   const lock = LockService.getScriptLock();
   lock.waitLock(60000);
   try {
