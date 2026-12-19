@@ -3311,3 +3311,18 @@ form.wait > :not(.btn.primary) { opacity: .55; transition: opacity .15s; }
 .iemo .ihd:first-child { margin-top: 2px; }
 .iemo .igrid { display: flex; flex-wrap: wrap; gap: 8px; }
 .hue-misc { --h: #6e7f8c; }
+
+/* rýchly výber: 3 riadky, posun do strán */
+.picks[data-r="quick"] { display: block; }
+.qsc { display: flex; flex-direction: column; gap: 6px; overflow-x: auto; margin: 0 -20px; padding: 0 20px 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.qsc::-webkit-scrollbar { display: none; }
+.qrow { display: flex; gap: 6px; width: max-content; }
+.qrow .chip.q { white-space: nowrap; }
+.iib:disabled { opacity: 1; filter: none; }
+.addnote { display: block; margin-top: 14px; padding: 4px 0; background: none; border: 0; color: var(--pine); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.addnote[hidden], .fld[hidden] { display: none; }
+
+/* Prehľad: hlavičky dní bez výplne, nech vyniknú záznamy */
+.sec.rec>.tbl .dh { background: none; color: var(--ink-2); font-size: 13px; font-weight: 600; padding-top: 14px; padding-bottom: 6px; }
+.sec.rec>.tbl .dh.today span:first-child { color: var(--pine); }
+.sec.rec>.tbl .dh+.tx { border-top: 0; }
