@@ -37,7 +37,7 @@ export function drawList(){
     a.forEach(function(r){dayTot[r.date]=(dayTot[r.date]||0)+(r.type==='Príjem'?r.amt:-r.amt)});
     Object.keys(dayTot).forEach(function(k){dayTot[k]=r2(dayTot[k])});
     shown.forEach(function(r){
-      if(r.date!==last){last=r.date;out+='<div class="dh'+(r.date===S.today?' today':'')+'"><span>'+dayLabel(r.date)+'</span><span class="n">'+(dayTot[r.date]<0?'−':'+')+eur(dayTot[r.date])+'</span></div>'}
+      if(r.date!==last){last=r.date;out+='<div class="dh'+(r.date===S.today?' today':'')+'"><span>'+dayLabel(r.date)+'</span><span class="n'+(dayTot[r.date]<0?'':' pos')+'">'+(dayTot[r.date]<0?'−':'+')+eur(dayTot[r.date])+'</span></div>'}
       out+=txRow(r);
     });
     out+='</div>';

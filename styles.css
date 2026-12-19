@@ -3311,3 +3311,182 @@ form.wait > :not(.btn.primary) { opacity: .55; transition: opacity .15s; }
 .iemo .ihd:first-child { margin-top: 2px; }
 .iemo .igrid { display: flex; flex-wrap: wrap; gap: 8px; }
 .hue-misc { --h: #6e7f8c; }
+
+/* rýchly výber: 3 riadky, posun do strán */
+.picks[data-r="quick"] { display: block; }
+.qsc { display: flex; flex-direction: column; gap: 6px; overflow-x: auto; margin: 0 -20px; padding: 0 20px 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.qsc::-webkit-scrollbar { display: none; }
+.qrow { display: flex; gap: 6px; width: max-content; }
+.qrow .chip.q { white-space: nowrap; }
+.iib:disabled { opacity: 1; filter: none; }
+.addnote { display: block; margin-top: 14px; padding: 4px 0; background: none; border: 0; color: var(--pine); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.addnote[hidden], .fld[hidden] { display: none; }
+
+/* Prehľad: hlavičky dní bez výplne, nech vyniknú záznamy */
+.sec.rec>.tbl .dh { background: none; color: var(--ink-2); font-size: 13px; font-weight: 600; padding-top: 14px; padding-bottom: 6px; }
+.sec.rec>.tbl .dh.today span:first-child { color: var(--pine); }
+.sec.rec>.tbl .dh+.tx { border-top: 0; }
+
+/* príjmy zelenou */
+:root { --pos: #0a9a68; }
+@media (prefers-color-scheme:dark) { :root:not([data-theme=light]) { --pos: #5fe0a0; } }
+:root[data-theme=dark] { --pos: #5fe0a0; }
+.tx .tx-a.in, .dh .n.pos { color: var(--pos); }
+.tx .tx-a.in { font-weight: 800; }
+
+/* tlačidlo Pridať záznam: len kruh s plusom */
+.fab, .fab.mini { padding: 0; gap: 0; width: 56px; height: 56px; border-radius: 50%; justify-content: center; }
+.fab .fl { display: none; }
+.fab .ic { width: 26px; height: 26px; }
+
+/* prepínač Výdavok / Príjem: výraznejší */
+.qf.t-exp .seg button.on[data-v="Výdavok"] { background: #e8612c; color: #fff; box-shadow: 0 6px 14px -6px rgba(232,97,44,.7); }
+.qf.t-inc .seg button.on[data-v="Príjem"] { background: #0f9d6e; color: #fff; box-shadow: 0 6px 14px -6px rgba(15,157,110,.7); }
+
+/* Grafy: názov, pod ním suma a podiel, potom pruh */
+.brow .bt { flex-direction: column; gap: 2px; justify-content: flex-start; }
+.brow .bt .nm { white-space: normal; }
+.brow .bv { display: flex; align-items: baseline; gap: 8px; }
+.brow .bv b { font-weight: 800; font-size: 15px; }
+.brow .bv .bp { color: var(--ink-3); font-size: 13px; font-weight: 700; }
+
+/* dátum v jednom kompaktnom riadku */
+.fld.dfld { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; margin-top: 12px; }
+.fld.dfld > label { margin: 0; }
+.fld.dfld .dates { display: flex; gap: 6px; justify-content: flex-end; align-items: center; }
+.fld.dfld .dates .chip { padding: 7px 12px; font-size: 13px; }
+.fld.dfld .dates .inp { width: 132px; flex: none; padding: 7px 10px; font-size: 13px; min-height: 0; height: 34px; }
+.fld.dfld .err { grid-column: 1 / -1; }
+.addnote { display: none; }
+
+/* suma: menej dominantné pole */
+.qf .amountbox { padding: 8px 14px; border-radius: 14px; margin: 12px 0 0; }
+.qf .amountbox input { font: 700 26px/1.2 var(--serif); letter-spacing: -.02em; }
+.qf .amountbox .cur { font: 700 18px var(--serif); }
+
+/* suma a kategória v jednom riadku */
+.amrow { display: grid; grid-template-columns: minmax(0,1fr) 128px; gap: 8px; margin: 12px 0 0; align-items: stretch; }
+.amrow .amountbox, .qf .amrow .amountbox { margin: 0; padding: 8px 14px; border-radius: 16px; }
+.qf .amrow .amountbox input { font: 800 28px/1.2 var(--serif); letter-spacing: -.03em; }
+.qf .amrow .amountbox .cur { font: 700 20px var(--serif); }
+.amrow .catrow { display: block; }
+.amrow .catrow button.cur-c { width: 100%; height: 100%; min-height: 56px; border-radius: 16px; padding: 6px 8px 6px 10px; gap: 8px; display: flex; align-items: center; text-align: left; line-height: 1.15; }
+.amrow .catrow .cur-c .ci { flex: none; width: 26px; height: 26px; }
+.amrow .catrow .cur-c .cn { flex: 1; min-width: 0; font-size: 13px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
+.amrow .catrow .cur-c .chv { flex: none; width: 14px; height: 14px; }
+.amrow + .err { min-height: 0; margin-top: 2px; }
+.amrow + .err:empty { display: none; }
+
+/* návrh A: väčšia suma, kategória ako úzka zvislá dlaždica */
+.amrow { grid-template-columns: minmax(0,2fr) minmax(0,1fr); }
+.qf .amrow .amountbox { padding: 10px 12px; }
+.qf .amrow .amountbox input { font: 800 34px/1.1 var(--serif); letter-spacing: -.03em; }
+.qf .amrow .amountbox .cur { font: 700 22px var(--serif); }
+.amrow .catrow button.cur-c { flex-direction: column; justify-content: center; gap: 3px; padding: 6px 4px; text-align: center; }
+.amrow .catrow .cur-c .chv { display: none; }
+.amrow .catrow .cur-c .cn { flex: none; font-size: 11px; -webkit-line-clamp: 1; text-align: center; max-width: 100%; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.amrow .catrow .cur-c .ci { width: 30px; height: 30px; }
+
+/* výber kategórie: plávajúce okno, nič neposúva */
+.amwrap { position: relative; }
+.cpop { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 30; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 12px; box-shadow: 0 18px 40px -12px rgba(10,30,20,.35); max-height: 300px; overflow-y: auto; }
+.cpop[hidden] { display: none; }
+.cpop > .lbl { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.cpop .newc { margin-top: 10px; }
+
+/* kategória vľavo od sumy, výber ako plávajúce okno s čipmi */
+.amrow { grid-template-columns: minmax(0,1fr) minmax(0,2fr); }
+.amrow .catrow { order: -1; }
+
+/* dátum zobrazený ako DD.MM.RRRR, natívny výber je priesvitný nad ním */
+.dpick { position: relative; display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; width: 128px; height: 34px; flex: none; padding: 0 10px; border-radius: 12px; background: var(--paper-2); color: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer; }
+.dpick .ic { width: 16px; height: 16px; color: var(--ink-3); flex: none; }
+.dpick .dnat { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+.dpick:focus-within { outline: 2px solid var(--pine); }
+
+/* suma a kategória: o niečo nižší riadok */
+.qf .amrow .amountbox { padding: 9px 12px; }
+.qf .amrow .amountbox input { font-size: 32px; line-height: 1.1; }
+.amrow .catrow button.cur-c { min-height: 0; padding: 4px; gap: 2px; }
+.amrow .catrow .cur-c .ci { width: 26px; height: 26px; }
+
+/* suma + kategória a ikona + položka: každá dvojica vyzerá ako jedno pole */
+.amrow { display: flex; gap: 0; align-items: stretch; background: var(--paper); border-radius: 14px; overflow: hidden; }
+.amrow:focus-within { outline: 2px solid var(--focus); outline-offset: -1px; }
+.amrow .catrow { order: -1; flex: 0 0 34%; min-width: 0; border-right: 1.5px solid var(--line-2); }
+.amrow .catrow button.cur-c { background: none; border-radius: 0; height: 100%; }
+.amrow .catrow button.cur-c[aria-expanded="true"] { background: var(--paper-2); }
+.qf .amrow .amountbox { flex: 1; min-width: 0; background: none; border-radius: 0; }
+.qf .amrow .amountbox:focus-within { outline: 0; }
+
+.drow { gap: 0; background: var(--paper); border-radius: 14px; padding-left: 6px; }
+.drow:focus-within { outline: 2px solid var(--focus); outline-offset: -1px; }
+.drow > span { padding-right: 6px; margin-right: 2px; border-right: 1.5px solid var(--line-2); align-self: stretch; align-items: center; }
+.drow .inp, .drow .inp:focus { background: none; outline: 0; box-shadow: none; border-radius: 0 14px 14px 0; }
+.drow > span { padding-right: 10px; margin-right: 6px; }
+.drow .inp, .drow .inp:focus { padding-left: 10px; }
+
+/* rovnaké odsadenie po oboch stranách deliacej čiary, kategória zarovnaná vľavo */
+.drow { padding-left: 8px; }
+.drow > span { padding-right: 12px; margin-right: 0; }
+.drow .inp, .drow .inp:focus { padding-left: 12px; }
+.amrow .catrow button.cur-c { align-items: flex-start; text-align: left; padding: 4px 12px; }
+.amrow .catrow .cur-c .cn { text-align: left; max-width: 100%; }
+.qf .amrow .amountbox { padding-left: 12px; }
+
+/* UX úpravy formulára */
+/* 1 + 2: názov kategórie sa zalomí, dlaždica má šípku */
+.amrow .catrow .cur-c .cn { font-size: 12px; font-weight: 600; line-height: 1.15; -webkit-line-clamp: 2; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; }
+.amrow .catrow button.cur-c { position: relative; justify-content: center; gap: 3px; padding: 6px 22px 6px 12px; }
+.amrow .catrow .cur-c .chv { display: block; position: absolute; top: 8px; right: 8px; width: 12px; height: 12px; opacity: .7; }
+.amrow .catrow button.cur-c.fl { animation: catfl 1s ease-out; }
+@keyframes catfl { 0% { background: var(--pine-soft); box-shadow: inset 0 0 0 2px var(--pine); } 100% { background: none; box-shadow: inset 0 0 0 2px transparent; } }
+/* ikona položky: malý odznak naznačuje, že sa dá zmeniť */
+.iib { position: relative; }
+.iib::after { content: ""; position: absolute; right: -3px; bottom: -3px; width: 15px; height: 15px; border-radius: 50%; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a7266' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/10px no-repeat; box-shadow: 0 0 0 1px var(--line-2); }
+/* 3: väčšie dotykové plochy v riadku dátumu */
+.fld.dfld .dates .chip { height: 40px; padding: 0 14px; }
+.dpick { height: 40px; width: 132px; }
+/* 4 + 5: tmavšie farby s dostatočným kontrastom, tlačidlo má farbu typu záznamu */
+.qf.t-exp .seg button.on[data-v="Výdavok"] { background: #c94a18; box-shadow: 0 6px 14px -6px rgba(201,74,24,.7); }
+.qf.t-inc .seg button.on[data-v="Príjem"] { background: #0a7d55; box-shadow: 0 6px 14px -6px rgba(10,125,85,.7); }
+/* 6: € hneď za číslom */
+.qf .amrow .amountbox { justify-content: flex-start; gap: 6px; }
+.qf .amrow .amountbox input { flex: 0 1 auto; width: auto; field-sizing: content; min-width: 3ch; max-width: calc(100% - 26px); }
+.qf .amrow .amountbox .cur { flex: none; }
+@supports not (field-sizing: content) { .qf .amrow .amountbox input { flex: 1; } .qf .amrow .amountbox { justify-content: space-between; } }
+.fld.dfld { column-gap: 8px; }
+.fld.dfld .dates { gap: 5px; }
+.fld.dfld .dates .chip { padding: 0 10px; }
+.dpick { width: 122px; padding: 0 9px; }
+
+/* menej roztiahnuté: kategória len ikona, suma vpravo, tesnejšie rozostupy */
+.amrow .catrow { flex: 0 0 60px; }
+.amrow .catrow button.cur-c { align-items: center; justify-content: center; padding: 6px; }
+.amrow .catrow .cur-c .cn, .amrow .catrow .cur-c .chv { display: none; }
+.amrow .catrow .cur-c .ci { width: 30px; height: 30px; }
+.qf .amrow .amountbox { padding: 6px 14px 6px 12px; justify-content: flex-end; gap: 8px; }
+.qf .amrow .amountbox input { flex: 1; width: auto; field-sizing: fixed; max-width: none; text-align: right; }
+.qf .fld { margin-top: 12px; }
+.qf .amrow + .err { display: none; }
+.qf .amrow + .err:not(:empty) { display: block; }
+@supports not (field-sizing: content) { .qf .amrow .amountbox { justify-content: flex-end; } }
+
+/* kategória: farebný kruh s odznakom šípky, rovnako ako ikona položky */
+.amrow .catrow button.cur-c { position: relative; }
+.amrow .catrow .cur-c .tile { width: 36px; height: 36px; border-radius: 50%; flex: none; }
+.amrow .catrow button.cur-c::after { content: ""; position: absolute; right: 9px; bottom: 7px; width: 15px; height: 15px; border-radius: 50%; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a7266' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/10px no-repeat; box-shadow: 0 0 0 1px var(--line-2); }
+.amrow .catrow button.cur-c[aria-expanded="true"]::after { transform: rotate(180deg); }
+.qwrap { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* výber ikony položky: plávajúce okno pod poľom Položka */
+.ifld { position: relative; }
+.chips.iig { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 30; margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 12px; box-shadow: 0 18px 40px -12px rgba(10,30,20,.35); max-height: 320px; overflow-y: auto; }
+.chips.iig[hidden] { display: none; }
+.chips.iig { padding: 12px 10px; }
+.iig .itabs { gap: 4px; padding: 3px 2px; }
+.iig .itab { width: 31px; height: 31px; flex: none; padding: 4px; }
+
+.amrow { margin-top: 0; }
+.amrow .catrow .cur-c .tile { border-radius: 50%; }
+.qf .err:empty { display: none; }

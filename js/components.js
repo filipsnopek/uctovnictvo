@@ -1,4 +1,4 @@
-import { MONTHS_G, S, WD, addDays, esc, eur } from './core.js';
+import { S, WD, addDays, esc, eur, fmtDate } from './core.js';
 import { recIcon } from './data.js';
 import { h, raw } from './html.js';
 import { ic, tileH } from './icons.js';
@@ -9,7 +9,7 @@ export function emptyState(o){
 export function dayLabel(d){
   if(d===S.today)return 'Dnes';if(d===addDays(S.today,-1))return 'Včera';
   var p=d.split('-'),w=new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getUTCDay();
-  return WD[w]+' '+(+p[2])+'. '+MONTHS_G[+p[1]-1]+(p[0]!==S.today.slice(0,4)?' '+p[0]:'');
+  return WD[w]+' '+fmtDate(d);
 }
 export function txRow(r){
   var m=recIcon(r.type,r.cat,r.desc),inc=r.type==='Príjem',name=r.desc||r.cat;
